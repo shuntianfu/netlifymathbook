@@ -1,2 +1,3 @@
 *.rds
 _bookdown_files/
+_deploy.sh

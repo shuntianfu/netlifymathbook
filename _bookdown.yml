@@ -1,11 +1,5 @@
-book_filename: "my-math-book"
+book_filename: "bookdown-demo"
 language:
   ui:
-    chapter_name: "第 "
+    chapter_name: "Chapter "
 delete_merged_file: true
-output_dir: "docs"
-new_session: yes
-rmd_files: [
-  "index.Rmd",
-  "01-intro.Rmd"
-]
