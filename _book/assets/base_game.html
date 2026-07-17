@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>进制小球 · 完全手动</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #1a1a2e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+  }
+  .game-container {
+    background: #16213e;
+    border-radius: 20px;
+    padding: 30px 35px 35px 35px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    max-width: 1100px;
+    width: 100%;
+  }
+  h2 {
+    text-align: center;
+    color: #e0e0e0;
+    font-weight: 400;
+    letter-spacing: 2px;
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 22px;
+  }
+  .controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+  }
+  .controls label {
+    color: #aaa;
+    font-size: 16px;
+  }
+  .controls select, .controls input {
+    padding: 8px 16px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+    background: #0f3460;
+    color: #fff;
+    outline: none;
+    font-weight: bold;
+    width: 80px;
+    text-align: center;
+  }
+  .controls select { width: auto; }
+  .controls input { background: #1a4a7a; }
+  .controls button {
+    padding: 8px 24px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.2s;
+  }
+  .btn-start { background: #2ecc71; }
+  .btn-start:hover { background: #27ae60; }
+  .btn-reset { background: #e94560; }
+  .btn-reset:hover { background: #c73652; }
+  .btn-auto { background: #f39c12; }
+  .btn-auto:hover { background: #d68910; }
+  .bit-container {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin: 15px 0 25px 0;
+  }
+  .bit-box {
+    background: #0f3460;
+    border-radius: 12px;
+    padding: 10px 12px 12px 12px;
+    min-width: 90px;
+    text-align: center;
+    border: 2px solid #1a4a7a;
+    transition: border-color 0.3s, background 0.3s;
+    position: relative;
+  }
+  .bit-box.over-limit {
+    border-color: #e94560;
+    background: #2a1a2a;
+    animation: glow-red 0.6s infinite alternate;
+  }
+  .bit-box.completed {
+    border-color: #9b59b6;
+    background: #2d1b4e;
+  }
+  .bit-box.win {
+    border-color: #f1c40f;
+    background: #2a2a1a;
+    animation: glow-gold 0.8s infinite alternate;
+  }
+  @keyframes glow-red {
+    0% { border-color: #e94560; box-shadow: 0 0 5px rgba(233,69,96,0.3); }
+    100% { border-color: #ff6b6b; box-shadow: 0 0 20px rgba(233,69,96,0.6); }
+  }
+  @keyframes glow-gold {
+    0% { border-color: #f1c40f; box-shadow: 0 0 10px rgba(241,196,15,0.3); }
+    100% { border-color: #f39c12; box-shadow: 0 0 30px rgba(241,196,15,0.6); }
+  }
+  .bit-box .weight {
+    color: #8888aa;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+  .bit-box .weight span { color: #f1c40f; }
+  .bit-box .count-label {
+    color: #667;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .bit-box .count-label .num {
+    color: #fff;
+    font-weight: bold;
+    font-size: 16px;
+  }
+  .bit-box.over-limit .count-label .num { color: #ff6b6b; }
+  .ball-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 60px;
+    padding: 8px 4px;
+    position: relative;
+  }
+  .ball {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    cursor: grab;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+    display: inline-block;
+    position: relative;
+    user-select: none;
+    touch-action: none;
+  }
+  .ball:active { cursor: grabbing; }
+  .ball.red {
+    background: radial-gradient(circle at 30% 30%, #ff6b6b, #c0392b);
+    box-shadow: 0 4px 10px rgba(231, 76, 60, 0.5);
+    animation: vibrate 0.12s infinite alternate ease-in-out;
+  }
+  .ball.purple {
+    background: radial-gradient(circle at 30% 30%, #c39bd3, #6c3483);
+    box-shadow: 0 4px 10px rgba(155, 89, 182, 0.4);
+    animation: none;
+  }
+  .ball.dragging {
+    opacity: 0.7;
+    transform: scale(1.15);
+    z-index: 1000;
+    position: fixed;
+    pointer-events: none;
+    animation: none;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+  }
+  @keyframes vibrate {
+    0% { transform: translateX(-2px) translateY(-1px); }
+    100% { transform: translateX(2px) translateY(1px); }
+  }
+  .result-area {
+    background: #0a0a1a;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 18px 0 8px 0;
+    text-align: center;
+    border: 1px solid #2a2a4a;
+  }
+  .result-area .expression {
+    color: #f1c40f;
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    font-family: 'Courier New', monospace;
+  }
+  .result-area .decimal {
+    color: #2ecc71;
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 6px;
+  }
+  .result-area .status {
+    color: #888;
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .status .highlight-red { color: #ff6b6b; font-weight: bold; }
+  .instruction {
+    color: #667;
+    font-size: 14px;
+    text-align: center;
+    margin-top: 12px;
+    border-top: 1px solid #1a2a4a;
+    padding-top: 14px;
+    line-height: 1.8;
+  }
+  .instruction .key {
+    display: inline-block;
+    background: #0f3460;
+    padding: 0 10px;
+    border-radius: 4px;
+    color: #aac;
+    font-weight: bold;
+  }
+  .instruction .key-red { background: #4a1a1a; color: #ff6b6b; }
+  .instruction .key-purple { background: #2d1b4e; color: #c39bd3; }
+  .bit-box.highlight-drop {
+    border-color: #f1c40f !important;
+    background: rgba(241,196,15,0.15) !important;
+    box-shadow: 0 0 30px rgba(241,196,15,0.2) !important;
+  }
+  .ball-count-display {
+    color: #888;
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .ball-count-display span { color: #fff; font-weight: bold; }
+  @media (max-width: 700px) {
+    .game-container { padding: 16px; }
+    .bit-box { min-width: 65px; padding: 8px; }
+    .ball { width: 30px; height: 30px; }
+    .bit-container { gap: 10px; }
+    .result-area .expression { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <h2>🧮 进制小球 · 完全手动</h2>
+
+  <div class="controls">
+    <label for="baseSelect">🔢 进制：</label>
+    <select id="baseSelect">
+      <option value="2" selected>二进制 (2)</option>
+      <option value="3">三进制 (3)</option>
+      <option value="4">四进制 (4)</option>
+      <option value="5">五进制 (5)</option>
+      <option value="6">六进制 (6)</option>
+      <option value="7">七进制 (7)</option>
+      <option value="8">八进制 (8)</option>
+      <option value="9">九进制 (9)</option>
+      <option value="10">十进制 (10)</option>
+      <option value="16">十六进制 (16)</option>
+    </select>
+    <label for="ballCount">⚪ 球数：</label>
+    <input type="number" id="ballCount" value="10" min="2" max="200">
+    <button class="btn-start" id="startBtn">🚀 开始</button>
+    <button class="btn-reset" id="resetBtn">🔄 重置</button>
+    <button class="btn-auto" id="autoBtn">🤖 自动</button>
+  </div>
+
+  <div class="ball-count-display">
+    ⚪ 总球数：<span id="totalBallsDisplay">0</span> &nbsp;·&nbsp; 
+    🔴 未稳定：<span id="remainingBalls">0</span>
+  </div>
+
+  <div id="bitContainer" class="bit-container"></div>
+
+  <div class="result-area">
+    <div id="expressionDisplay" class="expression">✨ 选择球数，点击"开始"</div>
+    <div id="decimalDisplay" class="decimal"></div>
+    <div id="statusDisplay" class="status">💡 完全手动！电脑永远不会自动进位</div>
+  </div>
+
+  <div class="instruction">
+    <span class="key key-red">🔴 红球</span> = 超过限制 &nbsp;·&nbsp;
+    <span class="key key-purple">🟣 紫球</span> = 已稳定 &nbsp;·&nbsp;
+    <span class="key">← 向左拖</span> 1个球进位 &nbsp;·&nbsp;
+    <span class="key">→ 向右拖</span> 1个球展开
+  </div>
+</div>
+
+<script>
+(function() {
+  // ==================== 配置 ====================
+  const NUM_BITS = 6;
+  let base = 2;
+  let totalBalls = 10;
+  let gameStarted = false;
+  let digits = [];
+
+  // ==================== DOM ====================
+  const container = document.getElementById('bitContainer');
+  const exprDisplay = document.getElementById('expressionDisplay');
+  const decDisplay = document.getElementById('decimalDisplay');
+  const statusDisplay = document.getElementById('statusDisplay');
+  const totalSpan = document.getElementById('totalBallsDisplay');
+  const remainSpan = document.getElementById('remainingBalls');
+  const baseSelect = document.getElementById('baseSelect');
+  const ballInput = document.getElementById('ballCount');
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const autoBtn = document.getElementById('autoBtn');
+
+  // ==================== 拖拽状态 ====================
+  let dragState = null;
+  let dragClone = null;
+
+  // ==================== 工具函数 ====================
+  function countRemaining() {
+    let c = 0;
+    for (let i = 0; i < digits.length; i++) {
+      if (digits[i] >= base) c += digits[i];
+    }
+    return c;
+  }
+
+  function isWin() {
+    if (!gameStarted) return false;
+    const total = digits.reduce((a, b) => a + b, 0);
+    return digits.every(d => d < base) && total === totalBalls;
+  }
+
+  // ==================== 开始 / 重置 ====================
+  function startGame() {
+    totalBalls = parseInt(ballInput.value) || 10;
+    if (totalBalls < 2) totalBalls = 2;
+    if (totalBalls > 200) totalBalls = 200;
+    ballInput.value = totalBalls;
+
+    digits = new Array(NUM_BITS).fill(0);
+    digits[0] = totalBalls;
+
+    gameStarted = true;
+    render();
+    updateInfo();
+    totalSpan.textContent = totalBalls;
+  }
+
+  function resetGame() {
+    digits = new Array(NUM_BITS).fill(0);
+    gameStarted = false;
+    totalSpan.textContent = '0';
+    remainSpan.textContent = '0';
+    render();
+    updateInfo();
+    statusDisplay.innerHTML = '💡 选择球数，点击"开始"';
+  }
+
+  // ==================== 渲染 ====================
+  function render() {
+    let html = '';
+    for (let i = digits.length - 1; i >= 0; i--) {
+      const count = digits[i];
+      const over = count >= base;
+      const weight = Math.pow(base, i);
+
+      let cls = 'bit-box';
+      if (over) cls += ' over-limit';
+      else if (count === 0 && gameStarted) cls += ' completed';
+      if (isWin()) cls += ' win';
+
+      html += `<div class="${cls}" data-index="${i}">`;
+      html += `<div class="weight">${base}<sup>${i}</sup> = <span>${weight}</span></div>`;
+      html += `<div class="ball-area" data-pos="${i}">`;
+
+      const show = Math.min(count, 30);
+      for (let b = 0; b < show; b++) {
+        const color = over ? 'red' : 'purple';
+        html += `<div class="ball ${color}" data-pos="${i}" data-idx="${b}"></div>`;
+      }
+      if (count > 30) {
+        html += `<span style="color:#aaa;font-size:12px;">+${count - 30}</span>`;
+      }
+
+      html += `</div>`;
+      html += `<div class="count-label">球: <span class="num">${count}</span> / ${base - 1}</div>`;
+      html += `</div>`;
+    }
+    container.innerHTML = html;
+
+    document.querySelectorAll('.ball').forEach(el => {
+      el.addEventListener('mousedown', onMouseDown);
+      el.addEventListener('touchstart', onTouchStart, { passive: false });
+    });
+  }
+
+  // ==================== 信息更新 ====================
+  function updateInfo() {
+    let parts = [];
+    let dec = 0;
+    for (let i = 0; i < digits.length; i++) {
+      dec += digits[i] * Math.pow(base, i);
+      parts.push(`${digits[i]} × ${base}<sup>${i}</sup>`);
+    }
+    exprDisplay.innerHTML = `📐 ${parts.reverse().join(' + ')}`;
+    decDisplay.innerHTML = dec > 0 ? `🔢 十进制 = ${dec}` : '';
+
+    const rem = countRemaining();
+    remainSpan.textContent = rem;
+
+    if (isWin()) {
+      statusDisplay.innerHTML = `🎉🎉🎉 完美！${totalBalls} 的 ${base} 进制表示为标准形式！ 🎉🎉🎉`;
+    } else if (!gameStarted) {
+      // 保持
+    } else if (rem === 0 && digits.reduce((a, b) => a + b, 0) > 0) {
+      statusDisplay.innerHTML = `✅ 所有球已稳定！这是一个标准的 ${base} 进制数。`;
+    } else {
+      statusDisplay.innerHTML = `🔴 未稳定：<span class="highlight-red">${rem}</span> 个球 · 电脑不会自动进位，请玩家手动操作`;
+    }
+  }
+
+  // ==================== 拖拽 ====================
+  function onMouseDown(e) {
+    e.preventDefault();
+    if (!gameStarted) { flash('请先点击"开始"！'); return; }
+    const el = e.currentTarget;
+    const pos = parseInt(el.dataset.pos);
+    const isRed = el.classList.contains('red');
+    const rect = el.getBoundingClientRect();
+    dragState = { pos, isRed, ox: e.clientX - rect.left, oy: e.clientY - rect.top };
+    createClone(el, e.clientX, e.clientY);
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  }
+
+  function onTouchStart(e) {
+    e.preventDefault();
+    if (!gameStarted) { flash('请先点击"开始"！'); return; }
+    const t = e.touches[0];
+    const el = e.currentTarget;
+    const pos = parseInt(el.dataset.pos);
+    const isRed = el.classList.contains('red');
+    const rect = el.getBoundingClientRect();
+    dragState = { pos, isRed, ox: t.clientX - rect.left, oy: t.clientY - rect.top };
+    createClone(el, t.clientX, t.clientY);
+    document.addEventListener('touchmove', onTouchMove, { passive: false });
+    document.addEventListener('touchend', onTouchEnd, { passive: false });
+  }
+
+  function createClone(el, x, y) {
+    if (dragClone) dragClone.remove();
+    dragClone = el.cloneNode(true);
+    dragClone.classList.add('dragging');
+    dragClone.style.left = (x - dragState.ox) + 'px';
+    dragClone.style.top = (y - dragState.oy) + 'px';
+    dragClone.style.width = el.offsetWidth + 'px';
+    dragClone.style.height = el.offsetHeight + 'px';
+    document.body.appendChild(dragClone);
+  }
+
+  function onMove(e) {
+    if (!dragState || !dragClone) return;
+    dragClone.style.left = (e.clientX - dragState.ox) + 'px';
+    dragClone.style.top = (e.clientY - dragState.oy) + 'px';
+    highlight(e.clientX, e.clientY);
+  }
+
+  function onTouchMove(e) {
+    e.preventDefault();
+    if (!dragState || !dragClone) return;
+    const t = e.touches[0];
+    dragClone.style.left = (t.clientX - dragState.ox) + 'px';
+    dragClone.style.top = (t.clientY - dragState.oy) + 'px';
+    highlight(t.clientX, t.clientY);
+  }
+
+  function highlight(cx, cy) {
+    document.querySelectorAll('.bit-box.highlight-drop').forEach(el => el.classList.remove('highlight-drop'));
+    document.querySelectorAll('.bit-box').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) {
+        el.classList.add('highlight-drop');
+      }
+    });
+  }
+
+  function onUp(e) { finish(e.clientX, e.clientY); cleanup(); }
+  function onTouchEnd(e) { const t = e.changedTouches[0]; finish(t.clientX, t.clientY); cleanupTouch(); }
+
+  function cleanup() {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+  }
+  function cleanupTouch() {
+    document.removeEventListener('touchmove', onTouchMove);
+    document.removeEventListener('touchend', onTouchEnd);
+  }
+
+  function finish(cx, cy) {
+    if (!dragState) return;
+    if (dragClone) { dragClone.remove(); dragClone = null; }
+    document.querySelectorAll('.bit-box.highlight-drop').forEach(el => el.classList.remove('highlight-drop'));
+
+    // 找目标方框
+    let target = -1;
+    document.querySelectorAll('.bit-box').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) {
+        target = parseInt(el.dataset.index);
+      }
+    });
+
+    if (target === -1) { dragState = null; return; }
+
+    const from = dragState.pos;
+    dragState = null;
+    if (target === from) return;
+
+    // ============================================================
+    // 核心逻辑：玩家拖1个球
+    // 从低位到高位（向左）：目标位 +1，源位扣除 base^(target-from)
+    // 从高位到低位（向右）：源位 -1，目标位增加 base^(from-target)
+    // ============================================================
+    if (target > from) {
+      // ----- 向左拖：进位（1个球进位） -----
+      const needed = Math.pow(base, target - from);
+      
+      if (needed > totalBalls) {
+        flash(`❌ 需要 ${needed} 个球才能到达 ${base}^${target}，但总球数只有 ${totalBalls}！`);
+        return;
+      }
+      if (digits[from] < needed) {
+        flash(`❌ ${base}^${from} 只有 ${digits[from]} 个球，需要 ${needed} 个！`);
+        return;
+      }
+      
+      digits[from] -= needed;
+      digits[target] += 1;
+      
+    } else {
+      // ----- 向右拖：展开（1个球展开） -----
+      const result = Math.pow(base, from - target);
+      
+      if (digits[from] < 1) {
+        flash(`❌ ${base}^${from} 没有球可以展开！`);
+        return;
+      }
+      
+      digits[from] -= 1;
+      digits[target] += result;
+    }
+
+    // ============================================================
+    // ✅ 完全手动：绝对不做任何自动进位！
+    // 只更新界面，红球保留让玩家手动处理
+    // ============================================================
+    render();
+    updateInfo();
+
+    if (isWin()) {
+      statusDisplay.innerHTML = `🎉🎉🎉 完美！${totalBalls} 的 ${base} 进制表示为标准形式！ 🎉🎉🎉`;
+    }
+  }
+
+  function flash(msg) {
+    statusDisplay.innerHTML = `⚠️ ${msg}`;
+    statusDisplay.style.color = '#f39c12';
+    setTimeout(() => { statusDisplay.style.color = ''; updateInfo(); }, 1500);
+  }
+
+  // ==================== 切换进制 ====================
+  function changeBase(newBase) {
+    if (newBase === base) return;
+    if (!gameStarted) {
+      base = newBase;
+      return;
+    }
+    let dec = 0;
+    for (let i = 0; i < digits.length; i++) {
+      dec += digits[i] * Math.pow(base, i);
+    }
+    base = newBase;
+    digits = new Array(NUM_BITS).fill(0);
+    let tmp = dec;
+    for (let i = 0; i < digits.length; i++) {
+      digits[i] = tmp % base;
+      tmp = Math.floor(tmp / base);
+    }
+    if (tmp > 0) { startGame(); return; }
+    render();
+    updateInfo();
+  }
+
+  // ==================== 自动演示（模拟玩家操作） ====================
+  function autoPlay() {
+    if (!gameStarted) { startGame(); return; }
+    // 找到第一个超过限制的位置，手动进位一次（模拟玩家操作）
+    for (let i = 0; i < digits.length - 1; i++) {
+      if (digits[i] >= base) {
+        const carry = Math.floor(digits[i] / base);
+        digits[i] = digits[i] % base;
+        digits[i + 1] += carry;
+        render();
+        updateInfo();
+        if (isWin()) statusDisplay.innerHTML = `🎉🎉🎉 完美！ 🎉🎉🎉`;
+        return;
+      }
+    }
+    // 如果没有超过限制的，展开最高位的一个球
+    for (let i = digits.length - 1; i > 0; i--) {
+      if (digits[i] > 0) {
+        digits[i] -= 1;
+        digits[i - 1] += base;
+        render();
+        updateInfo();
+        return;
+      }
+    }
+    flash('已经是稳定状态！');
+  }
+
+  // ==================== 事件绑定 ====================
+  baseSelect.addEventListener('change', function() {
+    changeBase(parseInt(this.value));
+  });
+  startBtn.addEventListener('click', startGame);
+  resetBtn.addEventListener('click', resetGame);
+  autoBtn.addEventListener('click', autoPlay);
+  ballInput.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') startGame();
+  });
+
+  // ==================== 启动 ====================
+  base = parseInt(baseSelect.value);
+  resetGame();
+})();
+</script>
+</body>
+</html>

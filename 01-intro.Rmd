@@ -1,21 +1,201 @@
-# Introduction {#intro}
 
-You can label chapter and section titles using `{#label}` after them, e.g., we can reference Chapter \@ref(intro). If you do not manually label them, there will be automatic labels anyway, e.g., Chapter \@ref(methods).
+# 内容简介 {-}
 
-Figures and tables with captions will be placed in `figure` and `table` environments, respectively.
+> **从交互中体验，在体验中发现规律，从规律中提炼数学。**
 
-```{r nice-fig, fig.cap='Here is a nice figure!', out.width='80%', fig.asp=.75, fig.align='center'}
-par(mar = c(4, 4, .1, .1))
-plot(pressure, type = 'b', pch = 19)
+---
+
+首先，是一个游戏。每次学累了，可以回到这里玩玩游戏。选择汉诺塔这个游戏是因为这个它背后的数学规律，此处暂时不表，第一章就是汉诺塔，到时候见。
+
+汉诺塔玩法说明:
+
+目标：把所有圆盘从最左边的柱子移到最右边的柱子。
+
+规则：
+
+一次只能移动一个圆盘。
+
+大盘子不能放在小盘子上面。
+
+操作方式：
+
+单击一个圆盘，它会升起（表示已被选中）。
+
+单击目标柱子，圆盘就会移过去。
+
+如果移动违反规则（大盘压小盘），不会移动。
+
+
+<iframe scrolling="no" title="Tower of Hanoi" src="https://www.geogebra.org/material/iframe/id/qp5eym9s/width/750/height/550/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/true/ctl/false" width="750px" height="550px" style="border:0px;"> </iframe>
+
+Introduction {#intro}
+
+## 这本书的打开方式
+
+打开它，你首先看到的不是公式，不是定义，而是一个可以拖动、点击、输入、验证的**交互界面**。有一条直线横在坐标系里，两个交点清晰地标着坐标。你的第一反应不是"记住它"，而是"动动它"——拖一下点，拉一下线，输入一个函数，按回车，屏幕上立刻告诉你：对了，还是错了。
+
+这就是这本书的起点：**从交互中体验，在体验中认识规律，再从规律中提炼出数学。**
+
+---
+
+## 路径：交互 → 体验 → 规律 → 数学表达
+
+我们相信，数学不是从定义开始的，而是从**困惑**开始的。
+
+当你看到一条直线穿过两个点，你会好奇：它是什么？当你随手输入一个函数，图像突然变化，你会追问：为什么？当你反复试错，终于找到那个正确的表达式时，你会恍然大悟：**原来规律在这里。**
+
+这个"好奇—追问—试错—恍然大悟"的过程，就是这本书设计的核心学习路径：
+
+### 交互体验
+
+你在 GeoGebra 界面中操作、观察、猜测。数学不是写在纸上的符号，而是你眼前会动、会变、会回应的活物。
+
+<div style="text-align: center; margin: 20px 0;">
+<iframe scrolling="no" title="yi_ci_han_shu_tian_kong" src="https://www.geogebra.org/material/iframe/id/jgcmquu5/width/800/height/592/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/false/ctl/false" width="800px" height="592px" style="border:0px;"> </iframe>
+</div>
+
+*<center>图：你可以拖动、点击、输入——数学在你手中活起来</center>*
+
+你要做的是：观察图形，在输入框里写出它对应的函数表达式。
+
+* 写错了？它会提示你：“再想想”
+
+* 写对了？它会告诉你：“完全正确！”
+
+* 点一下 “下一题目”，就换一条新直线继续练
+
+除了函数猜谜，书里还有一类页面——动态演示，让你“看见”数学的变化。
+
+<iframe scrolling="no" title="max_area" src="https://www.geogebra.org/material/iframe/id/mcbbgyh5/width/1364/height/592/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/false/ctl/false" width="1364px" height="592px" style="border:0px;"> </iframe>
+
+界面上有一条线段，代表正方形和长方形的周长的一半（即长与宽之和）。右侧有一条抛物线，代表对应的面积。
+
+点击 “开始” ，线段会动起来：先形成一个长方形，慢慢变成正方形，再变回长方形。你盯着右侧的抛物线，会看到面积跟着变化——当图形为正方形时，面积达到最大值。
+
+这个过程把“周长固定时，正方形面积最大”这个结论，直观地展现在你眼前。你不需要计算，不需要证明，只需要观察。
+
+页面下方有 “开始”“暂停”“重置” 三个按钮，你可以随时控制动画节奏，反复观察。
+
+理念：有些数学结论，看一遍动态演示，比做十道题理解得更深。
+
+每一章都有类似的交互页面。有时候是猜函数，有时候是拖圆盘，有时候是画图形。你总是先动手操作，再总结规律，最后才看到数学公式。
+
+本书的交互方式太多，不仅仅是上面这两样，内容也从初中一直到大学，下面就是大学的积分内容。
+
+拖动滑动条b和n试试看。
+
+<iframe scrolling="no" title="wallis_method_of_integration" src="https://www.geogebra.org/material/iframe/id/pb8xsufv/width/1364/height/598/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/false/ctl/false" width="1364px" height="598px" style="border:0px;"> </iframe>
+
+### 发现规律
+
+通过多次操作和观察，你开始感觉到某种"必然"——斜率变了，图像就倾斜；截距变了，图像就上下移动。规律在你的操作中浮现出来，而不是由书本告诉你。
+
+### 提炼成数学表达
+
+你终于可以用一个式子概括你发现的一切：$y = kx + b$。这个式子不再是死记硬背的公式，而是你对所有操作、所有观察、所有试错的**总结**。它属于你。
+
+---
+
+## 编程和数学相结合
+
+为了降低数学概念的理解门槛，本书在关键章节引入了R和Python示例。这两种语言操作简便、生态丰富，非常适合用于数学演示和实验。读者可以通过运行代码亲身验证定理、观察函数变化，从而获得比纯理论推导更深刻的体验。
+
+下面是一个示例：
+
+```{r nice-fig-intro, fig.cap='Here is a nice figure!', out.width='80%', fig.asp=.75, fig.align='center'}
+library(ggplot2)
+library(ggthemes)
+
+# 使用 FiveThirtyEight 主题绘图
+ggplot(pressure, aes(x = temperature, y = pressure)) +
+  geom_point(color = "#F5A623", size = 3) +
+  geom_line(color = "#F5A623") +
+  labs(x = "Temperature", y = "Pressure") +
+  theme_economist()  # 应用这个主题
+
+# par(bg = "black", mar = c(4, 4, .1, .1))
+# plot(pressure, type = 'b', pch = 19, col = "gray")
 ```
 
-Reference a figure by its code chunk label with the `fig:` prefix, e.g., see Figure \@ref(fig:nice-fig). Similarly, you can reference tables generated from `knitr::kable()`, e.g., see Table \@ref(tab:nice-tab).
+同时用R有强大的数据集，可以随时显示一些数据。
 
-```{r nice-tab, tidy=FALSE}
+```{r nice-tab-intro, tidy=FALSE}
 knitr::kable(
   head(iris, 20), caption = 'Here is a nice table!',
   booktabs = TRUE
 )
 ```
 
-You can write citations, too. For example, we are using the **bookdown** package [@R-bookdown] in this sample book, which was built on top of R Markdown and **knitr** [@xie2015].
+---
+
+## 从初中一路延伸到大学，一条完整的认知阶梯
+
+这本书从**一次函数**开始——那是初中数学的第一座山峰，但也是**小学毕业的人完全可以看懂**的起点。
+
+我们不需要你带着任何"数学基础"来。你只需要会看坐标轴上的点，会读简单的数字，会拖动屏幕上的图形。剩下的，这本书带着你一步一步走。
+
+从一次函数出发，这条路一直延伸到大学：
+
+**初高中阶段**，你通过交互体验理解函数、方程、几何变换，每一个概念都先有"手感"再有"定义"。
+
+**大学阶段**，同样的方法带你走进极限、导数、积分、线性代数。交互工具始终陪伴你，让那些符号系统变成可操作、可探索的对象。
+
+**无论你是小学刚毕业、初中正在学、高中在复习，还是大学想重新理解那些曾经没真正搞懂的概念——这本书都为你敞开。**
+
+我们相信，微积分和一次函数之间没有本质的区别——它们都是对规律的数学概括。区别只在于，你站在哪一级台阶上。
+
+这本书陪你走完所有台阶。
+
+---
+
+## 一种新型的人机融合学习
+
+这不是一本"数字化教材"，也不是"练习题集加视频讲解"。
+
+它是一个**人机融合的学习环境**。你在其中操作机器，机器反馈给你结果；你调整策略，机器再次响应。在这种来回互动中，你的直觉被唤醒，你的推理被验证，你的概括能力被一阶一阶地推高。
+
+技术不是点缀，技术是**脚手架**——它让你先看见、先摸到、先理解，然后才写出那个精炼的表达式。
+
+---
+
+## 写给谁
+
+写给**所有曾经觉得"数学跟我没关系"的人**。
+
+也写给**所有数学基础不高、但愿意从零开始重新走一遍的人**。
+
+还写给**那些已经学了很多数学、却觉得自己从未真正"摸"到过数学的人**。
+
+如果数学对你来说是天上的公式、是考试要背的套路、是老师写在黑板上你必须抄下来的东西——这本书可能正是你需要的那一本。
+
+因为它会让你亲手操作、亲眼看见、亲身验证。
+
+数学不是抄下来的。数学是**长**出来的。
+
+---
+
+## 你需要什么
+
+不需要任何前置知识。只需要：
+
+- 一台电脑或平板（手机也可以，但大屏体验更好）
+- 一个浏览器
+- 愿意动手、愿意试错、愿意在屏幕上拖拖点点的那一点点好奇心
+
+剩下的，这本书和 GeoGebra 一起，带你走完。
+
+---
+
+## 温馨提示 {-}
+
+在这本书里，你不会看到"先定义、再定理、最后例题"的经典结构。
+
+你会看到的是：
+
+> **一个界面 → 一次尝试 → 一个困惑 → 一个发现 → 一个表达式 → 一个新的界面……**
+
+循环往复，一层一层向上。
+
+这就是数学真正的样子：**它不是一张写满答案的地图，而是一条你亲手走出来、每一步都踏实的路。**
+
+欢迎你，从交互开始。

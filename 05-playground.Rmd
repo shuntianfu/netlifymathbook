@@ -1,0 +1,28 @@
+# 游乐场
+
+<iframe scrolling="no" title="dotplay_jinzhi" src="https://www.geogebra.org/material/iframe/id/utv3ue9g/width/800/height/600/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/true/ctl/false" width="800px" height="600px" style="border:0px;"> </iframe>
+
+<br><br><br><br><br><br>
+
+<iframe scrolling="no" title="he_bing_tong_lei_xiang" src="https://www.geogebra.org/material/iframe/id/b3vfqh75/width/660/height/450/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/true/ctl/false" width="660px" height="450px" style="border:0px;"> </iframe>
+
+<br><br><br><br><br><br>
+
+<iframe scrolling="no" title="yi_ci_xiang_cheng" src="https://www.geogebra.org/material/iframe/id/s5fwy8v8/width/660/height/400/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/true/ctl/false" width="660px" height="400px" style="border:0px;"> </iframe>
+
+<br><br><br><br><br><br>
+
+<iframe scrolling="no" title="simplify_polynomial" src="https://www.geogebra.org/material/iframe/id/tuwmuna6/width/660/height/450/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/true/ctl/false" width="660px" height="450px" style="border:0px;"> </iframe>
+
+<br><br><br><br><br><br>
+
+<iframe scrolling="no" title="pi" src="https://www.geogebra.org/material/iframe/id/xurudysr/width/864/height/650/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/true/ctl/false" width="864px" height="650px" style="border:0px;"> </iframe>
+
+<br><br><br><br><br><br>
+
+<iframe scrolling="no" title="five_out_angle" src="https://www.geogebra.org/material/iframe/id/zk85tu4q/width/547/height/485/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/false/ctl/false" width="547px" height="485px" style="border:0px;"> </iframe>
+
+<br><br><br><br><br><br>
+
+<iframe scrolling="no" title="sss_cirlce_proof" src="https://www.geogebra.org/material/iframe/id/sj8rs5ze/width/764/height/580/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/false/ctl/false" width="764px" height="580px" style="border:0px;"> </iframe>
+
