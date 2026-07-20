@@ -20,6 +20,33 @@ knitr::kable(
 )
 ```
 
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+# 加载包
+library(mathPlotly)
+library(magrittr)
+
+# 基础坐标系
+create_coordinate_system()
+```
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+# 一次函数示例
+plot_linear(2, 1)
+```
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE, fig.height=6, fig.width=8}
+# 多条线
+p <- create_coordinate_system(c(-6, 6), c(-6, 6))
+x <- seq(-6, 6, length.out = 100)
+p <- p %>% plotly::add_lines(x = x, y = 2*x + 1,
+                             line = list(color = '#00d4ff', width = 2),
+                             name = 'y = 2x + 1')
+p <- p %>% plotly::add_lines(x = x, y = -0.5*x + 3,
+                             line = list(color = '#ff6b6b', width = 2),
+                             name = 'y = -0.5x + 3')
+p
+```
+
 You can write citations, too. For example, we are using the **bookdown** package [@R-bookdown] in this sample book, which was built on top of R Markdown and **knitr** [@xie2015].
 
 ## Example one

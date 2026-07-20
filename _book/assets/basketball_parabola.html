@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>投篮抛物线 - Basketball Parabola</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 25px 30px;
+    width: 100%;
+    max-width: 800px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  
+  .title {
+    font-size: 28px;
+    color: #ffd700;
+    text-align: center;
+    font-weight: bold;
+  }
+  
+  .subtitle {
+    font-size: 13px;
+    color: #6b7180;
+    text-align: center;
+    margin-bottom: 15px;
+  }
+  
+  .score-panel {
+    background-color: #1e2130;
+    border-radius: 10px;
+    padding: 12px 20px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-around;
+    border-left: 4px solid #ffd700;
+  }
+  
+  .score-item { text-align: center; }
+  
+  .score-value {
+    font-size: 28px;
+    font-weight: bold;
+    color: #ffd700;
+    font-family: 'Courier New', monospace;
+  }
+  
+  .score-label { font-size: 12px; color: #6b7180; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .sliders {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 15px;
+  }
+  
+  .slider-group {
+    background-color: #1e2130;
+    border-radius: 8px;
+    padding: 10px 15px;
+    flex: 1;
+    min-width: 170px;
+  }
+  
+  .slider-label {
+    color: #e8eaed;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  
+  .slider-val {
+    color: #ffd700;
+    font-family: 'Courier New', monospace;
+    float: right;
+  }
+  
+  input[type="range"] {
+    width: 100%;
+    margin-top: 8px;
+    accent-color: #ffd700;
+  }
+  
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  
+  button {
+    background-color: #2a2e3d;
+    color: #c8ccd4;
+    border: 1px solid #4a4e5d;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+    font-family: inherit;
+  }
+  
+  button:hover {
+    background-color: #3a3e4d;
+  }
+  
+  button.shoot {
+    background-color: #ff6b6b;
+    color: white;
+    border: none;
+    font-weight: bold;
+    font-size: 16px;
+    padding: 12px 30px;
+  }
+  
+  button.shoot:hover {
+    background-color: #ff8787;
+  }
+  
+  .feedback {
+    text-align: center;
+    font-size: 18px;
+    margin-top: 12px;
+    min-height: 30px;
+    font-weight: bold;
+  }
+  
+  .feedback.hit { color: #51cf66; }
+  .feedback.miss { color: #ff922b; }
+  .feedback.near { color: #ffd700; }
+  
+  @media (max-width: 600px) {
+    .game { padding: 15px; }
+    .sliders { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">🏀 投篮抛物线</div>
+  <div class="subtitle">调整 y = ax² + bx + c 让篮球穿过篮筐！</div>
+  
+  <div class="score-panel">
+    <div class="score-item">
+      <div class="score-value" id="score">0</div>
+      <div class="score-label">命中</div>
+    </div>
+    <div class="score-item">
+      <div class="score-value" id="attempts">0</div>
+      <div class="score-label">投篮</div>
+    </div>
+    <div class="score-item">
+      <div class="score-value" id="accuracy">-</div>
+      <div class="score-label">命中率</div>
+    </div>
+  </div>
+  
+  <canvas id="court" width="700" height="380"></canvas>
+  
+  <div class="sliders">
+    <div class="slider-group">
+      <span class="slider-label">a <span style="font-size:11px;color:#6b7180;">开口</span></span>
+      <span class="slider-val" id="valA">-0.30</span>
+      <input type="range" id="sliderA" min="-2" max="-0.05" step="0.01" value="-0.3">
+    </div>
+    <div class="slider-group">
+      <span class="slider-label">b <span style="font-size:11px;color:#6b7180;">倾斜</span></span>
+      <span class="slider-val" id="valB">2.0</span>
+      <input type="range" id="sliderB" min="-5" max="10" step="0.1" value="2">
+    </div>
+    <div class="slider-group">
+      <span class="slider-label">c <span style="font-size:11px;color:#6b7180;">出手高度</span></span>
+      <span class="slider-val" id="valC">2.0</span>
+      <input type="range" id="sliderC" min="0" max="8" step="0.1" value="2">
+    </div>
+  </div>
+  
+  <div class="buttons">
+    <button class="shoot" onclick="shoot()">🏀 投篮！</button>
+    <button onclick="newHoop()">🔄 换篮筐位置</button>
+    <button onclick="showHint()">💡 提示</button>
+  </div>
+  
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+const canvas = document.getElementById('court');
+const ctx = canvas.getContext('2d');
+
+// 坐标映射
+const X_MIN = -2, X_MAX = 8, Y_MIN = -1, Y_MAX = 11;
+const margin = { top: 30, right: 40, bottom: 40, left: 50 };
+const W = canvas.width, H = canvas.height;
+const plotW = W - margin.left - margin.right;
+const plotH = H - margin.top - margin.bottom;
+
+function toX(x) { return margin.left + (x - X_MIN) / (X_MAX - X_MIN) * plotW; }
+function toY(y) { return margin.top + (Y_MAX - y) / (Y_MAX - Y_MIN) * plotH; }
+
+// 游戏状态
+let score = 0, attempts = 0;
+let hoopX = 3, hoopY = 4;
+let feedbackText = '';
+let feedbackClass = '';
+
+// 滑块
+const sliderA = document.getElementById('sliderA');
+const sliderB = document.getElementById('sliderB');
+const sliderC = document.getElementById('sliderC');
+
+sliderA.addEventListener('input', () => { document.getElementById('valA').textContent = parseFloat(sliderA.value).toFixed(2); draw(); });
+sliderB.addEventListener('input', () => { document.getElementById('valB').textContent = parseFloat(sliderB.value).toFixed(1); draw(); });
+sliderC.addEventListener('input', () => { document.getElementById('valC').textContent = parseFloat(sliderC.value).toFixed(1); draw(); });
+
+function getParams() {
+  return {
+    a: parseFloat(sliderA.value),
+    b: parseFloat(sliderB.value),
+    c: parseFloat(sliderC.value)
+  };
+}
+
+function newHoop() {
+  hoopX = 2 + Math.random() * 4;
+  hoopY = 2 + Math.random() * 5;
+  feedbackText = '新篮筐就位！调整参数，准备投篮 🏀';
+  feedbackClass = '';
+  updateUI();
+  draw();
+}
+
+function shoot() {
+  const {a, b, c} = getParams();
+  attempts++;
+  
+  // 检查顶点高度
+  const vx = -b / (2*a);
+  const vy = a * vx*vx + b * vx + c;
+  
+  // 检查是否经过篮筐（容差 0.3）
+  const hoopCalc = a * hoopX*hoopX + b * hoopX + c;
+  const diff = Math.abs(hoopCalc - hoopY);
+  
+  if (diff < 0.3) {
+    score++;
+    feedbackText = `🌟 空心入网！完美！`;
+    feedbackClass = 'hit';
+  } else if (vy < hoopY) {
+    feedbackText = '📉 抛物线不够高，到不了篮筐！';
+    feedbackClass = 'miss';
+  } else if (diff < 0.8) {
+    feedbackText = `😰 差点就进了！偏移 ${diff.toFixed(1)}，微调一下！`;
+    feedbackClass = 'near';
+  } else {
+    const dir = hoopCalc > hoopY ? '高了' : '低了';
+    feedbackText = `❌ 偏${dir}！篮筐在 y=${hoopY.toFixed(1)}，你的球在 y=${hoopCalc.toFixed(1)}`;
+    feedbackClass = 'miss';
+  }
+  
+  updateUI();
+  draw();
+}
+
+function showHint() {
+  feedbackText = `💡 篮筐 (${hoopX}, ${hoopY})，把 x=${hoopX} 代入你的函数，结果应约等于 ${hoopY}`;
+  feedbackClass = '';
+  updateUI();
+}
+
+function updateUI() {
+  document.getElementById('score').textContent = score;
+  document.getElementById('attempts').textContent = attempts;
+  document.getElementById('accuracy').textContent = attempts === 0 ? '-' : Math.round(score / attempts * 100) + '%';
+  
+  const fb = document.getElementById('feedback');
+  fb.textContent = feedbackText;
+  fb.className = 'feedback ' + feedbackClass;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  
+  // 背景
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(margin.left, margin.top, plotW, plotH);
+  
+  // 地面
+  ctx.fillStyle = 'rgba(90,70,50,0.3)';
+  ctx.fillRect(toX(X_MIN), toY(0), plotW, toY(Y_MIN) - toY(0));
+  
+  // 网格
+  ctx.strokeStyle = '#2a2e3d';
+  ctx.lineWidth = 0.5;
+  for (let x = Math.ceil(X_MIN); x <= X_MAX; x++) {
+    ctx.beginPath();
+    ctx.moveTo(toX(x), toY(Y_MIN));
+    ctx.lineTo(toX(x), toY(Y_MAX));
+    ctx.stroke();
+  }
+  for (let y = 0; y <= Y_MAX; y++) {
+    ctx.beginPath();
+    ctx.moveTo(toX(X_MIN), toY(y));
+    ctx.lineTo(toX(X_MAX), toY(y));
+    ctx.stroke();
+  }
+  
+  // 坐标轴
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(toX(X_MIN), toY(0));
+  ctx.lineTo(toX(X_MAX), toY(0));
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(toX(0), toY(Y_MIN));
+  ctx.lineTo(toX(0), toY(Y_MAX));
+  ctx.stroke();
+  
+  // 箭头
+  ctx.fillStyle = '#c8ccd4';
+  ctx.beginPath(); ctx.moveTo(toX(X_MAX), toY(0)); ctx.lineTo(toX(X_MAX)-10, toY(0)-5); ctx.lineTo(toX(X_MAX)-10, toY(0)+5); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(toX(0), toY(Y_MAX)); ctx.lineTo(toX(0)-5, toY(Y_MAX)+10); ctx.lineTo(toX(0)+5, toY(Y_MAX)+10); ctx.fill();
+  
+  // 刻度
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'center';
+  for (let x = Math.ceil(X_MIN); x <= X_MAX; x++) {
+    if (x !== 0) {
+      ctx.beginPath(); ctx.moveTo(toX(x), toY(0)-3); ctx.lineTo(toX(x), toY(0)+3); ctx.strokeStyle = '#6b7180'; ctx.stroke();
+      ctx.fillText(x, toX(x), toY(0)+15);
+    }
+  }
+  ctx.textAlign = 'right';
+  for (let y = 1; y <= 10; y++) {
+    ctx.beginPath(); ctx.moveTo(toX(0)-3, toY(y)); ctx.lineTo(toX(0)+3, toY(y)); ctx.strokeStyle = '#6b7180'; ctx.stroke();
+    ctx.fillText(y, toX(0)-8, toY(y)+4);
+  }
+  
+  // 轴标签
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = '14px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('x', toX(X_MAX)+8, toY(0)+4);
+  ctx.fillText('y', toX(0), toY(Y_MAX)-8);
+  ctx.fillText('O', toX(0)+12, toY(0)+16);
+  
+  // 抛物线
+  const {a, b, c} = getParams();
+  ctx.strokeStyle = '#ff6b6b';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([8, 4]);
+  ctx.beginPath();
+  let first = true;
+  for (let px = X_MIN; px <= X_MAX; px += 0.05) {
+    const py = a * px*px + b * px + c;
+    if (py >= Y_MIN && py <= Y_MAX) {
+      if (first) { ctx.moveTo(toX(px), toY(py)); first = false; }
+      else { ctx.lineTo(toX(px), toY(py)); }
+    } else {
+      first = true;
+    }
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  // 出手点
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath();
+  ctx.arc(toX(0), toY(c), 6, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#ff6b6b';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('出手', toX(0)+10, toY(c)+4);
+  
+  // 篮筐
+  ctx.fillStyle = 'rgba(255,146,43,0.15)';
+  ctx.strokeStyle = '#ff922b';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(toX(hoopX), toY(hoopY), 30, 10, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.stroke();
+  
+  // 篮筐横线
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(toX(hoopX - 0.5), toY(hoopY));
+  ctx.lineTo(toX(hoopX + 0.5), toY(hoopY));
+  ctx.stroke();
+  
+  // 篮筐标签
+  ctx.fillStyle = '#ffd700';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`(${hoopX}, ${hoopY.toFixed(1)})`, toX(hoopX), toY(hoopY)-20);
+  
+  // 公式显示
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = '14px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(`y = ${a.toFixed(2)}x² + ${b.toFixed(1)}x + ${c.toFixed(1)}`, W/2, 20);
+}
+
+// 初始化
+sliderA.dispatchEvent(new Event('input'));
+sliderB.dispatchEvent(new Event('input'));
+sliderC.dispatchEvent(new Event('input'));
+feedbackText = '调整参数，让抛物线穿过金色篮筐 🎯';
+updateUI();
+draw();
+</script>
+
+</body>
+</html>

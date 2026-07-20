@@ -1,4 +1,4 @@
-# 游乐场
+# 初中游乐场
 
 <iframe scrolling="no" title="dotplay_jinzhi" src="https://www.geogebra.org/material/iframe/id/utv3ue9g/width/800/height/600/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/true/ctl/false" width="800px" height="600px" style="border:0px;"> </iframe>
 
@@ -26,3 +26,85 @@
 
 <iframe scrolling="no" title="sss_cirlce_proof" src="https://www.geogebra.org/material/iframe/id/sj8rs5ze/width/764/height/580/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/false/ctl/false" width="764px" height="580px" style="border:0px;"> </iframe>
 
+<details open style="margin: 20px 0;">
+<summary>📐 一次函数 — 三个交互练习</summary>
+
+### 认识坐标
+
+```{r wait, echo=FALSE}
+htmltools::tags$iframe(
+src = "assets/coordinate_walker.html",
+width = "100%",
+height = "550px",
+frameborder = "0",
+style = "border-radius: 12px; transform: scale(1); transform-origin: top left;")
+```
+
+### 参数探索
+
+```{r linear_explore_playground, echo=FALSE}
+htmltools::tags$iframe(
+  src = "assets/linear_explorer.html",
+  width = "100%",
+  height = "650px",
+  frameborder = "0",
+  style = "border-radius: 12px;"
+)
+```
+
+### 看图写函数
+
+```{r linear_explore_expression_playground, echo=FALSE}
+htmltools::tags$iframe(
+  src = "assets/linear_explore_expression.html",
+  width = "100%",
+  height = "650px",
+  frameborder = "0",
+  style = "border-radius: 12px;"
+)
+```
+
+### 截距填空
+
+```{r linear_explore_xintersepct_yintersepct_playground, echo=FALSE}
+htmltools::tags$iframe(
+  src = "assets/linear_explorer_xintersepct_yintersepct.html",
+  width = "100%",
+  height = "650px",
+  frameborder = "0",
+  style = "border-radius: 12px;"
+)
+```
+
+</details>
+
+
+```{r polygon_exterior_angles_playground, echo=FALSE}
+htmltools::tags$iframe(
+  src = "assets/polygon_exterior_angles.html",
+  width = "100%",
+  height = "750px",
+  frameborder = "0",
+  style = "border-radius: 12px; transform: scale(0.85); transform-origin: top
+  left;"
+)
+```
+
+
+```{r base_game_playground, echo=FALSE}
+htmltools::tags$iframe(
+src = "assets/base_game.html",
+width = "100%",
+height = "750px",
+frameborder = "0",
+style = "border-radius: 12px; transform: scale(0.85); transform-origin: top left;")
+```
+
+```{r coordinate_walker_playground, echo=FALSE}
+htmltools::tags$iframe(
+src = "assets/coordinate_walker.html",
+width = "100%",
+height = "750px",
+frameborder = "0",
+style = "border-radius: 12px; transform: scale(0.85); transform-origin: top left;")
+```

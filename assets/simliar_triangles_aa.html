@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>相似三角形 - Similar Triangles</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 18px 22px;
+    width: 100%;
+    max-width: 720px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 24px; color: #ffd700; font-weight: bold; margin-bottom: 2px; }
+  .subtitle { font-size: 11px; color: #6b7180; margin-bottom: 8px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .info {
+    background-color: #1e2130;
+    border-radius: 5px;
+    padding: 8px 14px;
+    margin-top: 8px;
+    border-left: 3px solid #51cf66;
+    font-size: 13px;
+    color: #e8eaed;
+    text-align: center;
+    min-height: 20px;
+    line-height: 1.6;
+  }
+  .info span { color: #51cf66; font-weight: bold; }
+  
+  .buttons { display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 6px 12px; border-radius: 5px;
+    cursor: pointer; font-size: 12px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.primary {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold;
+  }
+  button.primary:hover { background-color: #ffed4a; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 10px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">📐 相似三角形 — AA 相似判定</div>
+  <div class="subtitle">平行于底边的直线截出相似三角形，对应角相等、对应边成比例</div>
+  
+  <canvas id="canvas" width="680" height="380"></canvas>
+  
+  <div class="buttons">
+    <button class="primary" onclick="randomTriangle()">🎲 换三角形</button>
+    <button onclick="resetRatio()">🔄 重置比例</button>
+  </div>
+  
+  <div class="info" id="info">
+    拖动 <span>D</span> 改变截线位置，观察两个三角形的角始终相等
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 680, H = 380;
+
+let A = { x: 340, y: 50 };
+let B = { x: 80, y: 330 };
+let C = { x: 600, y: 310 };
+let ratio = 0.4;
+let dragging = false;
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('DE ∥ BC → △ADE ∽ △ABC', 340, 18);
+  
+  const D = { x: A.x + (B.x - A.x) * ratio, y: A.y + (B.y - A.y) * ratio };
+  const E = { x: A.x + (C.x - A.x) * ratio, y: A.y + (C.y - A.y) * ratio };
+  
+  // 大三角形ABC
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y);
+  ctx.lineTo(B.x, B.y);
+  ctx.lineTo(C.x, C.y);
+  ctx.closePath();
+  ctx.stroke();
+  
+  // 截线DE
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(D.x, D.y);
+  ctx.lineTo(E.x, E.y);
+  ctx.stroke();
+  
+  // 小三角形ADE填充
+  ctx.fillStyle = 'rgba(0,212,255,0.1)';
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y);
+  ctx.lineTo(D.x, D.y);
+  ctx.lineTo(E.x, E.y);
+  ctx.closePath();
+  ctx.fill();
+  
+  // 小三角形ADE边框
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y);
+  ctx.lineTo(D.x, D.y);
+  ctx.lineTo(E.x, E.y);
+  ctx.closePath();
+  ctx.stroke();
+  
+  // 顶点
+  const pts = [
+    { p: A, label: 'A', color: '#ff6b6b', off: { x: 0, y: -16 } },
+    { p: B, label: 'B', color: '#c8ccd4', off: { x: -14, y: 18 } },
+    { p: C, label: 'C', color: '#c8ccd4', off: { x: 14, y: 18 } },
+    { p: D, label: 'D', color: '#00d4ff', off: { x: -16, y: -4 } },
+    { p: E, label: 'E', color: '#00d4ff', off: { x: 16, y: -4 } }
+  ];
+  
+  pts.forEach(({ p, label, color, off }) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, label === 'D' ? 8 : 5, 0, Math.PI * 2);
+    ctx.fill();
+    if (label === 'D') {
+      ctx.strokeStyle = '#ffd700';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.fillStyle = color;
+    ctx.font = 'bold ' + (label === 'A' ? '14' : '12') + 'px sans-serif';
+    ctx.fillText(label, p.x + off.x, p.y + off.y);
+  });
+  
+  // 对应角标记
+  const markR = 20;
+  // ∠A 是公共角
+  drawAngleMark(A, B, C, markR, '#ffd700', '∠A');
+  // ∠ADE = ∠B（都在AB和DE之间）
+  drawAngleMark(D, A, E, markR, '#51cf66', '');
+  drawAngleMark(B, A, C, markR + 6, '#51cf66', '');
+  // ∠AED = ∠C
+  drawAngleMark(E, A, D, markR, '#ff922b', '');
+  drawAngleMark(C, A, B, markR + 6, '#ff922b', '');
+  
+  // 标注
+  ctx.fillStyle = '#51cf66';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.fillText('∠D = ∠B', D.x - 35, D.y - 8);
+  ctx.fillStyle = '#ff922b';
+  ctx.fillText('∠E = ∠C', E.x + 15, E.y - 8);
+  
+  // 边长比例
+  const AD = Math.hypot(D.x - A.x, D.y - A.y);
+  const AB_len = Math.hypot(B.x - A.x, B.y - A.y);
+  const AE = Math.hypot(E.x - A.x, E.y - A.y);
+  const AC_len = Math.hypot(C.x - A.x, C.y - A.y);
+  const DE = Math.hypot(E.x - D.x, E.y - D.y);
+  const BC_len = Math.hypot(C.x - B.x, C.y - B.y);
+  
+  const r1 = (AD / AB_len).toFixed(2);
+  const r2 = (AE / AC_len).toFixed(2);
+  const r3 = (DE / BC_len).toFixed(2);
+  
+  document.getElementById('info').innerHTML = 
+    `对应边比例：AD/AB = AE/AC = DE/BC = <span>${r1}</span><br>` +
+    `对应角：∠A共用、∠D=∠B、∠E=∠C<br>` +
+    `拖动 <span>D</span> 改变比例，比例始终相等 ✓`;
+}
+
+function drawAngleMark(vertex, p1, p2, r, color, label) {
+  let a1 = Math.atan2(p1.y - vertex.y, p1.x - vertex.x);
+  let a2 = Math.atan2(p2.y - vertex.y, p2.x - vertex.x);
+  
+  // 确保画小角
+  let sweep = a2 - a1;
+  while (sweep < 0) sweep += 2 * Math.PI;
+  while (sweep >= 2 * Math.PI) sweep -= 2 * Math.PI;
+  if (sweep > Math.PI) {
+    [a1, a2] = [a2, a1];
+  }
+  
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(vertex.x, vertex.y, r, a1, a2, false);
+  ctx.stroke();
+  
+  if (label) {
+    const mid = (a1 + a2) / 2;
+    // 如果a1到a2跨越了±π，修正中点
+    ctx.fillStyle = color;
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(label, vertex.x + (r + 12) * Math.cos(mid), vertex.y + (r + 12) * Math.sin(mid));
+  }
+}
+
+canvas.addEventListener('mousedown', function(e) {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const D = { x: A.x + (B.x - A.x) * ratio, y: A.y + (B.y - A.y) * ratio };
+  if (Math.hypot(mx - D.x, my - D.y) < 15) {
+    dragging = true;
+    canvas.style.cursor = 'grabbing';
+  }
+});
+
+canvas.addEventListener('mousemove', function(e) {
+  if (!dragging) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const ABx = B.x - A.x, ABy = B.y - A.y;
+  const AMx = mx - A.x, AMy = my - A.y;
+  const t = (AMx * ABx + AMy * ABy) / (ABx * ABx + ABy * ABy);
+  ratio = Math.max(0.05, Math.min(0.95, t));
+  draw();
+});
+
+canvas.addEventListener('mouseup', () => { dragging = false; canvas.style.cursor = 'default'; });
+canvas.addEventListener('mouseleave', () => { dragging = false; canvas.style.cursor = 'default'; });
+
+function randomTriangle() {
+  A = { x: 340, y: 40 + Math.random() * 60 };
+  B = { x: 60 + Math.random() * 100, y: 280 + Math.random() * 80 };
+  C = { x: 500 + Math.random() * 120, y: 260 + Math.random() * 80 };
+  ratio = 0.4;
+  draw();
+}
+
+function resetRatio() { ratio = 0.4; draw(); }
+
+draw();
+</script>
+
+</body>
+</html>

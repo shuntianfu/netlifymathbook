@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSS全等 - SSS Congruence</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 20px 25px;
+    width: 100%;
+    max-width: 720px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 26px; color: #ffd700; font-weight: bold; margin-bottom: 3px; }
+  .subtitle { font-size: 12px; color: #6b7180; margin-bottom: 10px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .sliders {
+    display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;
+    margin-top: 10px;
+  }
+  
+  .slider-group {
+    background-color: #1e2130;
+    border-radius: 6px;
+    padding: 8px 14px;
+    flex: 1; min-width: 160px; max-width: 220px;
+    border-left: 3px solid #ffd700;
+  }
+  
+  .slider-group label {
+    color: #e8eaed; font-weight: bold; font-size: 13px;
+  }
+  .slider-group span {
+    color: #ffd700; font-family: 'Courier New', monospace; font-size: 16px; float: right;
+  }
+  input[type="range"] { width: 100%; margin-top: 4px; accent-color: #ffd700; cursor: pointer; }
+  
+  .info {
+    background-color: #1e2130;
+    border-radius: 6px;
+    padding: 8px 16px;
+    margin-top: 10px;
+    border-left: 3px solid #51cf66;
+    font-size: 15px;
+    color: #e8eaed;
+    text-align: center;
+    min-height: 24px;
+  }
+  .info span { color: #51cf66; font-weight: bold; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 12px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">📐 三边相等 → 三角形全等 (SSS)</div>
+  <div class="subtitle">给定三边长度，三角形唯一确定。拖动滑块改变边长</div>
+  
+  <canvas id="canvas" width="680" height="380"></canvas>
+  
+  <div class="sliders">
+    <div class="slider-group">
+      <label>边 AB</label>
+      <span id="valAB">200</span>
+      <input type="range" id="sliderAB" min="100" max="300" step="1" value="200">
+    </div>
+    <div class="slider-group">
+      <label>边 AC</label>
+      <span id="valAC">180</span>
+      <input type="range" id="sliderAC" min="80" max="280" step="1" value="180">
+    </div>
+    <div class="slider-group">
+      <label>边 BC</label>
+      <span id="valBC">160</span>
+      <input type="range" id="sliderBC" min="80" max="280" step="1" value="160">
+    </div>
+  </div>
+  
+  <div class="info" id="info">
+    三边确定，交点 <span>C</span> 唯一 —— 三角形唯一确定
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 680, H = 380;
+
+// 底边 AB 水平放置，在画布下方
+const Ax = 120, Ay = 300;
+const Bx = 560, By = 300;
+
+let lenAB = 200, lenAC = 180, lenBC = 160;
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('三边确定 → 三角形唯一', 340, 22);
+  
+  const a = lenBC, b = lenAC, c = lenAB;
+  const valid = (a + b > c) && (a + c > b) && (b + c > a);
+  
+  const BxActual = Ax + lenAB;
+  
+  // 底边 AB
+  ctx.strokeStyle = '#e8eaed';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(Ax, Ay);
+  ctx.lineTo(BxActual, Ay);
+  ctx.stroke();
+  
+  // A点
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath();
+  ctx.arc(Ax, Ay, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = 'bold 15px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('A', Ax, Ay + 24);
+  
+  // B点
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath();
+  ctx.arc(BxActual, Ay, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillText('B', BxActual, Ay + 24);
+  
+  if (valid) {
+    const d = lenAB;
+    const r1 = lenAC;
+    const r2 = lenBC;
+    
+    const x = (r1*r1 - r2*r2 + d*d) / (2 * d);
+    const y = Math.sqrt(Math.max(0, r1*r1 - x*x));
+    
+    // C在AB上方
+    const Cx = Ax + x;
+    const Cy = Ay - y;
+    
+    // 以A为圆心的弧（红色虚线，在AB上方）
+    ctx.strokeStyle = 'rgba(255,107,107,0.5)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([5, 5]);
+    const aStart = Math.atan2(0 - Ay, Ax - Ax) - 0.6;
+    const aEnd = Math.atan2(Cy - Ay, Cx - Ax) + 0.1;
+    ctx.beginPath();
+    ctx.arc(Ax, Ay, lenAC, aStart, aEnd, false);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    
+    // 以B为圆心的弧（蓝色虚线，在AB上方）
+    ctx.strokeStyle = 'rgba(0,212,255,0.5)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([5, 5]);
+    const bStart = Math.atan2(Cy - By, Cx - BxActual) - 0.1;
+    const bEnd = Math.PI + 0.6;
+    ctx.beginPath();
+    ctx.arc(BxActual, Ay, lenBC, bStart, bEnd, false);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    
+    // AC边
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(Ax, Ay);
+    ctx.lineTo(Cx, Cy);
+    ctx.stroke();
+    
+    // BC边
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(BxActual, Ay);
+    ctx.lineTo(Cx, Cy);
+    ctx.stroke();
+    
+    // C点
+    ctx.fillStyle = '#51cf66';
+    ctx.beginPath();
+    ctx.arc(Cx, Cy, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('C', Cx, Cy - 16);
+    
+    // 边长标注
+    ctx.fillStyle = '#6b7180';
+    ctx.font = '12px monospace';
+    ctx.fillText('AB = ' + lenAB, (Ax + BxActual) / 2, Ay - 10);
+    ctx.fillText('AC = ' + lenAC, (Ax + Cx) / 2 - 22, (Ay + Cy) / 2);
+    ctx.fillText('BC = ' + lenBC, (BxActual + Cx) / 2 + 22, (Ay + Cy) / 2);
+    
+    // 交点唯一标记
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('交点唯一！', Cx + 35, Cy - 5);
+    
+    document.getElementById('info').innerHTML = 
+      '三边确定，交点 <span>C</span> 唯一 —— 三角形唯一确定 ✓';
+  } else {
+    ctx.fillStyle = '#ff6b6b';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('这三边不能构成三角形！', 340, 150);
+    ctx.fillText('需要满足：任意两边之和 > 第三边', 340, 180);
+    document.getElementById('info').innerHTML = 
+      '❌ 不满足三角不等式，无法构成三角形';
+  }
+  
+  // 图例
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('红弧 = 以A为圆心，AC为半径', 15, H - 12);
+  ctx.fillText('蓝弧 = 以B为圆心，BC为半径', 15, H + 3);
+}
+
+function update() {
+  lenAB = parseInt(document.getElementById('sliderAB').value);
+  lenAC = parseInt(document.getElementById('sliderAC').value);
+  lenBC = parseInt(document.getElementById('sliderBC').value);
+  
+  document.getElementById('valAB').textContent = lenAB;
+  document.getElementById('valAC').textContent = lenAC;
+  document.getElementById('valBC').textContent = lenBC;
+  
+  draw();
+}
+
+document.getElementById('sliderAB').addEventListener('input', update);
+document.getElementById('sliderAC').addEventListener('input', update);
+document.getElementById('sliderBC').addEventListener('input', update);
+
+draw();
+</script>
+
+</body>
+</html>

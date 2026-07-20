@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAS全等 - SAS Congruence</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 18px 22px;
+    width: 100%;
+    max-width: 720px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 24px; color: #ffd700; font-weight: bold; margin-bottom: 2px; }
+  .subtitle { font-size: 11px; color: #6b7180; margin-bottom: 8px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .sliders {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    margin-top: 8px;
+  }
+  
+  .slider-group {
+    background-color: #1e2130;
+    border-radius: 5px;
+    padding: 6px 12px;
+    flex: 1; min-width: 130px; max-width: 190px;
+    border-left: 3px solid #ffd700;
+  }
+  
+  .slider-group label {
+    color: #e8eaed; font-weight: bold; font-size: 11px;
+  }
+  .slider-group span {
+    color: #ffd700; font-family: 'Courier New', monospace; font-size: 14px; float: right;
+  }
+  input[type="range"] { width: 100%; margin-top: 3px; accent-color: #ffd700; cursor: pointer; height: 4px; }
+  
+  .info {
+    background-color: #1e2130;
+    border-radius: 5px;
+    padding: 6px 14px;
+    margin-top: 8px;
+    border-left: 3px solid #51cf66;
+    font-size: 13px;
+    color: #e8eaed;
+    text-align: center;
+    min-height: 20px;
+  }
+  .info span { color: #51cf66; font-weight: bold; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 10px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">📐 两边一角 → 三角形全等 (SAS)</div>
+  <div class="subtitle">已知 AB、∠A、AC，三角形唯一确定。拖动滑块改变参数</div>
+  
+  <canvas id="canvas" width="680" height="340"></canvas>
+  
+  <div class="sliders">
+    <div class="slider-group">
+      <label>边 AB</label>
+      <span id="valAB">200</span>
+      <input type="range" id="sliderAB" min="100" max="300" step="1" value="200">
+    </div>
+    <div class="slider-group">
+      <label>∠A（度）</label>
+      <span id="valAngle">50°</span>
+      <input type="range" id="sliderAngle" min="15" max="120" step="1" value="50">
+    </div>
+    <div class="slider-group">
+      <label>边 AC</label>
+      <span id="valAC">160</span>
+      <input type="range" id="sliderAC" min="60" max="250" step="1" value="160">
+    </div>
+  </div>
+  
+  <div class="info" id="info">
+    两边一角确定，交点 <span>C</span> 唯一 → 三角形唯一确定 ✓
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 680, H = 340;
+
+const Ax = 130, Ay = 270;
+let lenAB = 200, angleA = 50, lenAC = 160;
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('已知：AB、∠A、AC → C唯一确定', 340, 18);
+  
+  const angleRad = angleA * Math.PI / 180;
+  
+  // B点：从A沿水平方向 lenAB
+  const Bx = Ax + lenAB;
+  const By = Ay;
+  
+  // C点：从A出发，∠A方向，长度lenAC
+  const Cx = Ax + lenAC * Math.cos(-angleRad);
+  const Cy = Ay + lenAC * Math.sin(-angleRad);
+  
+  // AB边
+  ctx.strokeStyle = '#e8eaed';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(Ax, Ay);
+  ctx.lineTo(Bx, By);
+  ctx.stroke();
+  
+  // A点
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath();
+  ctx.arc(Ax, Ay, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('A', Ax, Ay + 20);
+  
+  // B点
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath();
+  ctx.arc(Bx, By, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillText('B', Bx, By + 20);
+  
+  // AC射线（虚线）
+  const rayLen = 280;
+  const rayX = Ax + rayLen * Math.cos(-angleRad);
+  const rayY = Ay + rayLen * Math.sin(-angleRad);
+  
+  ctx.strokeStyle = '#6b7180';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(Ax, Ay);
+  ctx.lineTo(rayX, rayY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  // ∠A 弧线
+  const arcR = 28;
+  ctx.strokeStyle = '#ff922b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(Ax, Ay, arcR, 0, -angleRad, true);
+  ctx.stroke();
+  ctx.fillStyle = '#ff922b';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('∠A=' + angleA + '°', Ax + (arcR + 18) * Math.cos(-angleRad/2), Ay + (arcR + 18) * Math.sin(-angleRad/2) + 4);
+  
+  // AC上的标记（以A为圆心lenAC为半径的弧）
+  ctx.strokeStyle = 'rgba(255,107,107,0.5)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.arc(Ax, Ay, lenAC, -angleRad - 0.15, -angleRad + 0.15, false);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  // AC边
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(Ax, Ay);
+  ctx.lineTo(Cx, Cy);
+  ctx.stroke();
+  
+  // BC边
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(Bx, By);
+  ctx.lineTo(Cx, Cy);
+  ctx.stroke();
+  
+  // C点
+  ctx.fillStyle = '#51cf66';
+  ctx.beginPath();
+  ctx.arc(Cx, Cy, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('C', Cx + 12, Cy - 10);
+  
+  // 标注
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '11px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('AB = ' + lenAB, (Ax + Bx) / 2, Ay - 10);
+  ctx.fillText('AC = ' + lenAC, (Ax + Cx) / 2 - 20, (Ay + Cy) / 2);
+  ctx.fillText('BC = ' + Math.round(Math.hypot(Cx - Bx, Cy - By)), (Bx + Cx) / 2 + 20, (By + Cy) / 2);
+  
+  // C点唯一标记
+  ctx.fillStyle = '#ffd700';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('交点唯一！', Cx + 30, Cy - 20);
+  
+  document.getElementById('info').innerHTML = 
+    '两边一角确定，交点 <span>C</span> 唯一 → 三角形唯一确定 ✓';
+  
+  // 图例
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('灰线 = ∠A射线', 12, H - 8);
+  ctx.fillText('红弧 = AC长度', 140, H - 8);
+}
+
+function update() {
+  lenAB = parseInt(document.getElementById('sliderAB').value);
+  angleA = parseInt(document.getElementById('sliderAngle').value);
+  lenAC = parseInt(document.getElementById('sliderAC').value);
+  
+  document.getElementById('valAB').textContent = lenAB;
+  document.getElementById('valAngle').textContent = angleA + '°';
+  document.getElementById('valAC').textContent = lenAC;
+  
+  draw();
+}
+
+document.getElementById('sliderAB').addEventListener('input', update);
+document.getElementById('sliderAngle').addEventListener('input', update);
+document.getElementById('sliderAC').addEventListener('input', update);
+
+draw();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSA不全等 - Why SSA Fails</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 18px 22px;
+    width: 100%;
+    max-width: 720px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 24px; color: #ffd700; font-weight: bold; margin-bottom: 2px; }
+  .subtitle { font-size: 11px; color: #6b7180; margin-bottom: 8px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .sliders {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    margin-top: 8px;
+  }
+  
+  .slider-group {
+    background-color: #1e2130;
+    border-radius: 5px;
+    padding: 6px 12px;
+    flex: 1; min-width: 130px; max-width: 190px;
+    border-left: 3px solid #ffd700;
+  }
+  
+  .slider-group label {
+    color: #e8eaed; font-weight: bold; font-size: 11px;
+  }
+  .slider-group span {
+    color: #ffd700; font-family: 'Courier New', monospace; font-size: 14px; float: right;
+  }
+  input[type="range"] { width: 100%; margin-top: 3px; accent-color: #ffd700; cursor: pointer; height: 4px; }
+  
+  .info {
+    background-color: #1e2130;
+    border-radius: 5px;
+    padding: 6px 14px;
+    margin-top: 8px;
+    border-left: 3px solid #ff6b6b;
+    font-size: 13px;
+    color: #e8eaed;
+    text-align: center;
+    min-height: 20px;
+  }
+  .info span { color: #ff6b6b; font-weight: bold; }
+  .info .tangent { color: #ffd700 !important; }
+  
+  .buttons { display: flex; justify-content: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 6px 12px; border-radius: 5px;
+    cursor: pointer; font-size: 12px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.primary {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold;
+  }
+  button.primary:hover { background-color: #ffed4a; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 10px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">⚠️ 两边一角 (SSA) 不一定全等</div>
+  <div class="subtitle">已知 AB、AC 和 ∠B，交点 C 可能有两个、一个、或零个</div>
+  
+  <canvas id="canvas" width="680" height="340"></canvas>
+  
+  <div class="sliders">
+    <div class="slider-group">
+      <label>边 AB</label>
+      <span id="valAB">200</span>
+      <input type="range" id="sliderAB" min="100" max="300" step="1" value="200">
+    </div>
+    <div class="slider-group">
+      <label>边 AC</label>
+      <span id="valAC">130</span>
+      <input type="range" id="sliderAC" min="60" max="250" step="1" value="130">
+    </div>
+    <div class="slider-group">
+      <label>∠B（度）</label>
+      <span id="valAngle">40°</span>
+      <input type="range" id="sliderAngle" min="10" max="80" step="1" value="40">
+    </div>
+  </div>
+  
+  <div class="buttons">
+    <button class="primary" onclick="showTangent()">🔍 相切（唯一交点）</button>
+    <button onclick="showTwoSolutions()">🔍 两个交点</button>
+    <button onclick="showNoSolution()">🔍 无交点</button>
+  </div>
+  
+  <div class="info" id="info">
+    两边一角确定，交点 C 有两个可能位置 → SSA 不全等！
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 680, H = 340;
+
+const Ax = 120, Ay = 265;
+const Bx = 560, By = 265;
+
+let lenAB = 200, lenAC = 130, angleB = 40;
+let isButtonTangent = false; // 标记是否是按钮触发的相切
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('已知：边AB、边AC、∠B', 340, 18);
+  
+  const BxActual = Ax + lenAB;
+  const angleRad = angleB * Math.PI / 180;
+  
+  // 底边 AB
+  ctx.strokeStyle = '#e8eaed';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(Ax, Ay);
+  ctx.lineTo(BxActual, Ay);
+  ctx.stroke();
+  
+  // A点
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath();
+  ctx.arc(Ax, Ay, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('A', Ax, Ay + 20);
+  
+  // B点
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath();
+  ctx.arc(BxActual, Ay, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillText('B', BxActual, Ay + 20);
+  
+  // ∠B射线
+  const rayDir = Math.PI + angleRad;
+  const rayLen = 240;
+  const rayX = BxActual + rayLen * Math.cos(rayDir);
+  const rayY = Ay + rayLen * Math.sin(rayDir);
+  
+  ctx.strokeStyle = '#6b7180';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(BxActual, Ay);
+  ctx.lineTo(rayX, rayY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  // ∠B 弧线
+  const arcR = 25;
+  ctx.strokeStyle = '#ff922b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(BxActual, Ay, arcR, Math.PI, Math.PI + angleRad, false);
+  ctx.stroke();
+  ctx.fillStyle = '#ff922b';
+  ctx.font = 'bold 11px sans-serif';
+  const labelAngle = Math.PI + angleRad / 2;
+  ctx.fillText('∠B=' + angleB + '°', 
+    BxActual + (arcR + 16) * Math.cos(labelAngle),
+    Ay + (arcR + 16) * Math.sin(labelAngle));
+  
+  // 以A为圆心，AC为半径的圆
+  ctx.strokeStyle = 'rgba(255,107,107,0.5)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.arc(Ax, Ay, lenAC, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  // 从A到射线的垂足
+  const ABx = BxActual - Ax;
+  const px = ABx * Math.cos(angleRad) * Math.cos(angleRad);
+  const py = -ABx * Math.cos(angleRad) * Math.sin(angleRad);
+  const hx = Ax + px;
+  const hy = Ay + py;
+  
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(Ax, Ay);
+  ctx.lineTo(hx, hy);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.beginPath();
+  ctx.arc(hx, hy, 2, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // 计算交点
+  const dx = Math.cos(rayDir);
+  const dy = Math.sin(rayDir);
+  const fx = BxActual - Ax;
+  const fy = 0;
+  
+  const a = dx*dx + dy*dy;
+  const b = 2 * (fx*dx + fy*dy);
+  const c = fx*fx + fy*fy - lenAC*lenAC;
+  
+  const discriminant = b*b - 4*a*c;
+  
+  // 检测是否接近相切
+  const exactAC = lenAB * Math.sin(angleRad);
+  const nearTangent = !isButtonTangent && Math.abs(lenAC - exactAC) < 3;
+  
+  if (discriminant >= 0) {
+    const t1 = (-b + Math.sqrt(discriminant)) / (2*a);
+    const t2 = (-b - Math.sqrt(discriminant)) / (2*a);
+    
+    const C1x = BxActual + t1 * dx;
+    const C1y = Ay + t1 * dy;
+    const C2x = BxActual + t2 * dx;
+    const C2y = Ay + t2 * dy;
+    
+    const points = [
+      { x: C1x, y: C1y, label: 'C₁', color: '#51cf66' },
+      { x: C2x, y: C2y, label: 'C₂', color: '#00d4ff' }
+    ];
+    
+    const dist = Math.hypot(C1x - C2x, C1y - C2y);
+    const unique = dist < 5 || nearTangent;
+    
+    let validCount = 0;
+    
+    points.forEach((p, idx) => {
+      if (unique && idx === 1) return;
+      if (p.y >= Ay - 1) return;
+      validCount++;
+      
+      ctx.strokeStyle = unique ? '#51cf66' : p.color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(Ax, Ay);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      
+      ctx.beginPath();
+      ctx.moveTo(BxActual, Ay);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      
+      ctx.fillStyle = unique ? '#51cf66' : p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(unique ? 'C' : p.label, p.x + 10, p.y - 6);
+    });
+    
+    if (validCount === 0) {
+      document.getElementById('info').innerHTML = '❌ 交点都在AB下方，无法构成三角形';
+    } else if (unique) {
+      if (nearTangent) {
+        document.getElementById('info').innerHTML = 
+          '🔍 <span class="tangent">接近相切！</span>只有一个交点 — AC≈' + Math.round(exactAC) + '，微调滑块可精确相切';
+      } else {
+        document.getElementById('info').innerHTML = 
+          '🔍 <span>相切！</span>只有一个交点 C — SSA 特殊情况（AC ⟂ BC）';
+      }
+    } else if (validCount === 1) {
+      document.getElementById('info').innerHTML = '只有一个有效交点';
+    } else {
+      document.getElementById('info').innerHTML = 
+        '两个交点 <span>C₁</span> 和 <span>C₂</span> → 同一个SSA可画出两个不同三角形 → <span>不全等</span>';
+    }
+  } else {
+    document.getElementById('info').innerHTML = '❌ 无交点，无法构成三角形（AC太短，够不到射线）';
+  }
+  
+  // 图例
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('红圈 = AC半径', 12, H - 8);
+  ctx.fillText('灰线 = ∠B射线', 130, H - 8);
+  ctx.fillText('虚线 = A到射线距离', 250, H - 8);
+}
+
+function update() {
+  lenAB = parseInt(document.getElementById('sliderAB').value);
+  lenAC = parseInt(document.getElementById('sliderAC').value);
+  angleB = parseInt(document.getElementById('sliderAngle').value);
+  isButtonTangent = false;
+  
+  document.getElementById('valAB').textContent = lenAB;
+  document.getElementById('valAC').textContent = lenAC;
+  document.getElementById('valAngle').textContent = angleB + '°';
+  
+  draw();
+}
+
+function showTangent() {
+  lenAB = 200;
+  angleB = 40;
+  lenAC = lenAB * Math.sin(angleB * Math.PI / 180);
+  isButtonTangent = true;
+  
+  document.getElementById('sliderAB').value = lenAB;
+  document.getElementById('sliderAC').value = Math.round(lenAC);
+  document.getElementById('sliderAngle').value = angleB;
+  document.getElementById('valAB').textContent = lenAB;
+  document.getElementById('valAC').textContent = Math.round(lenAC);
+  document.getElementById('valAngle').textContent = angleB + '°';
+  draw();
+}
+
+function showTwoSolutions() {
+  lenAB = 200;
+  angleB = 40;
+  lenAC = 160;
+  isButtonTangent = false;
+  document.getElementById('sliderAB').value = lenAB;
+  document.getElementById('sliderAC').value = lenAC;
+  document.getElementById('sliderAngle').value = angleB;
+  document.getElementById('valAB').textContent = lenAB;
+  document.getElementById('valAC').textContent = lenAC;
+  document.getElementById('valAngle').textContent = angleB + '°';
+  draw();
+}
+
+function showNoSolution() {
+  lenAB = 200;
+  angleB = 40;
+  lenAC = 80;
+  isButtonTangent = false;
+  document.getElementById('sliderAB').value = lenAB;
+  document.getElementById('sliderAC').value = lenAC;
+  document.getElementById('sliderAngle').value = angleB;
+  document.getElementById('valAB').textContent = lenAB;
+  document.getElementById('valAC').textContent = lenAC;
+  document.getElementById('valAngle').textContent = angleB + '°';
+  draw();
+}
+
+document.getElementById('sliderAB').addEventListener('input', update);
+document.getElementById('sliderAC').addEventListener('input', update);
+document.getElementById('sliderAngle').addEventListener('input', update);
+
+draw();
+</script>
+
+</body>
+</html>

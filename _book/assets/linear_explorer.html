@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一次函数探索 - Linear Explorer</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 25px 30px;
+    width: 100%;
+    max-width: 820px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  
+  .title {
+    font-size: 28px;
+    color: #ffd700;
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+  
+  .subtitle {
+    font-size: 13px;
+    color: #6b7180;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .sliders {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 15px;
+  }
+  
+  .slider-group {
+    background-color: #1e2130;
+    border-radius: 8px;
+    padding: 12px 18px;
+    flex: 1;
+    min-width: 220px;
+    max-width: 320px;
+  }
+  
+  .slider-label {
+    color: #e8eaed;
+    font-weight: bold;
+    font-size: 15px;
+  }
+  
+  .slider-val {
+    color: #ffd700;
+    font-family: 'Courier New', monospace;
+    font-size: 20px;
+    float: right;
+  }
+  
+  input[type="range"] {
+    width: 100%;
+    margin-top: 8px;
+    accent-color: #ffd700;
+    cursor: pointer;
+  }
+  
+  .info {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+    background-color: #1e2130;
+    border-radius: 8px;
+    padding: 10px 20px;
+    border-left: 4px solid #ffd700;
+  }
+  
+  .info-item {
+    text-align: center;
+    font-size: 13px;
+    color: #6b7180;
+  }
+  .info-item span {
+    color: #e8eaed;
+    font-weight: bold;
+    font-size: 15px;
+  }
+  
+  @media (max-width: 600px) {
+    .game { padding: 15px; }
+    .sliders { flex-direction: column; align-items: center; }
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">📐 一次函数探索</div>
+  <div class="subtitle">y = kx + b — 拖动滑块观察图像变化</div>
+  
+  <canvas id="canvas" width="740" height="440"></canvas>
+  
+  <div class="sliders">
+    <div class="slider-group">
+      <span class="slider-label">斜率 k</span>
+      <span class="slider-val" id="valK">1.00</span>
+      <input type="range" id="sliderK" min="-3" max="3" step="0.01" value="1">
+    </div>
+    <div class="slider-group">
+      <span class="slider-label">截距 b</span>
+      <span class="slider-val" id="valB">0.00</span>
+      <input type="range" id="sliderB" min="-4" max="4" step="0.01" value="0">
+    </div>
+  </div>
+  
+  <div class="info">
+    <div class="info-item">与x轴交点：<span id="xIntercept">(-1.00, 0)</span></div>
+    <div class="info-item">与y轴交点：<span id="yIntercept">(0, 0.00)</span></div>
+    <div class="info-item">趋势：<span id="slopeSign">递增 ↗</span></div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+// k范围[-3,3], b范围[-4,4]，确保交点大概率在可视区
+const X_MIN = -6, X_MAX = 6, Y_MIN = -5, Y_MAX = 5;
+const margin = { top: 40, right: 45, bottom: 45, left: 55 };
+const W = canvas.width, H = canvas.height;
+const plotW = W - margin.left - margin.right;
+const plotH = H - margin.top - margin.bottom;
+
+function toX(x) { return margin.left + (x - X_MIN) / (X_MAX - X_MIN) * plotW; }
+function toY(y) { return margin.top + (Y_MAX - y) / (Y_MAX - Y_MIN) * plotH; }
+
+function draw() {
+  const k = parseFloat(document.getElementById('sliderK').value);
+  const b = parseFloat(document.getElementById('sliderB').value);
+  
+  document.getElementById('valK').textContent = k.toFixed(2);
+  document.getElementById('valB').textContent = b.toFixed(2);
+  
+  // 计算真实交点
+  const yInt = b;                        // x=0 时 y=b
+  const xInt = (k !== 0) ? -b / k : null; // y=0 时 x=-b/k
+  
+  // 交点是否可见
+  const yIntVisible = yInt >= Y_MIN && yInt <= Y_MAX;
+  const xIntVisible = xInt !== null && xInt >= X_MIN && xInt <= X_MAX;
+  
+  // 更新信息
+  if (xIntVisible) {
+    document.getElementById('xIntercept').textContent = `(${xInt.toFixed(2)}, 0)`;
+  } else if (k === 0) {
+    document.getElementById('xIntercept').textContent = b === 0 ? '整条线' : '无交点';
+  } else {
+    document.getElementById('xIntercept').textContent = `(${xInt.toFixed(2)}, 0) 不可见`;
+  }
+  document.getElementById('yIntercept').textContent = yIntVisible ? `(0, ${yInt.toFixed(2)})` : `(0, ${yInt.toFixed(2)}) 不可见`;
+  
+  if (k > 0.01) document.getElementById('slopeSign').textContent = '递增 ↗';
+  else if (k < -0.01) document.getElementById('slopeSign').textContent = '递减 ↘';
+  else document.getElementById('slopeSign').textContent = '常数函数 →';
+  
+  // 清屏
+  ctx.clearRect(0, 0, W, H);
+  
+  // 绘图区背景
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(margin.left, margin.top, plotW, plotH);
+  
+  // 网格
+  ctx.strokeStyle = '#2a2e3d';
+  ctx.lineWidth = 0.5;
+  for (let x = -5; x <= 5; x++) {
+    if (x === 0) continue;
+    ctx.beginPath();
+    ctx.moveTo(toX(x), margin.top);
+    ctx.lineTo(toX(x), margin.top + plotH);
+    ctx.stroke();
+  }
+  for (let y = -4; y <= 4; y++) {
+    if (y === 0) continue;
+    ctx.beginPath();
+    ctx.moveTo(margin.left, toY(y));
+    ctx.lineTo(margin.left + plotW, toY(y));
+    ctx.stroke();
+  }
+  
+  // 坐标轴
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(margin.left, toY(0));
+  ctx.lineTo(margin.left + plotW, toY(0));
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(toX(0), margin.top);
+  ctx.lineTo(toX(0), margin.top + plotH);
+  ctx.stroke();
+  
+  // 箭头
+  ctx.fillStyle = '#c8ccd4';
+  ctx.beginPath();
+  ctx.moveTo(margin.left + plotW, toY(0));
+  ctx.lineTo(margin.left + plotW - 12, toY(0) - 6);
+  ctx.lineTo(margin.left + plotW - 12, toY(0) + 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(toX(0), margin.top);
+  ctx.lineTo(toX(0) - 6, margin.top + 12);
+  ctx.lineTo(toX(0) + 6, margin.top + 12);
+  ctx.closePath();
+  ctx.fill();
+  
+  // 刻度
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '11px monospace';
+  ctx.textAlign = 'center';
+  for (let x = -5; x <= 5; x++) {
+    if (x !== 0) {
+      ctx.fillText(x, toX(x), toY(0) + 18);
+      ctx.beginPath();
+      ctx.moveTo(toX(x), toY(0) - 4);
+      ctx.lineTo(toX(x), toY(0) + 4);
+      ctx.strokeStyle = '#6b7180';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+  ctx.textAlign = 'right';
+  for (let y = -4; y <= 4; y++) {
+    if (y !== 0) {
+      ctx.fillText(y, toX(0) - 10, toY(y) + 5);
+      ctx.beginPath();
+      ctx.moveTo(toX(0) - 4, toY(y));
+      ctx.lineTo(toX(0) + 4, toY(y));
+      ctx.strokeStyle = '#6b7180';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+  
+  // 轴标签
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 16px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('x', margin.left + plotW - 10, toY(0) - 14);
+  ctx.fillText('y', toX(0) + 16, margin.top + 6);
+  ctx.font = '14px serif';
+  ctx.fillText('O', toX(0) + 14, toY(0) + 18);
+  
+  // ---- 直线（clip到绘图区）----
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(margin.left, margin.top, plotW, plotH);
+  ctx.clip();
+  
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  // 延伸到足够远，clip 会裁掉
+  const x1 = X_MIN - 3, y1 = k * x1 + b;
+  const x2 = X_MAX + 3, y2 = k * x2 + b;
+  ctx.moveTo(toX(x1), toY(y1));
+  ctx.lineTo(toX(x2), toY(y2));
+  ctx.stroke();
+  
+  ctx.restore();
+  
+  // ---- 交点（clip 外，用真实坐标）----
+  if (yIntVisible) {
+    ctx.fillStyle = '#51cf66';
+    ctx.beginPath();
+    ctx.arc(toX(0), toY(yInt), 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#51cf66';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`(0, ${yInt.toFixed(2)})`, toX(0) + 12, toY(yInt) + 4);
+  }
+  
+  if (xIntVisible) {
+    ctx.fillStyle = '#ff6b6b';
+    ctx.beginPath();
+    ctx.arc(toX(xInt), toY(0), 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ff6b6b';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`(${xInt.toFixed(2)}, 0)`, toX(xInt), toY(0) - 12);
+  }
+  
+  // 公式
+  let formula = 'y = ';
+  if (Math.abs(k) < 0.005) formula += '0';
+  else if (Math.abs(k - 1) < 0.005) formula += 'x';
+  else if (Math.abs(k + 1) < 0.005) formula += '-x';
+  else formula += k.toFixed(2) + 'x';
+  
+  if (b > 0.005) formula += ' + ' + b.toFixed(2);
+  else if (b < -0.005) formula += ' - ' + Math.abs(b).toFixed(2);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 16px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(formula, W / 2, margin.top - 12);
+}
+
+document.getElementById('sliderK').addEventListener('input', draw);
+document.getElementById('sliderB').addEventListener('input', draw);
+
+draw();
+</script>
+
+</body>
+</html>

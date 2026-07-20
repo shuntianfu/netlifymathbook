@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASA全等 - ASA Congruence</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 18px 22px;
+    width: 100%;
+    max-width: 720px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 24px; color: #ffd700; font-weight: bold; margin-bottom: 2px; }
+  .subtitle { font-size: 11px; color: #6b7180; margin-bottom: 8px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .sliders {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    margin-top: 8px;
+  }
+  
+  .slider-group {
+    background-color: #1e2130;
+    border-radius: 5px;
+    padding: 6px 12px;
+    flex: 1; min-width: 130px; max-width: 190px;
+    border-left: 3px solid #ffd700;
+  }
+  
+  .slider-group label {
+    color: #e8eaed; font-weight: bold; font-size: 11px;
+  }
+  .slider-group span {
+    color: #ffd700; font-family: 'Courier New', monospace; font-size: 14px; float: right;
+  }
+  input[type="range"] { width: 100%; margin-top: 3px; accent-color: #ffd700; cursor: pointer; height: 4px; }
+  
+  .info {
+    background-color: #1e2130;
+    border-radius: 5px;
+    padding: 6px 14px;
+    margin-top: 8px;
+    border-left: 3px solid #51cf66;
+    font-size: 13px;
+    color: #e8eaed;
+    text-align: center;
+    min-height: 20px;
+  }
+  .info span { color: #51cf66; font-weight: bold; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 10px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">📐 两角一边 → 三角形全等 (ASA)</div>
+  <div class="subtitle">已知 ∠A、AB、∠B，从A和B各画一条射线，交点C唯一确定</div>
+  
+  <canvas id="canvas" width="680" height="340"></canvas>
+  
+  <div class="sliders">
+    <div class="slider-group">
+      <label>∠A（度）</label>
+      <span id="valAngleA">50°</span>
+      <input type="range" id="sliderAngleA" min="15" max="100" step="1" value="50">
+    </div>
+    <div class="slider-group">
+      <label>边 AB</label>
+      <span id="valAB">200</span>
+      <input type="range" id="sliderAB" min="100" max="300" step="1" value="200">
+    </div>
+    <div class="slider-group">
+      <label>∠B（度）</label>
+      <span id="valAngleB">40°</span>
+      <input type="range" id="sliderAngleB" min="15" max="100" step="1" value="40">
+    </div>
+  </div>
+  
+  <div class="info" id="info">
+    两角夹边确定，交点 <span>C</span> 唯一 → 三角形唯一确定 ✓
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 680, H = 340;
+
+const Ax = 120, Ay = 270;
+let angleA = 50, lenAB = 200, angleB = 40;
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('已知：∠A、AB、∠B → C唯一确定', 340, 18);
+  
+  const angleARad = angleA * Math.PI / 180;
+  const angleBRad = angleB * Math.PI / 180;
+  
+  // B点：从A水平向右 lenAB
+  const Bx = Ax + lenAB;
+  const By = Ay;
+  
+  // 从A出发的射线：∠A在AB上方
+  const rayADir = -angleARad;
+  // 从B出发的射线：∠B在AB上方，从BA顺时针转angleB
+  const rayBDir = Math.PI + angleBRad;
+  
+  // 两射线交点
+  const dxA = Math.cos(rayADir), dyA = Math.sin(rayADir);
+  const dxB = Math.cos(rayBDir), dyB = Math.sin(rayBDir);
+  
+  const denom = dxA * dyB - dyA * dxB;
+  if (Math.abs(denom) < 0.0001) {
+    document.getElementById('info').innerHTML = '❌ 两射线平行，无法构成三角形（∠A+∠B≥180°）';
+    // 仍然画AB
+    ctx.strokeStyle = '#e8eaed';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Bx, By); ctx.stroke();
+    return;
+  }
+  
+  const t = ((Bx - Ax) * dyB - (By - Ay) * dxB) / denom;
+  const Cx = Ax + t * dxA;
+  const Cy = Ay + t * dyA;
+  
+  // AB边
+  ctx.strokeStyle = '#e8eaed';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(Ax, Ay);
+  ctx.lineTo(Bx, By);
+  ctx.stroke();
+  
+  // A点
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath();
+  ctx.arc(Ax, Ay, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('A', Ax, Ay + 20);
+  
+  // B点
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath();
+  ctx.arc(Bx, By, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillText('B', Bx, By + 20);
+  
+  // 从A出发的射线
+  const rayALen = 300;
+  const rayAx = Ax + rayALen * Math.cos(rayADir);
+  const rayAy = Ay + rayALen * Math.sin(rayADir);
+  
+  ctx.strokeStyle = '#6b7180';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(Ax, Ay);
+  ctx.lineTo(rayAx, rayAy);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  // 从B出发的射线
+  const rayBLen = 300;
+  const rayBx = Bx + rayBLen * Math.cos(rayBDir);
+  const rayBy = By + rayBLen * Math.sin(rayBDir);
+  
+  ctx.strokeStyle = '#6b7180';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(Bx, By);
+  ctx.lineTo(rayBx, rayBy);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  // ∠A 弧线
+  const arcR = 25;
+  ctx.strokeStyle = '#ff922b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(Ax, Ay, arcR, 0, -angleARad, true);
+  ctx.stroke();
+  ctx.fillStyle = '#ff922b';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('∠A=' + angleA + '°', Ax + (arcR + 18) * Math.cos(-angleARad/2), Ay + (arcR + 18) * Math.sin(-angleARad/2) + 4);
+  
+  // ∠B 弧线
+  ctx.strokeStyle = '#ff922b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(Bx, By, arcR, Math.PI, Math.PI + angleBRad, false);
+  ctx.stroke();
+  ctx.fillText('∠B=' + angleB + '°', Bx + (arcR + 18) * Math.cos(Math.PI + angleBRad/2), By + (arcR + 18) * Math.sin(Math.PI + angleBRad/2) + 4);
+  
+  // AC边
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(Ax, Ay);
+  ctx.lineTo(Cx, Cy);
+  ctx.stroke();
+  
+  // BC边
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(Bx, By);
+  ctx.lineTo(Cx, Cy);
+  ctx.stroke();
+  
+  // C点
+  ctx.fillStyle = '#51cf66';
+  ctx.beginPath();
+  ctx.arc(Cx, Cy, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('C', Cx + 12, Cy - 10);
+  
+  // 标注
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '11px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('AB = ' + lenAB, (Ax + Bx) / 2, Ay - 10);
+  ctx.fillText('AC = ' + Math.round(Math.hypot(Cx - Ax, Cy - Ay)), (Ax + Cx) / 2 - 22, (Ay + Cy) / 2);
+  ctx.fillText('BC = ' + Math.round(Math.hypot(Cx - Bx, Cy - By)), (Bx + Cx) / 2 + 22, (By + Cy) / 2);
+  
+  // ∠C自动确定
+  ctx.fillStyle = '#51cf66';
+  ctx.fillText('∠C自动确定', Cx + 30, Cy + 15);
+  
+  document.getElementById('info').innerHTML = 
+    '两角夹边确定，交点 <span>C</span> 唯一 → 三角形唯一确定 ✓';
+  
+  // 图例
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('灰线 = 两射线', 12, H - 8);
+  ctx.fillText('∠A+∠B<180°', 140, H - 8);
+}
+
+function update() {
+  angleA = parseInt(document.getElementById('sliderAngleA').value);
+  lenAB = parseInt(document.getElementById('sliderAB').value);
+  angleB = parseInt(document.getElementById('sliderAngleB').value);
+  
+  document.getElementById('valAngleA').textContent = angleA + '°';
+  document.getElementById('valAB').textContent = lenAB;
+  document.getElementById('valAngleB').textContent = angleB + '°';
+  
+  draw();
+}
+
+document.getElementById('sliderAngleA').addEventListener('input', update);
+document.getElementById('sliderAB').addEventListener('input', update);
+document.getElementById('sliderAngleB').addEventListener('input', update);
+
+draw();
+</script>
+
+</body>
+</html>

@@ -4,18 +4,18 @@
 
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>Chapter 1 汉诺塔 | 围炉数学夜</title>
+  <title>Chapter 2 汉诺塔 | 围炉数学夜</title>
   <meta name="description" content="This is a minimal example of using the bookdown package to write a book. The output format for this example is bookdown::gitbook." />
   <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
 
-  <meta property="og:title" content="Chapter 1 汉诺塔 | 围炉数学夜" />
+  <meta property="og:title" content="Chapter 2 汉诺塔 | 围炉数学夜" />
   <meta property="og:type" content="book" />
   
   <meta property="og:description" content="This is a minimal example of using the bookdown package to write a book. The output format for this example is bookdown::gitbook." />
   <meta name="github-repo" content="rstudio/bookdown-demo" />
 
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Chapter 1 汉诺塔 | 围炉数学夜" />
+  <meta name="twitter:title" content="Chapter 2 汉诺塔 | 围炉数学夜" />
   
   <meta name="twitter:description" content="This is a minimal example of using the bookdown package to write a book. The output format for this example is bookdown::gitbook." />
   
@@ -23,15 +23,15 @@
 <meta name="author" content="张" />
 
 
-<meta name="date" content="2026-07-17" />
+<meta name="date" content="2026-07-20" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   
   
-<link rel="prev" href="内容简介.html"/>
-<link rel="next" href="进制.html"/>
+<link rel="prev" href="进制.html"/>
+<link rel="next" href="applications.html"/>
 <script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
 <link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
@@ -52,99 +52,20 @@
 <link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
 <link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
 <script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<link href="libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.0/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 
 
-<style type="text/css">
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-    color: #aaaaaa;
-  }
-pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
-code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-code span.at { color: #7d9029; } /* Attribute */
-code span.bn { color: #40a070; } /* BaseN */
-code span.bu { color: #008000; } /* BuiltIn */
-code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-code span.ch { color: #4070a0; } /* Char */
-code span.cn { color: #880000; } /* Constant */
-code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
-code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-code span.dt { color: #902000; } /* DataType */
-code span.dv { color: #40a070; } /* DecVal */
-code span.er { color: #ff0000; font-weight: bold; } /* Error */
-code span.ex { } /* Extension */
-code span.fl { color: #40a070; } /* Float */
-code span.fu { color: #06287e; } /* Function */
-code span.im { color: #008000; font-weight: bold; } /* Import */
-code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-code span.kw { color: #007020; font-weight: bold; } /* Keyword */
-code span.op { color: #666666; } /* Operator */
-code span.ot { color: #007020; } /* Other */
-code span.pp { color: #bc7a00; } /* Preprocessor */
-code span.sc { color: #4070a0; } /* SpecialChar */
-code span.ss { color: #bb6688; } /* SpecialString */
-code span.st { color: #4070a0; } /* String */
-code span.va { color: #19177c; } /* Variable */
-code span.vs { color: #4070a0; } /* VerbatimString */
-code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-</style>
 
 <style type="text/css">
   
   div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-</style>
-<style type="text/css">
-/* Used with Pandoc 2.11+ new --citeproc when CSL is used */
-div.csl-bib-body { }
-div.csl-entry {
-  clear: both;
-}
-.hanging div.csl-entry {
-  margin-left:2em;
-  text-indent:-2em;
-}
-div.csl-left-margin {
-  min-width:2em;
-  float:left;
-}
-div.csl-right-inline {
-  margin-left:2em;
-  padding-left:1em;
-}
-div.csl-indent {
-  margin-left: 2em;
-}
 </style>
 
 <link rel="stylesheet" href="style.css" type="text/css" />
@@ -173,6 +94,7 @@ div.csl-indent {
 </ul></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#%E5%86%AF%E8%AF%BA%E4%BE%9D%E6%9B%BC%E7%9A%84%E4%B8%80%E4%B8%AA%E7%9C%9F%E7%9B%B8"><i class="fa fa-check"></i>冯·诺依曼的一个真相</a></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#%E8%BF%99%E6%9C%AC%E4%B9%A6%E8%83%BD%E7%BB%99%E4%BD%A0%E4%BB%80%E4%B9%88"><i class="fa fa-check"></i>这本书能给你什么</a></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#%E5%AF%B9%E6%95%99%E8%82%B2%E7%9A%84%E5%86%8D%E6%80%9D%E8%80%83"><i class="fa fa-check"></i>对教育的再思考</a></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#%E6%9C%80%E5%90%8E"><i class="fa fa-check"></i>最后</a></li>
 </ul></li>
 <li class="chapter" data-level="" data-path="内容简介.html"><a href="内容简介.html"><i class="fa fa-check"></i>内容简介</a>
@@ -191,40 +113,70 @@ div.csl-indent {
 <li class="chapter" data-level="0.7" data-path="内容简介.html"><a href="内容简介.html#%E4%BD%A0%E9%9C%80%E8%A6%81%E4%BB%80%E4%B9%88"><i class="fa fa-check"></i><b>0.7</b> 你需要什么</a></li>
 <li class="chapter" data-level="" data-path="内容简介.html"><a href="内容简介.html#%E6%B8%A9%E9%A6%A8%E6%8F%90%E7%A4%BA"><i class="fa fa-check"></i>温馨提示</a></li>
 </ul></li>
-<li class="chapter" data-level="1" data-path="汉诺塔.html"><a href="汉诺塔.html"><i class="fa fa-check"></i><b>1</b> 汉诺塔</a>
+<li class="chapter" data-level="1" data-path="进制.html"><a href="进制.html"><i class="fa fa-check"></i><b>1</b> 进制</a>
 <ul>
-<li class="chapter" data-level="1.1" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E6%9D%A5%E8%87%AA%E5%8F%A4%E8%80%81%E4%BC%A0%E8%AF%B4%E7%9A%84%E6%B8%B8%E6%88%8F"><i class="fa fa-check"></i><b>1.1</b> 一个来自古老传说的游戏</a></li>
-<li class="chapter" data-level="1.2" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%85%88%E7%8E%A9%E8%B5%B7%E6%9D%A5"><i class="fa fa-check"></i><b>1.2</b> 先玩起来</a></li>
-<li class="chapter" data-level="1.3" data-path="汉诺塔.html"><a href="汉诺塔.html#%E8%AE%B0%E5%BD%95%E4%BD%A0%E7%9A%84%E5%8F%91%E7%8E%B0"><i class="fa fa-check"></i><b>1.3</b> 记录你的发现</a></li>
-<li class="chapter" data-level="1.4" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%AD%A5%E6%95%B0%E8%A1%A8%E9%87%8C%E7%9A%84%E7%A7%98%E5%AF%86"><i class="fa fa-check"></i><b>1.4</b> 步数表里的秘密</a></li>
-<li class="chapter" data-level="1.5" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%8F%90%E7%82%BC%E6%88%90%E6%95%B0%E5%AD%A6%E8%A1%A8%E8%BE%BE-1"><i class="fa fa-check"></i><b>1.5</b> 提炼成数学表达</a></li>
-<li class="chapter" data-level="1.6" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%9B%9E%E5%88%B0%E4%BC%A0%E8%AF%B4"><i class="fa fa-check"></i><b>1.6</b> 回到传说</a></li>
-<li class="chapter" data-level="1.7" data-path="汉诺塔.html"><a href="汉诺塔.html#%E9%80%92%E5%BD%92%E6%80%9D%E7%BB%B4%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E5%9B%A0"><i class="fa fa-check"></i><b>1.7</b> 递归思维——计算机的“基因”</a></li>
-<li class="chapter" data-level="1.8" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF"><i class="fa fa-check"></i><b>1.8</b> 你走过的路</a></li>
-<li class="chapter" data-level="1.9" data-path="汉诺塔.html"><a href="汉诺塔.html#%E7%BB%83%E4%B9%A0%E9%A2%98"><i class="fa fa-check"></i><b>1.9</b> 练习题</a></li>
-<li class="chapter" data-level="1.10" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AE%A9%E8%AF%81%E6%98%8E%E5%83%8F%E5%A4%9A%E7%B1%B3%E8%AF%BA%E9%AA%A8%E7%89%8C"><i class="fa fa-check"></i><b>1.10</b> 数学归纳法——让证明像多米诺骨牌</a>
+<li class="chapter" data-level="1.1" data-path="进制.html"><a href="进制.html#%E4%BA%8C%E8%BF%9B%E5%88%B6"><i class="fa fa-check"></i><b>1.1</b> 二进制</a>
 <ul>
-<li class="chapter" data-level="1.10.1" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BB%80%E4%B9%88%E6%98%AF%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95"><i class="fa fa-check"></i><b>1.10.1</b> 什么是数学归纳法？</a></li>
-<li class="chapter" data-level="1.10.2" data-path="汉诺塔.html"><a href="汉诺塔.html#%E7%94%A8%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AF%81%E6%98%8E%E6%B1%89%E8%AF%BA%E5%A1%94%E5%85%AC%E5%BC%8F"><i class="fa fa-check"></i><b>1.10.2</b> 用归纳法证明汉诺塔公式</a></li>
-<li class="chapter" data-level="1.10.3" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E5%8F%AF%E9%9D%A0%E7%9A%84"><i class="fa fa-check"></i><b>1.10.3</b> 归纳法为什么是可靠的？</a></li>
-<li class="chapter" data-level="1.10.4" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95-vs-%E9%80%92%E6%8E%A8%E5%85%AC%E5%BC%8F"><i class="fa fa-check"></i><b>1.10.4</b> 归纳法 vs 递推公式</a></li>
-<li class="chapter" data-level="1.10.5" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E5%B8%B8%E8%A7%81%E7%9A%84%E8%AF%AF%E8%A7%A3"><i class="fa fa-check"></i><b>1.10.5</b> 一个常见的误解</a></li>
+<li class="chapter" data-level="1.1.1" data-path="进制.html"><a href="进制.html#%E9%A2%84%E5%A4%87%E7%9F%A5%E8%AF%86"><i class="fa fa-check"></i><b>1.1.1</b> 预备知识</a></li>
+<li class="chapter" data-level="1.1.2" data-path="进制.html"><a href="进制.html#%E6%8C%87%E6%95%B0-23"><i class="fa fa-check"></i><b>1.1.2</b> 指数 <span class="math inline">\(2^3\)</span></a></li>
+<li class="chapter" data-level="1.1.3" data-path="进制.html"><a href="进制.html#%E4%BA%8C%E8%BF%9B%E5%88%B6%E5%B7%A5%E5%8E%82%E6%B3%95%E5%88%99"><i class="fa fa-check"></i><b>1.1.3</b> 二进制工厂法则</a></li>
+<li class="chapter" data-level="1.1.4" data-path="进制.html"><a href="进制.html#%E5%B1%95%E5%BC%80%E8%BF%87%E7%A8%8B"><i class="fa fa-check"></i><b>1.1.4</b> 展开过程</a></li>
+<li class="chapter" data-level="1.1.5" data-path="进制.html"><a href="进制.html#%E7%BB%93%E6%9E%9C"><i class="fa fa-check"></i><b>1.1.5</b> 结果</a></li>
+<li class="chapter" data-level="1.1.6" data-path="进制.html"><a href="进制.html#%E6%A1%86%E7%9A%84%E5%A4%A7%E5%B0%8F"><i class="fa fa-check"></i><b>1.1.6</b> 框的大小</a></li>
+<li class="chapter" data-level="1.1.7" data-path="进制.html"><a href="进制.html#%E6%AF%8F%E6%AD%A5%E6%80%8E%E4%B9%88%E7%AE%97"><i class="fa fa-check"></i><b>1.1.7</b> 每步怎么算</a></li>
+<li class="chapter" data-level="1.1.8" data-path="进制.html"><a href="进制.html#%E4%B8%BE%E4%B8%AA%E4%BE%8B%E5%AD%90"><i class="fa fa-check"></i><b>1.1.8</b> 举个例子</a></li>
+<li class="chapter" data-level="1.1.9" data-path="进制.html"><a href="进制.html#%E7%9A%84%E5%B1%95%E5%BC%80%E5%B8%A6%E8%AE%A1%E7%AE%97"><i class="fa fa-check"></i><b>1.1.9</b> 21 的展开（带计算）</a></li>
+<li class="chapter" data-level="1.1.10" data-path="进制.html"><a href="进制.html#%E4%BB%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E5%9B%9E%E5%88%B0%E5%8D%81%E8%BF%9B%E5%88%B6"><i class="fa fa-check"></i><b>1.1.10</b> 从二进制回到十进制</a></li>
+<li class="chapter" data-level="1.1.11" data-path="进制.html"><a href="进制.html#%E8%AE%A1%E7%AE%97"><i class="fa fa-check"></i><b>1.1.11</b> 计算</a></li>
 </ul></li>
-<li class="chapter" data-level="1.11" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF%E8%A1%A5%E5%85%85%E7%89%88"><i class="fa fa-check"></i><b>1.11</b> 你走过的路（补充版）</a></li>
-<li class="chapter" data-level="1.12" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E7%BB%83%E4%B9%A0%E9%A2%98"><i class="fa fa-check"></i><b>1.12</b> 归纳法练习题</a></li>
-<li class="chapter" data-level="1.13" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%9C%AC%E7%AB%A0%E5%B0%8F%E7%BB%93"><i class="fa fa-check"></i><b>1.13</b> 本章小结</a></li>
+<li class="chapter" data-level="1.2" data-path="进制.html"><a href="进制.html#%E4%B8%89%E8%BF%9B%E5%88%B6%E5%B7%A5%E5%8E%82%E6%B3%95%E5%88%99"><i class="fa fa-check"></i><b>1.2</b> 三进制工厂法则</a></li>
+<li class="chapter" data-level="1.3" data-path="进制.html"><a href="进制.html#%E5%B1%95%E5%BC%80%E8%BF%87%E7%A8%8B-1"><i class="fa fa-check"></i><b>1.3</b> 展开过程</a></li>
+<li class="chapter" data-level="1.4" data-path="进制.html"><a href="进制.html#%E7%BB%93%E6%9E%9C-1"><i class="fa fa-check"></i><b>1.4</b> 结果</a></li>
+<li class="chapter" data-level="1.5" data-path="进制.html"><a href="进制.html#%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6%E5%B7%A5%E5%8E%82%E6%B3%95%E5%88%99"><i class="fa fa-check"></i><b>1.5</b> 十六进制工厂法则</a></li>
+<li class="chapter" data-level="1.6" data-path="进制.html"><a href="进制.html#%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6%E4%B8%AD%E7%9A%84%E6%95%B0%E5%AD%97"><i class="fa fa-check"></i><b>1.6</b> 十六进制中的数字</a></li>
+<li class="chapter" data-level="1.7" data-path="进制.html"><a href="进制.html#%E5%B1%95%E5%BC%80%E8%BF%87%E7%A8%8B-2"><i class="fa fa-check"></i><b>1.7</b> 展开过程</a></li>
+<li class="chapter" data-level="1.8" data-path="进制.html"><a href="进制.html#%E7%BB%93%E6%9E%9C-2"><i class="fa fa-check"></i><b>1.8</b> 结果</a></li>
+<li class="chapter" data-level="1.9" data-path="进制.html"><a href="进制.html#%E8%BF%9B%E5%88%B6%E7%9A%84%E5%8A%A0%E6%B3%95"><i class="fa fa-check"></i><b>1.9</b> 进制的加法</a></li>
+<li class="chapter" data-level="1.10" data-path="进制.html"><a href="进制.html#%E8%BF%9B%E5%88%B6%E7%9A%84%E4%B9%98%E6%B3%95"><i class="fa fa-check"></i><b>1.10</b> 进制的乘法</a></li>
+<li class="chapter" data-level="1.11" data-path="进制.html"><a href="进制.html#math-example"><i class="fa fa-check"></i><b>1.11</b> math example</a></li>
 </ul></li>
-<li class="chapter" data-level="2" data-path="进制.html"><a href="进制.html"><i class="fa fa-check"></i><b>2</b> 进制</a>
+<li class="chapter" data-level="2" data-path="汉诺塔.html"><a href="汉诺塔.html"><i class="fa fa-check"></i><b>2</b> 汉诺塔</a>
 <ul>
-<li class="chapter" data-level="2.1" data-path="进制.html"><a href="进制.html#math-example"><i class="fa fa-check"></i><b>2.1</b> math example</a></li>
+<li class="chapter" data-level="2.1" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E6%9D%A5%E8%87%AA%E5%8F%A4%E8%80%81%E4%BC%A0%E8%AF%B4%E7%9A%84%E6%B8%B8%E6%88%8F"><i class="fa fa-check"></i><b>2.1</b> 一个来自古老传说的游戏</a></li>
+<li class="chapter" data-level="2.2" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%85%88%E7%8E%A9%E8%B5%B7%E6%9D%A5"><i class="fa fa-check"></i><b>2.2</b> 先玩起来</a></li>
+<li class="chapter" data-level="2.3" data-path="汉诺塔.html"><a href="汉诺塔.html#%E8%AE%B0%E5%BD%95%E4%BD%A0%E7%9A%84%E5%8F%91%E7%8E%B0"><i class="fa fa-check"></i><b>2.3</b> 记录你的发现</a></li>
+<li class="chapter" data-level="2.4" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%AD%A5%E6%95%B0%E8%A1%A8%E9%87%8C%E7%9A%84%E7%A7%98%E5%AF%86"><i class="fa fa-check"></i><b>2.4</b> 步数表里的秘密</a></li>
+<li class="chapter" data-level="2.5" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%8F%90%E7%82%BC%E6%88%90%E6%95%B0%E5%AD%A6%E8%A1%A8%E8%BE%BE-1"><i class="fa fa-check"></i><b>2.5</b> 提炼成数学表达</a></li>
+<li class="chapter" data-level="2.6" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%9B%9E%E5%88%B0%E4%BC%A0%E8%AF%B4"><i class="fa fa-check"></i><b>2.6</b> 回到传说</a></li>
+<li class="chapter" data-level="2.7" data-path="汉诺塔.html"><a href="汉诺塔.html#%E9%80%92%E5%BD%92%E6%80%9D%E7%BB%B4%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E5%9B%A0"><i class="fa fa-check"></i><b>2.7</b> 递归思维——计算机的“基因”</a></li>
+<li class="chapter" data-level="2.8" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF"><i class="fa fa-check"></i><b>2.8</b> 你走过的路</a></li>
+<li class="chapter" data-level="2.9" data-path="汉诺塔.html"><a href="汉诺塔.html#%E7%BB%83%E4%B9%A0%E9%A2%98"><i class="fa fa-check"></i><b>2.9</b> 练习题</a></li>
+<li class="chapter" data-level="2.10" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AE%A9%E8%AF%81%E6%98%8E%E5%83%8F%E5%A4%9A%E7%B1%B3%E8%AF%BA%E9%AA%A8%E7%89%8C"><i class="fa fa-check"></i><b>2.10</b> 数学归纳法——让证明像多米诺骨牌</a>
+<ul>
+<li class="chapter" data-level="2.10.1" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BB%80%E4%B9%88%E6%98%AF%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95"><i class="fa fa-check"></i><b>2.10.1</b> 什么是数学归纳法？</a></li>
+<li class="chapter" data-level="2.10.2" data-path="汉诺塔.html"><a href="汉诺塔.html#%E7%94%A8%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AF%81%E6%98%8E%E6%B1%89%E8%AF%BA%E5%A1%94%E5%85%AC%E5%BC%8F"><i class="fa fa-check"></i><b>2.10.2</b> 用归纳法证明汉诺塔公式</a></li>
+<li class="chapter" data-level="2.10.3" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E5%8F%AF%E9%9D%A0%E7%9A%84"><i class="fa fa-check"></i><b>2.10.3</b> 归纳法为什么是可靠的？</a></li>
+<li class="chapter" data-level="2.10.4" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95-vs-%E9%80%92%E6%8E%A8%E5%85%AC%E5%BC%8F"><i class="fa fa-check"></i><b>2.10.4</b> 归纳法 vs 递推公式</a></li>
+<li class="chapter" data-level="2.10.5" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E5%B8%B8%E8%A7%81%E7%9A%84%E8%AF%AF%E8%A7%A3"><i class="fa fa-check"></i><b>2.10.5</b> 一个常见的误解</a></li>
+</ul></li>
+<li class="chapter" data-level="2.11" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF%E8%A1%A5%E5%85%85%E7%89%88"><i class="fa fa-check"></i><b>2.11</b> 你走过的路（补充版）</a></li>
+<li class="chapter" data-level="2.12" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E7%BB%83%E4%B9%A0%E9%A2%98"><i class="fa fa-check"></i><b>2.12</b> 归纳法练习题</a></li>
+<li class="chapter" data-level="2.13" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%9C%AC%E7%AB%A0%E5%B0%8F%E7%BB%93"><i class="fa fa-check"></i><b>2.13</b> 本章小结</a></li>
 </ul></li>
 <li class="chapter" data-level="3" data-path="applications.html"><a href="applications.html"><i class="fa fa-check"></i><b>3</b> Applications</a>
 <ul>
 <li class="chapter" data-level="3.1" data-path="applications.html"><a href="applications.html#example-one"><i class="fa fa-check"></i><b>3.1</b> Example one</a></li>
 <li class="chapter" data-level="3.2" data-path="applications.html"><a href="applications.html#example-two"><i class="fa fa-check"></i><b>3.2</b> Example two</a></li>
 </ul></li>
-<li class="chapter" data-level="4" data-path="游乐场.html"><a href="游乐场.html"><i class="fa fa-check"></i><b>4</b> 游乐场</a></li>
 <li class="chapter" data-level="" data-path="references.html"><a href="references.html"><i class="fa fa-check"></i>References</a></li>
+<li class="chapter" data-level="4" data-path="初中游乐场.html"><a href="初中游乐场.html"><i class="fa fa-check"></i><b>4</b> 初中游乐场</a>
+<ul>
+<li class="chapter" data-level="4.0.1" data-path="初中游乐场.html"><a href="初中游乐场.html#%E5%8F%82%E6%95%B0%E6%8E%A2%E7%B4%A2"><i class="fa fa-check"></i><b>4.0.1</b> 参数探索</a></li>
+<li class="chapter" data-level="4.0.2" data-path="初中游乐场.html"><a href="初中游乐场.html#%E7%9C%8B%E5%9B%BE%E5%86%99%E5%87%BD%E6%95%B0"><i class="fa fa-check"></i><b>4.0.2</b> 看图写函数</a></li>
+<li class="chapter" data-level="4.0.3" data-path="初中游乐场.html"><a href="初中游乐场.html#%E6%88%AA%E8%B7%9D%E5%A1%AB%E7%A9%BA"><i class="fa fa-check"></i><b>4.0.3</b> 截距填空</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="高中游乐场.html"><a href="高中游乐场.html"><i class="fa fa-check"></i><b>5</b> 高中游乐场</a></li>
+<li class="chapter" data-level="6" data-path="大学游乐场.html"><a href="大学游乐场.html"><i class="fa fa-check"></i><b>6</b> 大学游乐场</a></li>
 <li class="divider"></li>
 <li><a href="https://github.com/rstudio/bookdown" target="blank">Published with bookdown</a></li>
 
@@ -245,16 +197,16 @@ div.csl-indent {
           <div class="page-inner">
 
             <section class="normal" id="section-">
-<div id="汉诺塔" class="section level1 hasAnchor" number="1">
-<h1><span class="header-section-number">Chapter 1</span> 汉诺塔<a href="汉诺塔.html#%E6%B1%89%E8%AF%BA%E5%A1%94" class="anchor-section" aria-label="Anchor link to header"></a></h1>
-<div id="一个来自古老传说的游戏" class="section level2 hasAnchor" number="1.1">
-<h2><span class="header-section-number">1.1</span> 一个来自古老传说的游戏<a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E6%9D%A5%E8%87%AA%E5%8F%A4%E8%80%81%E4%BC%A0%E8%AF%B4%E7%9A%84%E6%B8%B8%E6%88%8F" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="汉诺塔" class="section level1 hasAnchor" number="2">
+<h1><span class="header-section-number">Chapter 2</span> 汉诺塔<a href="汉诺塔.html#%E6%B1%89%E8%AF%BA%E5%A1%94" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<div id="一个来自古老传说的游戏" class="section level2 hasAnchor" number="2.1">
+<h2><span class="header-section-number">2.1</span> 一个来自古老传说的游戏<a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E6%9D%A5%E8%87%AA%E5%8F%A4%E8%80%81%E4%BC%A0%E8%AF%B4%E7%9A%84%E6%B8%B8%E6%88%8F" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>在世界中心贝拿勒斯的圣庙里，有一块铜板，上面插着三根宝石针。创世之时，大梵天在其中一根针上放置了64片纯金圆盘，最大的在底层，最小的在顶层。僧侣们日夜不停地移动这些圆盘，遵循着亘古不变的规则：一次移动一片，大盘永远在小盘之上。传说，当64片圆盘全部移动到另一根针上之时，世界将在一声霹雳中归于虚无。</p>
 <p>这个传说听起来很宏大，对吧？但它背后藏着的，其实是一个你可以亲手玩的游戏。</p>
 <p>这就是今天我们要做的——不背公式，不记结论，你先玩。</p>
 </div>
-<div id="先玩起来" class="section level2 hasAnchor" number="1.2">
-<h2><span class="header-section-number">1.2</span> 先玩起来<a href="汉诺塔.html#%E5%85%88%E7%8E%A9%E8%B5%B7%E6%9D%A5" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="先玩起来" class="section level2 hasAnchor" number="2.2">
+<h2><span class="header-section-number">2.2</span> 先玩起来<a href="汉诺塔.html#%E5%85%88%E7%8E%A9%E8%B5%B7%E6%9D%A5" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>下面是一个汉诺塔游戏界面。三根柱子竖在那里，圆盘堆在最左边。</p>
 <p><strong>规则很简单：</strong></p>
 <ul>
@@ -262,10 +214,7 @@ div.csl-indent {
 <li><p>大的不能压在小的上面</p></li>
 <li><p>把所有圆盘从最左边移到最右边</p></li>
 </ul>
-<div style="text-align: center; margin: 20px 0;">
-<iframe scrolling="no" title="Tower of Hanoi" src="https://www.geogebra.org/material/iframe/id/qp5eym9s/width/750/height/550/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/true/ctl/false" width="750px" height="550px" style="border:0px;">
-</iframe>
-</div>
+<iframe src="assets/hanoi_tower.html" width="100%" height="750px" frameborder="0" style="border-radius: 12px; transform: scale(0.85); transform-origin: top left;"></iframe>
 <p><strong>玩法说明：</strong></p>
 <ol style="list-style-type: decimal">
 <li><p>单击一个圆盘，它会升起（表示已被选中）</p></li>
@@ -277,8 +226,8 @@ div.csl-indent {
 <p>再试试3个盘。你需要几步？</p>
 <p>在你玩的过程中，把每个盘数所需的最少步数记在心里，然后填到下面的表格中。</p>
 </div>
-<div id="记录你的发现" class="section level2 hasAnchor" number="1.3">
-<h2><span class="header-section-number">1.3</span> 记录你的发现<a href="汉诺塔.html#%E8%AE%B0%E5%BD%95%E4%BD%A0%E7%9A%84%E5%8F%91%E7%8E%B0" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="记录你的发现" class="section level2 hasAnchor" number="2.3">
+<h2><span class="header-section-number">2.3</span> 记录你的发现<a href="汉诺塔.html#%E8%AE%B0%E5%BD%95%E4%BD%A0%E7%9A%84%E5%8F%91%E7%8E%B0" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <table>
 <thead>
 <tr class="header">
@@ -311,8 +260,8 @@ div.csl-indent {
 </table>
 <p>如果你愿意，可以继续往上试。你会发现，每次增加一个盘，步数都会“跳”一下，而且跳得越来越猛。</p>
 </div>
-<div id="步数表里的秘密" class="section level2 hasAnchor" number="1.4">
-<h2><span class="header-section-number">1.4</span> 步数表里的秘密<a href="汉诺塔.html#%E6%AD%A5%E6%95%B0%E8%A1%A8%E9%87%8C%E7%9A%84%E7%A7%98%E5%AF%86" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="步数表里的秘密" class="section level2 hasAnchor" number="2.4">
+<h2><span class="header-section-number">2.4</span> 步数表里的秘密<a href="汉诺塔.html#%E6%AD%A5%E6%95%B0%E8%A1%A8%E9%87%8C%E7%9A%84%E7%A7%98%E5%AF%86" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>把记录表拿出来看。</p>
 <table>
 <thead>
@@ -405,7 +354,7 @@ div.csl-indent {
 <tr class="even">
 <td align="center">4</td>
 <td align="center"><span class="math inline">\(15\)</span></td>
-<td align="center"><span class="math inline">\(15 - 7 = 8 = 3^3\)</span></td>
+<td align="center"><span class="math inline">\(15 - 7 = 8 = 2^3\)</span></td>
 </tr>
 <tr class="odd">
 <td align="center">5</td>
@@ -425,8 +374,8 @@ div.csl-indent {
 <p>如果你继续往下推：6个盘需要多少步？7个盘呢？</p>
 <p>先别急着往下翻，试着根据你发现的规律自己推出来。</p>
 </div>
-<div id="提炼成数学表达-1" class="section level2 hasAnchor" number="1.5">
-<h2><span class="header-section-number">1.5</span> 提炼成数学表达<a href="汉诺塔.html#%E6%8F%90%E7%82%BC%E6%88%90%E6%95%B0%E5%AD%A6%E8%A1%A8%E8%BE%BE-1" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="提炼成数学表达-1" class="section level2 hasAnchor" number="2.5">
+<h2><span class="header-section-number">2.5</span> 提炼成数学表达<a href="汉诺塔.html#%E6%8F%90%E7%82%BC%E6%88%90%E6%95%B0%E5%AD%A6%E8%A1%A8%E8%BE%BE-1" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>为了说明方便，我们用A，B，C分别称呼从左到右的柱子。<span class="math inline">\(S_n\)</span>表示最小步数，比如<span class="math inline">\(S_3\)</span>就表示<span class="math inline">\(3\)</span>个圆盘从A移动到C需要的最小步数。</p>
 <p>我们来一步步写出你发现的那个规律。</p>
 <p>我们假设圆盘的个数是<span class="math inline">\(3\)</span>，很明显如果你要把<span class="math inline">\(3\)</span>个圆盘从A移动到C：</p>
@@ -457,10 +406,108 @@ div.csl-indent {
 <p>终于，汉诺塔问题被我们浓缩成了一个公式：</p>
 <p><span class="math display">\[S_n = 2^n - 1\]</span></p>
 <p>这就是你的发现——从拖拽圆盘，到发现规律，再把它表达成一个数学公式。</p>
-<p>我们还可以从</p>
+<p>已知汉诺塔的递推公式：
+<span class="math display">\[
+S_1 = 1,\quad S_n = 2S_{n-1} + 1\;(n \geq 2)
+\]</span></p>
+<p>如何得到通项公式 <span class="math inline">\(S_n = 2^n - 1\)</span>？这里介绍三种方法。</p>
+<p>先计算前几项：</p>
+<p><span class="math display">\[
+\begin{aligned}
+S_1 &amp;= 1 \\
+S_2 &amp;= 2 \times 1 + 1 = 3 \\
+S_3 &amp;= 2 \times 3 + 1 = 7 \\
+S_4 &amp;= 2 \times 7 + 1 = 15 \\
+S_5 &amp;= 2 \times 15 + 1 = 31
+\end{aligned}
+\]</span></p>
+<p>将结果与 <span class="math inline">\(2^n\)</span> 对比：</p>
+<p><span class="math display">\[
+\begin{array}{c|ccccc}
+n &amp; 1 &amp; 2 &amp; 3 &amp; 4 &amp; 5 \\
+\hline
+2^n &amp; 2 &amp; 4 &amp; 8 &amp; 16 &amp; 32 \\
+S_n &amp; 1 &amp; 3 &amp; 7 &amp; 15 &amp; 31 \\
+\hline
+\text{差值} &amp; 1 &amp; 1 &amp; 1 &amp; 1 &amp; 1
+\end{array}
+\]</span></p>
+<p>发现规律：
+<span class="math display">\[
+S_n = 2^n - 1
+\]</span></p>
+<p>这个猜想可以用数学归纳法严格证明（见下一节）。</p>
+<p>递推公式两边同时 <span class="math inline">\(+1\)</span>：</p>
+<p><span class="math display">\[
+\begin{aligned}
+S_n &amp;= 2S_{n-1} + 1 \\[4pt]
+S_n + 1 &amp;= 2S_{n-1} + 2 \\[4pt]
+S_n + 1 &amp;= 2(S_{n-1} + 1)
+\end{aligned}
+\]</span></p>
+<p>令 <span class="math inline">\(T_n = S_n + 1\)</span>，则：</p>
+<p><span class="math display">\[
+T_n = 2\,T_{n-1},\quad T_1 = S_1 + 1 = 2
+\]</span></p>
+<p><span class="math inline">\(\{T_n\}\)</span> 是等比数列！直接写出通项：</p>
+<p><span class="math display">\[
+T_n = T_1 \cdot 2^{n-1} = 2 \cdot 2^{n-1} = 2^n
+\]</span></p>
+<p>代回 <span class="math inline">\(T_n = S_n + 1\)</span>：</p>
+<span class="math display">\[
+S_n + 1 = 2^n \quad\Rightarrow\quad S_n = 2^n - 1
+\]</span>
+<p>递推关系 <span class="math inline">\(T_n = 2T_{n-1}\)</span>，反复展开：</p>
+<p><span class="math display">\[
+\begin{aligned}
+T_{\color{blue}n} &amp;= 2^{\color{red}1} \cdot T_{\color{red}{n-1}}
+                    &amp;&amp; {\color{blue}n} = {\color{red}1} + {\color{red}{(n-1)}} \\[6pt]
+T_{\color{blue}n} &amp;= 2^{\color{red}2} \cdot T_{\color{red}{n-2}}
+                    &amp;&amp; {\color{blue}n} = {\color{red}2} + {\color{red}{(n-2)}} \\[6pt]
+T_{\color{blue}n} &amp;= 2^{\color{red}3} \cdot T_{\color{red}{n-3}}
+                    &amp;&amp; {\color{blue}n} = {\color{red}3} + {\color{red}{(n-3)}} \\[6pt]
+&amp;\;\vdots \\[6pt]
+T_{\color{blue}n} &amp;= 2^{\color{red}{n-1}} \cdot T_{\color{red}1}
+                    &amp;&amp; {\color{blue}n} = {\color{red}{(n-1)}} + {\color{red}1}
+\end{aligned}
+\]</span></p>
+<p><span class="math inline">\(\textbf{规律：}\)</span> 每一步中，<span class="math inline">\(\color{blue}{n} = \color{red}{\text{指数}} + \color{red}{\text{下标}}\)</span>，和始终不变。</p>
+<p>当指数增加到 <span class="math inline">\(n-1\)</span> 时，下标恰好降到 <span class="math inline">\(1\)</span>。代入 <span class="math inline">\(T_1 = 2\)</span>：</p>
+<p><span class="math display">\[
+T_{\color{blue}n} = 2^{\color{red}{n-1}} \cdot T_{\color{red}{1}} = 2^{n-1} \cdot 2 = 2^n
+\]</span></p>
+<p><span class="math display">\[
+\boxed{S_n = T_n - 1 = 2^n - 1}
+\]</span></p>
+<iframe src="assets/power_index_game.html" width="100%" height="550px" frameborder="0" style="border-radius: 12px;"></iframe>
+<p>：为什么是 <span class="math inline">\(+1\)</span>？因为 <span class="math inline">\(S_n + 1 = 2(S_{n-1} + 1)\)</span> 中，两边括号里的常数要一致，所以设 <span class="math inline">\(S_n + c = 2(S_{n-1} + c)\)</span>，解出 <span class="math inline">\(c = 1\)</span>。</p>
+<p>把 <span class="math inline">\(S_{n-1}\)</span> 用 <span class="math inline">\(S_{n-2}\)</span> 表示，反复代入：</p>
+<p><span class="math display">\[
+\begin{aligned}
+S_n &amp;= 2S_{n-1} + 1 \\
+    &amp;= 2(2S_{n-2} + 1) + 1 \\
+    &amp;= 2^2 S_{n-2} + 2 + 1 \\
+    &amp;= 2^2(2S_{n-3} + 1) + 2 + 1 \\
+    &amp;= 2^3 S_{n-3} + 2^2 + 2 + 1 \\
+    &amp;\;\vdots \\
+    &amp;= 2^{n-1}S_1 + \underbrace{2^{n-2} + 2^{n-3} + \cdots + 2 + 1}_{\text{等比数列求和}}
+\end{aligned}
+\]</span></p>
+<p>代入 <span class="math inline">\(S_1 = 1\)</span>，并利用等比数列求和公式：</p>
+<p><span class="math display">\[
+\begin{aligned}
+S_n &amp;= 2^{n-1} \cdot 1 + (2^{n-1} - 1) \\
+    &amp;= 2^{n-1} + 2^{n-1} - 1 \\
+    &amp;= 2 \cdot 2^{n-1} - 1 \\
+    &amp;= 2^n - 1
+\end{aligned}
+\]</span></p>
+<p>最后，用数学归纳法严格证明 <span class="math inline">\(S_n = 2^n - 1\)</span> 对任意正整数 <span class="math inline">\(n\)</span> 成立。</p>
+<p>由数学归纳法，<span class="math inline">\(S_n = 2^n - 1\)</span> 对所有正整数 <span class="math inline">\(n\)</span> 成立。<span class="math inline">\(\blacksquare\)</span></p>
+<p>三种方法殊途同归，核心都是利用递推公式 <span class="math inline">\(S_n = 2S_{n-1} + 1\)</span> 推导出通项 <span class="math inline">\(S_n = 2^n - 1\)</span>。</p>
 </div>
-<div id="回到传说" class="section level2 hasAnchor" number="1.6">
-<h2><span class="header-section-number">1.6</span> 回到传说<a href="汉诺塔.html#%E5%9B%9E%E5%88%B0%E4%BC%A0%E8%AF%B4" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="回到传说" class="section level2 hasAnchor" number="2.6">
+<h2><span class="header-section-number">2.6</span> 回到传说<a href="汉诺塔.html#%E5%9B%9E%E5%88%B0%E4%BC%A0%E8%AF%B4" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>现在，我们来回答那个传说。</p>
 <p>64个圆盘需要多少步？</p>
 <p><span class="math display">\[S_{64} = 2^{64} - 1\]</span></p>
@@ -468,8 +515,8 @@ div.csl-indent {
 <p>即使僧侣们每秒钟移动一步，也需要将近 <strong>5840 亿年</strong>。</p>
 <p>传说很浪漫，数学更精确。</p>
 </div>
-<div id="递归思维计算机的基因" class="section level2 hasAnchor" number="1.7">
-<h2><span class="header-section-number">1.7</span> 递归思维——计算机的“基因”<a href="汉诺塔.html#%E9%80%92%E5%BD%92%E6%80%9D%E7%BB%B4%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E5%9B%A0" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="递归思维计算机的基因" class="section level2 hasAnchor" number="2.7">
+<h2><span class="header-section-number">2.7</span> 递归思维——计算机的“基因”<a href="汉诺塔.html#%E9%80%92%E5%BD%92%E6%80%9D%E7%BB%B4%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E5%9B%A0" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>汉诺塔最美的地方，还不是那个公式。</p>
 <p>而是它揭示了一种<strong>思维方式</strong>：</p>
 <blockquote>
@@ -487,8 +534,8 @@ div.csl-indent {
 <p>这就是递归的力量：<strong>用极短的逻辑，解决无限增长的问题。</strong></p>
 <p>递归是计算机科学中最核心的思维方式之一。你在汉诺塔中用手拖动圆盘时，实际上就是在模拟计算机执行递归算法的过程。</p>
 </div>
-<div id="你走过的路" class="section level2 hasAnchor" number="1.8">
-<h2><span class="header-section-number">1.8</span> 你走过的路<a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="你走过的路" class="section level2 hasAnchor" number="2.8">
+<h2><span class="header-section-number">2.8</span> 你走过的路<a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>回顾一下这一章你走过的路：</p>
 <blockquote>
 <p><strong>交互</strong> → 你在界面上拖拽圆盘，亲手玩了这个游戏</p>
@@ -500,8 +547,8 @@ div.csl-indent {
 <p>这跟一次函数那章的做法一模一样。</p>
 <p>这就是这本书的方法：<strong>无论面对的是直线、游戏还是宇宙，路径不变。</strong></p>
 </div>
-<div id="练习题" class="section level2 hasAnchor" number="1.9">
-<h2><span class="header-section-number">1.9</span> 练习题<a href="汉诺塔.html#%E7%BB%83%E4%B9%A0%E9%A2%98" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="练习题" class="section level2 hasAnchor" number="2.9">
+<h2><span class="header-section-number">2.9</span> 练习题<a href="汉诺塔.html#%E7%BB%83%E4%B9%A0%E9%A2%98" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p><strong>基础题</strong></p>
 <ol style="list-style-type: decimal">
 <li><p>用公式 <span class="math inline">\(S_n = 2^n - 1\)</span> 计算 6 个盘和 7 个盘的最少步数。</p></li>
@@ -525,13 +572,13 @@ div.csl-indent {
 <li>假设三根柱子排成一个三角形，而不是一排。也就是说，每根柱子都可以直接到达另外两根。这种情况下，移动 <span class="math inline">\(n\)</span> 个盘需要多少步？（提示：看看规律是否变了）</li>
 </ol>
 </div>
-<div id="数学归纳法让证明像多米诺骨牌" class="section level2 hasAnchor" number="1.10">
-<h2><span class="header-section-number">1.10</span> 数学归纳法——让证明像多米诺骨牌<a href="汉诺塔.html#%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AE%A9%E8%AF%81%E6%98%8E%E5%83%8F%E5%A4%9A%E7%B1%B3%E8%AF%BA%E9%AA%A8%E7%89%8C" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="数学归纳法让证明像多米诺骨牌" class="section level2 hasAnchor" number="2.10">
+<h2><span class="header-section-number">2.10</span> 数学归纳法——让证明像多米诺骨牌<a href="汉诺塔.html#%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AE%A9%E8%AF%81%E6%98%8E%E5%83%8F%E5%A4%9A%E7%B1%B3%E8%AF%BA%E9%AA%A8%E7%89%8C" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>我们发现了公式 <span class="math inline">\(S_n = 2^n - 1\)</span>，但怎么<strong>确定</strong>它对所有正整数 <span class="math inline">\(n\)</span> 都成立呢？</p>
 <p>毕竟我们只试了 1、2、3、4、5 个盘。万一只到 6 个盘规律就变了呢？</p>
 <p>这就需要一种数学证明方法——<strong>数学归纳法</strong>。</p>
-<div id="什么是数学归纳法" class="section level3 hasAnchor" number="1.10.1">
-<h3><span class="header-section-number">1.10.1</span> 什么是数学归纳法？<a href="汉诺塔.html#%E4%BB%80%E4%B9%88%E6%98%AF%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="什么是数学归纳法" class="section level3 hasAnchor" number="2.10.1">
+<h3><span class="header-section-number">2.10.1</span> 什么是数学归纳法？<a href="汉诺塔.html#%E4%BB%80%E4%B9%88%E6%98%AF%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>想象一排多米诺骨牌，排成一条无限长的线。</p>
 <p>要推倒所有骨牌，只需要做两件事：</p>
 <p><strong>第一步：推倒第一块骨牌</strong></p>
@@ -545,8 +592,8 @@ div.csl-indent {
 </blockquote>
 <p>如果这两步都做到了，命题就对所有正整数 <span class="math inline">\(n\)</span> 成立。</p>
 </div>
-<div id="用归纳法证明汉诺塔公式" class="section level3 hasAnchor" number="1.10.2">
-<h3><span class="header-section-number">1.10.2</span> 用归纳法证明汉诺塔公式<a href="汉诺塔.html#%E7%94%A8%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AF%81%E6%98%8E%E6%B1%89%E8%AF%BA%E5%A1%94%E5%85%AC%E5%BC%8F" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="用归纳法证明汉诺塔公式" class="section level3 hasAnchor" number="2.10.2">
+<h3><span class="header-section-number">2.10.2</span> 用归纳法证明汉诺塔公式<a href="汉诺塔.html#%E7%94%A8%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AF%81%E6%98%8E%E6%B1%89%E8%AF%BA%E5%A1%94%E5%85%AC%E5%BC%8F" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>我们想证明：移动 <span class="math inline">\(n\)</span> 个圆盘所需的最少步数是 <span class="math inline">\(S_n = 2^n - 1\)</span>。</p>
 <p><strong>第一步：奠基（<span class="math inline">\(n = 1\)</span>）</strong></p>
 <p>1 个圆盘：直接从 A 移到 C，需要 1 步。</p>
@@ -572,8 +619,8 @@ div.csl-indent {
 <p>奠基成立。归纳递推成立。</p>
 <p>因此，对所有正整数 <span class="math inline">\(n\)</span>，<span class="math inline">\(S_n = 2^n - 1\)</span> 都成立。</p>
 </div>
-<div id="归纳法为什么是可靠的" class="section level3 hasAnchor" number="1.10.3">
-<h3><span class="header-section-number">1.10.3</span> 归纳法为什么是可靠的？<a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E5%8F%AF%E9%9D%A0%E7%9A%84" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="归纳法为什么是可靠的" class="section level3 hasAnchor" number="2.10.3">
+<h3><span class="header-section-number">2.10.3</span> 归纳法为什么是可靠的？<a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E5%8F%AF%E9%9D%A0%E7%9A%84" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>也许你会问：归纳法是不是有点”循环论证”？</p>
 <p>我们假设了 <span class="math inline">\(S_k\)</span> 成立，然后证明了 <span class="math inline">\(S_{k+1}\)</span> 成立——但这难道不是<strong>先假设结论，再证明结论</strong>吗？</p>
 <p>不是的。关键在这里：</p>
@@ -593,8 +640,8 @@ div.csl-indent {
 <p>然后它把第一块骨牌推倒了。之后的事，就交给这台机器自动运行。对于任何一个具体的 <span class="math inline">\(n\)</span>（比如 100），你只需要沿着这条链走 100 步，就一定能到达 <span class="math inline">\(S_{100}\)</span>。</p>
 <p>归纳法不是在绕圈子，它是在<strong>铺一条无限延伸的路</strong>。</p>
 </div>
-<div id="归纳法-vs-递推公式" class="section level3 hasAnchor" number="1.10.4">
-<h3><span class="header-section-number">1.10.4</span> 归纳法 vs 递推公式<a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95-vs-%E9%80%92%E6%8E%A8%E5%85%AC%E5%BC%8F" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="归纳法-vs-递推公式" class="section level3 hasAnchor" number="2.10.4">
+<h3><span class="header-section-number">2.10.4</span> 归纳法 vs 递推公式<a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95-vs-%E9%80%92%E6%8E%A8%E5%85%AC%E5%BC%8F" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>我们已经有了递推公式：</p>
 <p><span class="math display">\[S_n = 2 \times S_{n-1} + 1\]</span></p>
 <p>递推公式能告诉我们：<strong>如果知道前一步，就能算出后一步。</strong></p>
@@ -602,8 +649,8 @@ div.csl-indent {
 <p>而通项公式 <span class="math inline">\(S_n = 2^n - 1\)</span> 能直接算出任何 <span class="math inline">\(n\)</span> 对应的值。</p>
 <p>归纳法就是<strong>连接递推公式和通项公式的桥梁</strong>——它证明了两者说的是同一回事。</p>
 </div>
-<div id="一个常见的误解" class="section level3 hasAnchor" number="1.10.5">
-<h3><span class="header-section-number">1.10.5</span> 一个常见的误解<a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E5%B8%B8%E8%A7%81%E7%9A%84%E8%AF%AF%E8%A7%A3" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div id="一个常见的误解" class="section level3 hasAnchor" number="2.10.5">
+<h3><span class="header-section-number">2.10.5</span> 一个常见的误解<a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E5%B8%B8%E8%A7%81%E7%9A%84%E8%AF%AF%E8%A7%A3" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>有些学生会这样”证明”：</p>
 <blockquote>
 <p><span class="math inline">\(S_1 = 2^1 - 1 = 1\)</span> 成立</p>
@@ -617,8 +664,8 @@ div.csl-indent {
 <p>这就是归纳法的力量。</p>
 </div>
 </div>
-<div id="你走过的路补充版" class="section level2 hasAnchor" number="1.11">
-<h2><span class="header-section-number">1.11</span> 你走过的路（补充版）<a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF%E8%A1%A5%E5%85%85%E7%89%88" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="你走过的路补充版" class="section level2 hasAnchor" number="2.11">
+<h2><span class="header-section-number">2.11</span> 你走过的路（补充版）<a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF%E8%A1%A5%E5%85%85%E7%89%88" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>回顾一下这一章你走过的路：</p>
 <blockquote>
 <p><strong>交互</strong> → 你在界面上拖拽圆盘，亲手玩了这个游戏</p>
@@ -632,8 +679,8 @@ div.csl-indent {
 <p>这跟一次函数那章的做法一模一样。</p>
 <p>这就是这本书的方法：<strong>无论面对的是直线、游戏还是宇宙，路径不变。</strong></p>
 </div>
-<div id="归纳法练习题" class="section level2 hasAnchor" number="1.12">
-<h2><span class="header-section-number">1.12</span> 归纳法练习题<a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E7%BB%83%E4%B9%A0%E9%A2%98" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="归纳法练习题" class="section level2 hasAnchor" number="2.12">
+<h2><span class="header-section-number">2.12</span> 归纳法练习题<a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E7%BB%83%E4%B9%A0%E9%A2%98" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p><strong>归纳法练习</strong></p>
 <ol start="7" style="list-style-type: decimal">
 <li><p>用数学归纳法证明：<span class="math inline">\(1 + 2 + 3 + \cdots + n = \frac{n(n+1)}{2}\)</span>。</p></li>
@@ -642,8 +689,8 @@ div.csl-indent {
 <li><p>你发现了汉诺塔的步数序列是 1, 3, 7, 15, 31……。用归纳法证明 <span class="math inline">\(S_n = 2^n - 1\)</span> 时，我们”假设 <span class="math inline">\(S_k\)</span> 成立来证明 <span class="math inline">\(S_{k+1}\)</span> 成立”——这为什么不是循环论证？用自己的话解释。</p></li>
 </ol>
 </div>
-<div id="本章小结" class="section level2 hasAnchor" number="1.13">
-<h2><span class="header-section-number">1.13</span> 本章小结<a href="汉诺塔.html#%E6%9C%AC%E7%AB%A0%E5%B0%8F%E7%BB%93" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="本章小结" class="section level2 hasAnchor" number="2.13">
+<h2><span class="header-section-number">2.13</span> 本章小结<a href="汉诺塔.html#%E6%9C%AC%E7%AB%A0%E5%B0%8F%E7%BB%93" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <ul>
 <li>汉诺塔是一个古老而简单的游戏，但它背后藏着深刻的数学规律</li>
 <li>最少步数序列：1, 3, 7, 15, 31, …… 满足递推关系 <span class="math inline">\(S_n = 2 \times S_{n-1} + 1\)</span></li>
@@ -659,8 +706,8 @@ div.csl-indent {
           </div>
         </div>
       </div>
-<a href="内容简介.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
-<a href="进制.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+<a href="进制.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="applications.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
     </div>
   </div>
 <script src="libs/gitbook-2.6.7/js/app.min.js"></script>
@@ -691,7 +738,7 @@ gitbook.start({
     "size": 2
   },
   "edit": {
-    "link": "https://github.com/rstudio/bookdown-demo/edit/master/02-han_nuo_tower.Rmd",
+    "link": "https://github.com/rstudio/bookdown-demo/edit/master/03-han_nuo_tower.Rmd",
     "text": "Edit"
   },
   "history": {

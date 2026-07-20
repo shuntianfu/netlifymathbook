@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>梯形中位线 - Trapezoid Midsegment</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 18px 22px;
+    width: 100%;
+    max-width: 720px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 24px; color: #ffd700; font-weight: bold; margin-bottom: 2px; }
+  .subtitle { font-size: 11px; color: #6b7180; margin-bottom: 8px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .info {
+    background-color: #1e2130;
+    border-radius: 5px;
+    padding: 6px 14px;
+    margin-top: 8px;
+    border-left: 3px solid #51cf66;
+    font-size: 13px;
+    color: #e8eaed;
+    text-align: center;
+    min-height: 20px;
+  }
+  .info span { color: #51cf66; font-weight: bold; }
+  
+  .buttons { display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 6px 12px; border-radius: 5px;
+    cursor: pointer; font-size: 12px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.primary {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold;
+  }
+  button.primary:hover { background-color: #ffed4a; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 10px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">📐 梯形的中位线</div>
+  <div class="subtitle">梯形ABCD中，AD∥BC。E、F为两腰中点，EF = (AD + BC) / 2</div>
+  
+  <canvas id="canvas" width="680" height="380"></canvas>
+  
+  <div class="buttons">
+    <button class="primary" onclick="randomTrapezoid()">🎲 换梯形</button>
+    <button onclick="resetTrapezoid()">🔄 重置</button>
+  </div>
+  
+  <div class="info" id="info">
+    中位线 EF = (AD + BC) / 2，且 EF ∥ AD ∥ BC
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 680, H = 380;
+
+// 梯形：AD∥BC，AD是上底，BC是下底
+let A = { x: 170, y: 100 };
+let D = { x: 330, y: 100 };
+let B = { x: 80, y: 300 };
+let C = { x: 520, y: 300 };
+
+let dragging = null;
+let dragIndex = -1;
+
+function draw() {
+  // 保持AD和BC水平（梯形上下底平行）
+  A.y = Math.min(A.y, B.y - 30);
+  D.y = A.y;
+  B.y = Math.max(B.y, A.y + 30);
+  C.y = B.y;
+  
+  // 中点
+  const E = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+  const F = { x: (D.x + C.x) / 2, y: (D.y + C.y) / 2 };
+  
+  const AD = Math.abs(D.x - A.x);
+  const BC_len = Math.abs(C.x - B.x);
+  const EF_len = Math.hypot(F.x - E.x, F.y - E.y);
+  const expected = (AD + BC_len) / 2;
+  
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('AD ∥ BC，E、F为两腰中点 → EF = (AD + BC) / 2', 340, 18);
+  
+  // 梯形填充
+  ctx.fillStyle = 'rgba(255,215,0,0.06)';
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y);
+  ctx.lineTo(B.x, B.y);
+  ctx.lineTo(C.x, C.y);
+  ctx.lineTo(D.x, D.y);
+  ctx.closePath();
+  ctx.fill();
+  
+  // 梯形四边
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y);
+  ctx.lineTo(B.x, B.y);
+  ctx.lineTo(C.x, C.y);
+  ctx.lineTo(D.x, D.y);
+  ctx.closePath();
+  ctx.stroke();
+  
+  // 平行标记：AD和BC
+  drawParallelMark(A, D, -1);
+  drawParallelMark(B, C, 1);
+  
+  // 中位线
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(E.x, E.y);
+  ctx.lineTo(F.x, F.y);
+  ctx.stroke();
+  
+  // 中点标记
+  [E, F].forEach(p => {
+    ctx.fillStyle = '#51cf66';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  
+  // 虚线连接
+  ctx.strokeStyle = '#6b7180';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(E.x, E.y);
+  ctx.lineTo(E.x, B.y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(F.x, F.y);
+  ctx.lineTo(F.x, C.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  // 顶点
+  const pts = [
+    { p: A, label: 'A', off: [0, -14] },
+    { p: D, label: 'D', off: [0, -14] },
+    { p: B, label: 'B', off: [-14, 18] },
+    { p: C, label: 'C', off: [14, 18] }
+  ];
+  
+  pts.forEach(({ p, label, off }) => {
+    ctx.fillStyle = '#74c0fc';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#e8eaed';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, p.x + off[0], p.y + off[1]);
+  });
+  
+  // 中位线标签
+  ctx.fillStyle = '#ffd700';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('E', E.x - 14, E.y - 6);
+  ctx.fillText('F', F.x + 14, F.y - 6);
+  
+  // 长度标注
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '11px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('AD = ' + AD.toFixed(0), (A.x + D.x) / 2, A.y - 10);
+  ctx.fillText('BC = ' + BC_len.toFixed(0), (B.x + C.x) / 2, B.y + 20);
+  ctx.fillStyle = '#ffd700';
+  ctx.fillText('EF = ' + EF_len.toFixed(0) + ' = (AD+BC)/2', (E.x + F.x) / 2, E.y - 14);
+  
+  document.getElementById('info').innerHTML = 
+    `EF = <span>${EF_len.toFixed(0)}</span> = (AD + BC)/2 = <span>${expected.toFixed(0)}</span> ✓`;
+}
+
+function drawParallelMark(p1, p2, side) {
+  const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const len = Math.sqrt(dx*dx + dy*dy);
+  if (len < 0.01) return;
+  const nx = -dy / len * 7 * side, ny = dx / len * 7 * side;
+  ctx.strokeStyle = '#ff922b';
+  ctx.lineWidth = 2;
+  // 两个箭头
+  for (let off = -8; off <= 8; off += 16) {
+    ctx.beginPath();
+    const bx = mx + off * dx / len;
+    const by = my + off * dy / len;
+    ctx.moveTo(bx + nx, by + ny);
+    ctx.lineTo(bx + nx + dx/len*4, by + ny + dy/len*4);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bx + nx, by + ny);
+    ctx.lineTo(bx + nx - dx/len*4, by + ny - dy/len*4);
+    ctx.stroke();
+  }
+}
+
+canvas.addEventListener('mousedown', function(e) {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  
+  const pts = [A, D, B, C];
+  for (let i = 0; i < pts.length; i++) {
+    if (Math.hypot(mx - pts[i].x, my - pts[i].y) < 15) {
+      dragging = true;
+      dragIndex = i;
+      canvas.style.cursor = 'grabbing';
+      break;
+    }
+  }
+});
+
+canvas.addEventListener('mousemove', function(e) {
+  if (!dragging) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = Math.max(50, Math.min(W - 50, e.clientX - rect.left));
+  const my = Math.max(40, Math.min(H - 40, e.clientY - rect.top));
+  
+  const pts = [A, D, B, C];
+  pts[dragIndex].x = mx;
+  pts[dragIndex].y = my;
+  draw();
+});
+
+canvas.addEventListener('mouseup', () => { dragging = false; dragIndex = -1; canvas.style.cursor = 'default'; });
+canvas.addEventListener('mouseleave', () => { dragging = false; dragIndex = -1; canvas.style.cursor = 'default'; });
+
+function randomTrapezoid() {
+  A = { x: 100 + Math.random() * 150, y: 60 + Math.random() * 80 };
+  D = { x: A.x + 100 + Math.random() * 150, y: A.y };
+  B = { x: 60 + Math.random() * 100, y: A.y + 120 + Math.random() * 100 };
+  C = { x: B.x + 200 + Math.random() * 200, y: B.y };
+  draw();
+}
+
+function resetTrapezoid() {
+  A = { x: 170, y: 100 };
+  D = { x: 330, y: 100 };
+  B = { x: 80, y: 300 };
+  C = { x: 520, y: 300 };
+  draw();
+}
+
+draw();
+</script>
+
+</body>
+</html>

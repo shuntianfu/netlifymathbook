@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>单位圆与正弦曲线 - Unit Circle & Sine</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 25px 30px;
+    width: 100%;
+    max-width: 850px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 28px; color: #ffd700; font-weight: bold; margin-bottom: 5px; }
+  .subtitle { font-size: 13px; color: #6b7180; margin-bottom: 12px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .slider-wrap {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    background-color: #1e2130; border-radius: 8px; padding: 12px 20px;
+    border-left: 4px solid #ffd700; margin-top: 15px;
+  }
+  .slider-wrap label { color: #e8eaed; font-weight: bold; font-size: 14px; }
+  .slider-wrap span { color: #ffd700; font-family: 'Courier New', monospace; font-size: 16px; min-width: 55px; }
+  input[type="range"] { flex: 1; accent-color: #ffd700; cursor: pointer; }
+  input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
+  
+  .buttons { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 10px 20px; border-radius: 8px;
+    cursor: pointer; font-size: 14px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.primary {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold; font-size: 16px;
+  }
+  button.primary:hover { background-color: #ffed4a; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 15px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">🔄 单位圆与正弦曲线</div>
+  <div class="subtitle">圆上一点转动，右侧同步画出正弦波的轨迹</div>
+  
+  <canvas id="canvas" width="820" height="460"></canvas>
+  
+  <div class="slider-wrap">
+    <label>角度 θ：</label>
+    <span id="angleDisplay">0°</span>
+    <input type="range" id="slider" min="0" max="360" step="1" value="0">
+    <span id="sinDisplay" style="color:#00d4ff;">sin θ = 0</span>
+  </div>
+  
+  <div class="buttons">
+    <button class="primary" onclick="toggleAuto()" id="btnAuto">▶ 自动播放</button>
+    <button onclick="resetAll()">🔄 重置</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+const W = 820, H = 460;
+
+const circleCX = 170, circleCY = 260, circleR = 110;
+
+const sineLeft = 340, sineRight = 790;
+const sineCX = (sineLeft + sineRight) / 2;
+const sineCY = 260;
+const sineW = sineRight - sineLeft;
+const sineH = 230;
+
+let angleDeg = 0;
+let autoPlay = false;
+let animId = null;
+let trail = [];
+
+function toSineX(theta) {
+  return sineLeft + (theta / (2 * Math.PI)) * sineW;
+}
+function toSineY(y) {
+  return sineCY - y * 100;
+}
+
+function draw() {
+  const theta = angleDeg * Math.PI / 180;
+  const sinVal = Math.sin(theta);
+  const cosVal = Math.cos(theta);
+  
+  const px = circleCX + circleR * cosVal;
+  const py = circleCY - circleR * sinVal;
+  
+  const sx = toSineX(theta);
+  const sy = toSineY(sinVal);
+  
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  // === 左侧：单位圆 ===
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('单位圆', circleCX, 30);
+  
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(circleCX, circleCY, circleR, 0, Math.PI * 2);
+  ctx.stroke();
+  
+  ctx.strokeStyle = '#3a3e4d';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.moveTo(circleCX - circleR - 15, circleCY); ctx.lineTo(circleCX + circleR + 15, circleCY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(circleCX, circleCY - circleR - 15); ctx.lineTo(circleCX, circleCY + circleR + 15); ctx.stroke();
+  ctx.setLineDash([]);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.beginPath();
+  ctx.arc(circleCX, circleCY, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillText('O', circleCX - 15, circleCY + 18);
+  
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(circleCX, circleCY);
+  ctx.lineTo(px, py);
+  ctx.stroke();
+  
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.lineTo(px, circleCY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  ctx.fillStyle = 'rgba(0,212,255,0.2)';
+  ctx.fillRect(px, Math.min(py, circleCY), circleCX - px, Math.abs(py - circleCY));
+  
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath();
+  ctx.arc(px, py, 6, 0, Math.PI * 2);
+  ctx.fill();
+  
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(circleCX, circleCY, 25, 0, -theta, theta > 0);
+  ctx.stroke();
+  ctx.fillStyle = '#ffd700';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('θ', circleCX + 36, circleCY - 20);
+  
+  ctx.fillStyle = '#ffd700';
+  ctx.font = 'bold 13px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(`(${cosVal.toFixed(2)}, ${sinVal.toFixed(2)})`, px + 12, py - 8);
+  
+  ctx.fillStyle = '#00d4ff';
+  ctx.textAlign = 'right';
+  ctx.fillText(`sin θ = ${sinVal.toFixed(2)}`, px - 8, circleCY - 8);
+  
+  // === 右侧：正弦曲线 ===
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('y = sin x', sineCX, 30);
+  
+  const sineBaseY = sineCY;
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sineLeft, sineBaseY); ctx.lineTo(sineRight, sineBaseY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sineLeft + 20, sineBaseY - sineH/2); ctx.lineTo(sineLeft + 20, sineBaseY + sineH/2); ctx.stroke();
+  
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '11px monospace';
+  ctx.textAlign = 'center';
+  const piLabels = ['0', 'π/2', 'π', '3π/2', '2π'];
+  for (let t = 0; t <= 4; t++) {
+    const tx = sineLeft + (t / 4) * sineW;
+    ctx.fillText(piLabels[t], tx, sineBaseY + 16);
+    if (t > 0) {
+      ctx.beginPath(); ctx.moveTo(tx, sineBaseY - 3); ctx.lineTo(tx, sineBaseY + 3);
+      ctx.strokeStyle = '#6b7180'; ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+  
+  ctx.textAlign = 'right';
+  ctx.fillText('1', sineLeft + 16, sineBaseY - 100);
+  ctx.fillText('-1', sineLeft + 16, sineBaseY + 100);
+  ctx.fillText('0', sineLeft + 16, sineBaseY + 4);
+  ctx.beginPath(); ctx.moveTo(sineLeft + 17, sineBaseY - 100); ctx.lineTo(sineLeft + 23, sineBaseY - 100);
+  ctx.strokeStyle = '#6b7180'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sineLeft + 17, sineBaseY + 100); ctx.lineTo(sineLeft + 23, sineBaseY + 100);
+  ctx.stroke();
+  
+  // 轨迹
+  for (let i = 0; i < trail.length - 1; i++) {
+    ctx.strokeStyle = '#00d4ff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(trail[i].x, trail[i].y);
+    ctx.lineTo(trail[i+1].x, trail[i+1].y);
+    ctx.stroke();
+  }
+  
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath();
+  ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+  ctx.fill();
+  
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.lineTo(sx, sy);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  document.getElementById('angleDisplay').textContent = angleDeg + '°';
+  document.getElementById('sinDisplay').textContent = 'sin θ = ' + sinVal.toFixed(3);
+}
+
+function addTrailPoint() {
+  const theta = angleDeg * Math.PI / 180;
+  const sinVal = Math.sin(theta);
+  const sx = toSineX(theta);
+  const sy = toSineY(sinVal);
+  trail.push({ x: sx, y: sy });
+}
+
+function toggleAuto() {
+  if (autoPlay) {
+    // 停止
+    autoPlay = false;
+    if (animId) cancelAnimationFrame(animId);
+    document.getElementById('btnAuto').textContent = '▶ 自动播放';
+    document.getElementById('slider').disabled = false;
+    document.getElementById('slider').value = angleDeg;
+    return;
+  }
+  
+  // 开始播放
+  autoPlay = true;
+  angleDeg = 0;
+  trail = [];
+  document.getElementById('btnAuto').textContent = '⏸ 停止';
+  document.getElementById('slider').disabled = true;
+  document.getElementById('slider').value = 0;
+  addTrailPoint();
+  draw();
+  
+  const totalDuration = 5000; // 5秒一圈
+  const startTime = performance.now();
+  
+  function step(timestamp) {
+    if (!autoPlay) return;
+    const elapsed = timestamp - startTime;
+    angleDeg = Math.min(Math.round((elapsed / totalDuration) * 360), 360);
+    
+    document.getElementById('slider').value = angleDeg;
+    addTrailPoint();
+    draw();
+    
+    if (angleDeg < 360) {
+      animId = requestAnimationFrame(step);
+    } else {
+      autoPlay = false;
+      document.getElementById('btnAuto').textContent = '▶ 自动播放';
+      document.getElementById('slider').disabled = false;
+    }
+  }
+  
+  animId = requestAnimationFrame(step);
+}
+
+function resetAll() {
+  autoPlay = false;
+  if (animId) cancelAnimationFrame(animId);
+  document.getElementById('btnAuto').textContent = '▶ 自动播放';
+  document.getElementById('slider').disabled = false;
+  angleDeg = 0;
+  trail = [];
+  document.getElementById('slider').value = 0;
+  draw();
+  document.getElementById('angleDisplay').textContent = '0°';
+  document.getElementById('sinDisplay').textContent = 'sin θ = 0';
+}
+
+document.getElementById('slider').addEventListener('input', function() {
+  if (autoPlay) return;
+  angleDeg = parseInt(this.value);
+  trail = [];
+  // 重建轨迹：从0到当前角度
+  for (let d = 0; d <= angleDeg; d += 2) {
+    const t = d * Math.PI / 180;
+    trail.push({ x: toSineX(t), y: toSineY(Math.sin(t)) });
+  }
+  draw();
+});
+
+draw();
+</script>
+
+</body>
+</html>

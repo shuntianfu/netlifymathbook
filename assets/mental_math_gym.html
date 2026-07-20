@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数学大挑战 - Math Challenge</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 25px 30px;
+    width: 100%;
+    max-width: 650px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  
+  .title { 
+    font-size: 28px; color: #ffd700; font-weight: bold; 
+    text-align: center; margin-bottom: 5px; 
+  }
+  .subtitle { 
+    font-size: 13px; color: #6b7180; text-align: center; margin-bottom: 20px; 
+  }
+  
+  .tabs {
+    display: flex; gap: 5px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center;
+  }
+  .tab {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 8px 16px; border-radius: 6px;
+    cursor: pointer; font-size: 14px; transition: all 0.3s; font-family: inherit;
+  }
+  .tab:hover { background-color: #3a3e4d; }
+  .tab.active { background-color: #ffd700; color: #1c1f2b; border-color: #ffd700; font-weight: bold; }
+  
+  .question {
+    background-color: #1e2130;
+    border-radius: 10px;
+    padding: 20px 25px;
+    margin-bottom: 20px;
+    text-align: center;
+    border-left: 4px solid #ffd700;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .question-text { font-size: 22px; color: #e8eaed; margin-bottom: 8px; }
+  .question-hint { font-size: 13px; color: #6b7180; }
+  
+  .input-row {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-bottom: 15px; flex-wrap: wrap;
+  }
+  .input-row input {
+    background-color: #2a2e3d; color: #00d4ff;
+    border: 2px solid #4a4e5d; border-radius: 8px;
+    padding: 10px 14px; font-size: 20px; font-family: 'Courier New', monospace;
+    font-weight: bold; text-align: center; width: 150px; transition: all 0.3s;
+  }
+  .input-row input:focus { outline: none; border-color: #ffd700; }
+  .input-row input.correct { border-color: #51cf66 !important; background-color: #1a2e1a !important; }
+  .input-row input.wrong { border-color: #ff6b6b !important; background-color: #2e1a1a !important; }
+  
+  .feedback {
+    font-size: 18px; text-align: center; min-height: 28px; 
+    margin-bottom: 10px; font-weight: bold;
+  }
+  .feedback.hit { color: #51cf66; }
+  .feedback.miss { color: #ff6b6b; }
+  .feedback.info { color: #ff922b; }
+  
+  .buttons { display: flex; justify-content: center; gap: 12px; }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 10px 20px; border-radius: 8px;
+    cursor: pointer; font-size: 14px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.primary {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold; font-size: 16px;
+  }
+  button.primary:hover { background-color: #ffed4a; }
+  
+  .score {
+    display: flex; justify-content: center; gap: 25px; margin-top: 20px;
+  }
+  .score-item { text-align: center; }
+  .score-value { font-size: 28px; font-weight: bold; color: #ffd700; font-family: 'Courier New', monospace; }
+  .score-label { font-size: 12px; color: #6b7180; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 15px; } 
+    .question-text { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">🧮 数学大挑战</div>
+  <div class="subtitle">选择题型，挑战你的数学直觉和计算能力</div>
+  
+  <div class="tabs">
+    <button class="tab active" data-type="sum">自然数和</button>
+    <button class="tab" data-type="factorial">阶乘</button>
+    <button class="tab" data-type="fibonacci">斐波那契</button>
+    <button class="tab" data-type="prime">质数判断</button>
+    <button class="tab" data-type="exponent">2的幂</button>
+    <button class="tab" data-type="mixed">随机混合</button>
+  </div>
+  
+  <div class="question">
+    <div class="question-text" id="questionText">1 + 2 + ... + 100 = ?</div>
+    <div class="question-hint" id="questionHint">提示：可以用高斯公式 n(n+1)/2</div>
+  </div>
+  
+  <div class="input-row">
+    <span style="font-size:20px;color:#e8eaed;">答案：</span>
+    <input type="text" id="answerInput" placeholder="?" autocomplete="off">
+  </div>
+  
+  <div class="feedback" id="feedback"></div>
+  
+  <div class="buttons">
+    <button class="primary" onclick="checkAnswer()">✅ 提交</button>
+    <button onclick="newQuestion()">🔄 换一题</button>
+    <button onclick="showHint()">💡 提示</button>
+  </div>
+  
+  <div class="score">
+    <div class="score-item">
+      <div class="score-value" id="correctCount">0</div>
+      <div class="score-label">正确</div>
+    </div>
+    <div class="score-item">
+      <div class="score-value" id="totalCount">0</div>
+      <div class="score-label">总题数</div>
+    </div>
+    <div class="score-item">
+      <div class="score-value" id="streak">0</div>
+      <div class="score-label">连对</div>
+    </div>
+  </div>
+</div>
+
+<script>
+var currentType = 'sum';
+var currentAnswer = 0;
+var currentHint = '';
+var currentN = 0;
+var correctCount = 0;
+var totalCount = 0;
+var streak = 0;
+
+var hints = {
+  sum: '1+2+...+n = n(n+1)/2',
+  factorial: 'n! = 1×2×...×n',
+  fibonacci: 'F₁=1, F₂=1, Fₙ=Fₙ₋₁+Fₙ₋₂',
+  prime: '检查2到√n之间有没有因数',
+  exponent: '2ⁿ，每次翻倍',
+  mixed: '运用你的数学知识'
+};
+
+function generate(type) {
+  var n, question, answer;
+  
+  switch(type) {
+    case 'sum':
+      n = Math.floor(Math.random() * 200) + 10; // 10 ~ 209
+      question = '1 + 2 + ... + ' + n + ' = ?';
+      answer = n * (n + 1) / 2;
+      break;
+      
+    case 'factorial':
+      n = Math.floor(Math.random() * 8) + 4; // 4 ~ 11
+      question = n + '! = ?';
+      answer = 1;
+      for (var i = 2; i <= n; i++) answer *= i;
+      break;
+      
+    case 'fibonacci':
+      n = Math.floor(Math.random() * 15) + 10; // 10 ~ 24
+      question = '斐波那契数列第 ' + n + ' 项 = ?';
+      var a = 1, b = 1;
+      for (var i = 3; i <= n; i++) { var c = a + b; a = b; b = c; }
+      answer = b;
+      break;
+      
+    case 'prime':
+      n = Math.floor(Math.random() * 50000) + 100; // 100 ~ 50099
+      question = n + ' 是质数吗？';
+      question += '\n（是填 1，不是填 0）';
+      answer = isPrime(n) ? 1 : 0;
+      break;
+      
+    case 'exponent':
+      n = Math.floor(Math.random() * 10) + 5; // 5 ~ 14
+      question = '2^' + n + ' = ?';
+      answer = Math.pow(2, n);
+      break;
+      
+    case 'mixed':
+      var types = ['sum', 'factorial', 'fibonacci', 'prime', 'exponent'];
+      var randType = types[Math.floor(Math.random() * types.length)];
+      return generate(randType);
+  }
+  
+  currentN = n;
+  currentAnswer = answer;
+  currentHint = hints[type];
+  return { question: question, answer: answer };
+}
+
+function isPrime(n) {
+  if (n < 2) return false;
+  if (n === 2) return true;
+  if (n % 2 === 0) return false;
+  var limit = Math.sqrt(n);
+  for (var i = 3; i <= limit; i += 2) {
+    if (n % i === 0) return false;
+  }
+  return true;
+}
+
+function newQuestion() {
+  var q = generate(currentType);
+  document.getElementById('questionText').textContent = q.question;
+  document.getElementById('questionHint').textContent = '提示：' + currentHint;
+  document.getElementById('answerInput').value = '';
+  document.getElementById('answerInput').className = '';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('answerInput').focus();
+}
+
+function checkAnswer() {
+  var input = document.getElementById('answerInput');
+  var userAnswer = input.value.trim();
+  var fb = document.getElementById('feedback');
+  
+  if (userAnswer === '') {
+    fb.textContent = '请输入答案！';
+    fb.className = 'feedback miss';
+    return;
+  }
+  
+  var userNum = parseFloat(userAnswer);
+  if (isNaN(userNum)) {
+    fb.textContent = '请输入数字！';
+    fb.className = 'feedback miss';
+    return;
+  }
+  
+  totalCount++;
+  var correct = Math.abs(userNum - currentAnswer) < 0.001;
+  
+  if (correct) {
+    correctCount++;
+    streak++;
+    fb.textContent = '✅ 正确！' + (streak >= 3 ? ' 连对 ' + streak + ' 题！🔥' : '');
+    fb.className = 'feedback hit';
+    input.className = 'correct';
+    // 自动换题
+    setTimeout(newQuestion, 1500);
+  } else {
+    streak = 0;
+    var hint = '';
+    if (currentType === 'prime') {
+      hint = '（提示：' + currentN + (currentAnswer === 1 ? ' 是质数' : ' 不是质数') + '）';
+    } else if (Math.abs(userNum - currentAnswer) < currentAnswer * 0.1) {
+      hint = '（很接近了！）';
+    }
+    fb.textContent = '❌ 不对哦，正确答案是 ' + currentAnswer.toLocaleString() + ' ' + hint;
+    fb.className = 'feedback miss';
+    input.className = 'wrong';
+  }
+  
+  document.getElementById('correctCount').textContent = correctCount;
+  document.getElementById('totalCount').textContent = totalCount;
+  document.getElementById('streak').textContent = streak;
+}
+
+function showHint() {
+  var fb = document.getElementById('feedback');
+  fb.textContent = '💡 ' + currentHint;
+  fb.className = 'feedback info';
+}
+
+// 切换题型
+document.querySelectorAll('.tab').forEach(function(tab) {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+    this.classList.add('active');
+    currentType = this.dataset.type;
+    streak = 0;
+    document.getElementById('streak').textContent = '0';
+    newQuestion();
+  });
+});
+
+// 回车提交
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkAnswer();
+});
+
+// 初始化
+newQuestion();
+</script>
+
+</body>
+</html>

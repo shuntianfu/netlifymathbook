@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>等腰三角形等边对等角 - Isosceles Triangle Flip</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 25px 30px;
+    width: 100%;
+    max-width: 700px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 28px; color: #ffd700; font-weight: bold; margin-bottom: 5px; }
+  .subtitle { font-size: 13px; color: #6b7180; margin-bottom: 15px; }
+  
+  .scene {
+    perspective: 900px;
+    width: 100%;
+    height: 400px;
+    margin: 0 auto;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  
+  .triangles-container {
+    position: relative;
+    width: 350px;
+    height: 100%;
+  }
+  
+  .layer-ghost {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+  }
+  
+  .flip-wrapper {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 2;
+    perspective: none;
+    transform-style: preserve-3d;
+  }
+  
+  .layer-flip {
+    width: 100%; height: 100%;
+    transform-style: preserve-3d;
+  }
+  
+  .axis {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 320px;
+    background: repeating-linear-gradient(
+      to bottom, #3a3e4d 0px, #3a3e4d 8px, transparent 8px, transparent 14px
+    );
+    z-index: 10;
+  }
+  
+  .axis-label {
+    position: absolute;
+    top: 10px;
+    left: calc(50% + 15px);
+    color: #6b7180;
+    font-size: 12px;
+    z-index: 10;
+    white-space: nowrap;
+  }
+  
+  .tooltip-bubble {
+    position: absolute;
+    z-index: 20;
+    background-color: rgba(255,215,0,0.9);
+    color: #1c1f2b;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    font-family: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+    white-space: nowrap;
+  }
+  .tooltip-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid rgba(255,215,0,0.9);
+  }
+  .tooltip-bubble.show {
+    opacity: 1;
+  }
+  
+  .triangle-svg {
+    width: 100%;
+    height: 100%;
+    backface-visibility: visible;
+  }
+  
+  .buttons {
+    display: flex; justify-content: center; gap: 12px; margin-top: 15px;
+  }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 10px 22px; border-radius: 8px;
+    cursor: pointer; font-size: 14px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.flip {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold; font-size: 16px;
+  }
+  button.flip:hover { background-color: #ffed4a; }
+  
+  .result-text { font-size: 18px; font-weight: bold; color: #51cf66; margin-top: 10px; min-height: 26px; }
+  .result-text.showing { color: #00d4ff; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 15px; } 
+    .scene { height: 300px; }
+    .triangles-container { width: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">📐 等腰三角形：等边对等角</div>
+  <div class="subtitle">点击翻转，三角形沿对称轴3D翻转，B和C互换，底角重合</div>
+  
+  <div class="scene">
+    <div class="triangles-container">
+      <div class="axis"></div>
+      <div class="axis-label">对称轴</div>
+      
+      <div class="tooltip-bubble" id="tooltipB" style="top: 290px; left: -10px;">B移到C的位置</div>
+      <div class="tooltip-bubble" id="tooltipC" style="top: 290px; left: 220px;">C移到B的位置</div>
+      <div class="tooltip-bubble" id="tooltipOverlap" style="top: 305px; left: 95px; width:160px; text-align:center;">∠B = ∠C 完全重合！</div>
+      
+      <div class="layer-ghost">
+        <svg class="triangle-svg" viewBox="0 0 350 400">
+          <polygon points="175,50 20,330 330,330" 
+                   fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="3" stroke-dasharray="10,6"/>
+          <circle cx="175" cy="50" r="4" fill="rgba(255,255,255,0.3)"/>
+          <circle cx="20" cy="330" r="4" fill="rgba(255,255,255,0.3)"/>
+          <circle cx="330" cy="330" r="4" fill="rgba(255,255,255,0.3)"/>
+          <text x="175" y="32" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="18" font-family="serif" font-weight="bold">A</text>
+          <text x="20" y="356" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="18" font-family="serif" font-weight="bold">B</text>
+          <text x="330" y="356" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="18" font-family="serif" font-weight="bold">C</text>
+          <path d="M 50 330 A 30 30 0 0 0 34.5 303.7" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-dasharray="6,4"/>
+          <path d="M 300 330 A 30 30 0 0 1 315.5 303.7" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-dasharray="6,4"/>
+        </svg>
+      </div>
+      
+      <div class="flip-wrapper">
+        <div class="layer-flip" id="flipLayer">
+          <svg class="triangle-svg" viewBox="0 0 350 400">
+            <polygon points="175,50 20,330 330,330" 
+                     fill="rgba(255,215,0,0.2)" stroke="rgba(255,215,0,0.85)" stroke-width="3"/>
+            <line x1="90" y1="180" x2="105" y2="196" stroke="rgba(255,215,0,0.85)" stroke-width="2.5"/>
+            <line x1="260" y1="180" x2="245" y2="196" stroke="rgba(255,215,0,0.85)" stroke-width="2.5"/>
+            <circle cx="175" cy="50" r="5" fill="#e8eaed"/>
+            <circle cx="20" cy="330" r="5" fill="#e8eaed"/>
+            <circle cx="330" cy="330" r="5" fill="#e8eaed"/>
+            <text x="175" y="32" text-anchor="middle" fill="#e8eaed" font-size="18" font-family="serif" font-weight="bold">A</text>
+            <text id="labelB" x="20" y="356" text-anchor="middle" fill="#e8eaed" font-size="18" font-family="serif" font-weight="bold">B</text>
+            <text id="labelC" x="330" y="356" text-anchor="middle" fill="#e8eaed" font-size="18" font-family="serif" font-weight="bold">C</text>
+            <path d="M 50 330 A 30 30 0 0 0 34.5 303.7" fill="none" stroke="#ff6b6b" stroke-width="2.5"/>
+            <text x="55" y="315" fill="#ff6b6b" font-size="14" font-family="serif" font-weight="bold">∠B</text>
+            <path d="M 300 330 A 30 30 0 0 1 315.5 303.7" fill="none" stroke="#00d4ff" stroke-width="2.5"/>
+            <text x="292" y="315" text-anchor="end" fill="#00d4ff" font-size="14" font-family="serif" font-weight="bold">∠C</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="buttons">
+    <button class="flip" id="btnFlip" onclick="startFlip()">🔄 翻转</button>
+    <button id="btnReset" onclick="startReset()">↩ 还原</button>
+  </div>
+  
+  <div class="result-text" id="resultText">点击翻转，观察金色三角形如何与虚线背景重合</div>
+</div>
+
+<script>
+(function() {
+  var flipLayer = document.getElementById('flipLayer');
+  var labelB = document.getElementById('labelB');
+  var labelC = document.getElementById('labelC');
+  var btnFlip = document.getElementById('btnFlip');
+  var btnReset = document.getElementById('btnReset');
+  var resultText = document.getElementById('resultText');
+  var tooltipB = document.getElementById('tooltipB');
+  var tooltipC = document.getElementById('tooltipC');
+  var tooltipOverlap = document.getElementById('tooltipOverlap');
+  
+  var animating = false;
+  var flipped = false;
+  var pauseTimer = null;
+  
+  function setAngle(angle) {
+    flipLayer.style.transform = 'rotateY(' + angle + 'deg)';
+  }
+  
+  function smoothAnimate(currentAngle, targetAngle, duration, onDone) {
+    var startTime = null;
+    
+    function step(timestamp) {
+      if (!startTime) startTime = timestamp;
+      var elapsed = timestamp - startTime;
+      var progress = Math.min(elapsed / duration, 1);
+      var eased = progress < 0.5 ? 4*progress*progress*progress : 1 - Math.pow(-2*progress + 2, 3) / 2;
+      var angle = currentAngle + (targetAngle - currentAngle) * eased;
+      
+      setAngle(angle);
+      
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        setAngle(targetAngle);
+        if (onDone) onDone();
+      }
+    }
+    
+    requestAnimationFrame(step);
+  }
+  
+  function startFlip() {
+    if (animating || flipped) return;
+    animating = true;
+    btnFlip.disabled = true;
+    btnReset.disabled = true;
+    
+    // 0° → 110°
+    smoothAnimate(0, 110, 1200, function() {
+      setAngle(110);
+      tooltipB.classList.add('show');
+      tooltipC.classList.add('show');
+      labelB.textContent = "B'";
+      labelC.textContent = "C'";
+      resultText.textContent = '⏸ 暂停观察：虚线是原三角形，B正翻到C的位置...';
+      resultText.className = 'result-text showing';
+      
+      pauseTimer = setTimeout(function() {
+        tooltipB.classList.remove('show');
+        tooltipC.classList.remove('show');
+        
+        // 110° → 180°
+        smoothAnimate(110, 180, 1200, function() {
+          setAngle(180);
+          animating = false;
+          flipped = true;
+          btnFlip.disabled = false;
+          btnReset.disabled = false;
+          tooltipOverlap.classList.add('show');
+          setTimeout(function() { tooltipOverlap.classList.remove('show'); }, 2500);
+          resultText.textContent = '✅ 翻转完成！金色三角形与虚线完全重合，∠B = ∠C ✓';
+          resultText.className = 'result-text';
+        });
+      }, 3600);
+    });
+  }
+  
+  function startReset() {
+    if (animating || !flipped) return;
+    animating = true;
+    btnFlip.disabled = true;
+    btnReset.disabled = true;
+    tooltipOverlap.classList.remove('show');
+    
+    // 180° → 0° 一次性还原
+    smoothAnimate(180, 0, 1500, function() {
+      setAngle(0);
+      animating = false;
+      flipped = false;
+      btnFlip.disabled = false;
+      btnReset.disabled = false;
+      labelB.textContent = 'B';
+      labelC.textContent = 'C';
+      resultText.textContent = '已还原，点击翻转按钮再次观察';
+      resultText.className = 'result-text showing';
+    });
+  }
+  
+  window.startFlip = startFlip;
+  window.startReset = startReset;
+  
+  setAngle(0);
+  flipLayer.style.transition = 'none';
+})();
+</script>
+
+</body>
+</html>

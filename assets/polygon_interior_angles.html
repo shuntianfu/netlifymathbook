@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多边形内角和 - Interior Angle Sum</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 20px 25px;
+    width: 100%;
+    max-width: 750px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 26px; color: #ffd700; font-weight: bold; margin-bottom: 3px; }
+  .subtitle { font-size: 12px; color: #6b7180; margin-bottom: 10px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .info-panel {
+    display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  
+  .info-box {
+    background-color: #1e2130;
+    border-radius: 6px;
+    padding: 8px 14px;
+    border-left: 3px solid #ffd700;
+    font-size: 14px;
+    color: #e8eaed;
+    text-align: center;
+    min-width: 150px;
+  }
+  .info-box span { font-weight: bold; }
+  .info-box .val-int { color: #ffd700; }
+  .info-box .val-ext { color: #00d4ff; }
+  
+  .formula-box {
+    background-color: #1e2130;
+    border-radius: 6px;
+    padding: 8px 16px;
+    margin-top: 8px;
+    border-left: 3px solid #51cf66;
+    font-size: 15px;
+    color: #51cf66;
+    text-align: center;
+    font-weight: bold;
+  }
+  
+  .btn-group {
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+    background-color: #1e2130; border-radius: 6px; padding: 8px 12px; margin-top: 8px;
+  }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 6px 12px; border-radius: 5px;
+    cursor: pointer; font-size: 12px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.active { background-color: #ffd700; color: #1c1f2b; border-color: #ffd700; font-weight: bold; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 12px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">📐 多边形的内角和</div>
+  <div class="subtitle">内角+外角=180°（平角），n个平角−外角和=内角和</div>
+  
+  <canvas id="canvas" width="700" height="420"></canvas>
+  
+  <div class="info-panel">
+    <div class="info-box">
+      内角和 = <span class="val-int" id="intSum">540°</span>
+    </div>
+    <div class="info-box">
+      外角和 = <span class="val-ext" id="extSum">360°</span>
+    </div>
+    <div class="info-box">
+      n×180° = <span id="flatSum" style="color:#e8eaed;">900°</span>
+    </div>
+  </div>
+  
+  <div class="formula-box" id="formulaBox">
+    内角和 = 5×180° − 360° = 540° = (5−2)×180°
+  </div>
+  
+  <div class="btn-group">
+    <button data-n="3">三角形</button>
+    <button data-n="4">四边形</button>
+    <button data-n="5" class="active">五边形</button>
+    <button data-n="6">六边形</button>
+    <button data-n="7">七边形</button>
+    <button data-n="8">八边形</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 700, H = 420;
+
+let nSides = 5;
+let vertices = [];
+let interiorAngles = [];
+let exteriorAngles = [];
+let edgeAngles = [];
+
+const arcR = 28;
+
+function generatePolygon() {
+  const cx = 350, cy = 225, R = 115;
+  vertices = [];
+  for (let i = 0; i < nSides; i++) {
+    const angle = -Math.PI / 2 + i * 2 * Math.PI / nSides;
+    const r = R + (Math.random() - 0.5) * 35;
+    vertices.push({ x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) });
+  }
+  
+  let area = 0;
+  for (let i = 0; i < nSides; i++) {
+    const j = (i + 1) % nSides;
+    area += vertices[i].x * vertices[j].y - vertices[j].x * vertices[i].y;
+  }
+  if (area < 0) vertices.reverse();
+  
+  edgeAngles = [];
+  for (let i = 0; i < nSides; i++) {
+    const j = (i + 1) % nSides;
+    edgeAngles.push(Math.atan2(vertices[j].y - vertices[i].y, vertices[j].x - vertices[i].x));
+  }
+  
+  interiorAngles = [];
+  exteriorAngles = [];
+  for (let i = 0; i < nSides; i++) {
+    const eIn = edgeAngles[(i - 1 + nSides) % nSides];  // 进入边
+    const eOut = edgeAngles[i];                          // 离开边
+    
+    // 内角：从进入边顺时针转到离开边
+    let intSweep = eOut - eIn;
+    while (intSweep < 0) intSweep += 2 * Math.PI;
+    while (intSweep >= 2 * Math.PI) intSweep -= 2 * Math.PI;
+    if (intSweep > Math.PI) intSweep = 2 * Math.PI - intSweep;
+    interiorAngles.push(intSweep);
+    
+    // 外角 = π - 内角
+    exteriorAngles.push(Math.PI - intSweep);
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${nSides}边形 — 内角（金） + 外角（青） = 180°`, 350, 22);
+  
+  // 多边形
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(vertices[0].x, vertices[0].y);
+  for (let i = 1; i < nSides; i++) ctx.lineTo(vertices[i].x, vertices[i].y);
+  ctx.closePath();
+  ctx.stroke();
+  
+  for (let i = 0; i < nSides; i++) {
+    ctx.fillStyle = '#e8eaed';
+    ctx.beginPath();
+    ctx.arc(vertices[i].x, vertices[i].y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  
+  for (let i = 0; i < nSides; i++) {
+    const vi = vertices[i];
+    const eIn = edgeAngles[(i - 1 + nSides) % nSides];
+    const eOut = edgeAngles[i];
+    const intSweep = interiorAngles[i];
+    const extSweep = exteriorAngles[i];
+    
+    // 内角：在两条边之间，多边形内部
+    // 从 eOut 逆时针转到 eIn（画在内部）
+    ctx.fillStyle = 'rgba(255,215,0,0.3)';
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(vi.x, vi.y);
+    // 内角从eIn逆时针扫到eOut
+    ctx.arc(vi.x, vi.y, arcR, eIn, eOut, false);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    
+    const intMid = (eIn + eOut) / 2;
+    // 确保中点在内部
+    const intLR = arcR + 14;
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      Math.round(intSweep * 180 / Math.PI) + '°',
+      vi.x + intLR * Math.cos(intMid),
+      vi.y + intLR * Math.sin(intMid)
+    );
+    
+    // 外角：从 eOut 逆时针转到 eIn+π（延长线方向）
+    const extStart = eOut;
+    ctx.fillStyle = 'rgba(0,212,255,0.3)';
+    ctx.strokeStyle = '#00d4ff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(vi.x, vi.y);
+    ctx.arc(vi.x, vi.y, arcR, extStart, extStart + extSweep, false);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    
+    const extMid = extStart + extSweep / 2;
+    const extLR = arcR + 14;
+    ctx.fillStyle = '#00d4ff';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      Math.round(extSweep * 180 / Math.PI) + '°',
+      vi.x + extLR * Math.cos(extMid),
+      vi.y + extLR * Math.sin(extMid)
+    );
+    
+    // 平角标记
+    const extLineEnd = {
+      x: vi.x + 45 * Math.cos(eOut),
+      y: vi.y + 45 * Math.sin(eOut)
+    };
+    ctx.strokeStyle = '#6b7180';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(vi.x, vi.y);
+    ctx.lineTo(extLineEnd.x, extLineEnd.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  
+  // 图例
+  ctx.fillStyle = '#ffd700';
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('◆ 内角', 15, H - 12);
+  ctx.fillStyle = '#00d4ff';
+  ctx.fillText('◆ 外角', 90, H - 12);
+  ctx.fillStyle = '#6b7180';
+  ctx.fillText('--- 平角', 165, H - 12);
+  
+  const intSum = Math.round(interiorAngles.reduce((a, b) => a + b, 0) * 180 / Math.PI);
+  const extSum = Math.round(exteriorAngles.reduce((a, b) => a + b, 0) * 180 / Math.PI);
+  const flatSum = nSides * 180;
+  
+  document.getElementById('intSum').textContent = intSum + '°';
+  document.getElementById('extSum').textContent = extSum + '°';
+  document.getElementById('flatSum').textContent = flatSum + '°';
+  document.getElementById('formulaBox').textContent = 
+    `内角和 = ${nSides}×180° − 360° = ${intSum}° = (${nSides}−2)×180°`;
+}
+
+function setSides(n) {
+  nSides = n;
+  document.querySelectorAll('.btn-group button').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.n) === n);
+  });
+  generatePolygon();
+  draw();
+}
+
+document.querySelectorAll('.btn-group button').forEach(btn => {
+  btn.addEventListener('click', () => setSides(parseInt(btn.dataset.n)));
+});
+
+generatePolygon();
+draw();
+</script>
+
+</body>
+</html>

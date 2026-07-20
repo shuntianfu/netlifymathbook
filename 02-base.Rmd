@@ -1,0 +1,384 @@
+# 进制
+
+首先，尽情的玩下面的游戏，你游戏玩的越好，后面的数学内容你就越容易理解。想不到还有这一天是吧，玩游戏玩的好，居然对数学有帮助，现在可以光明正大的玩游戏了。不过这仅限于我这里的游戏，别的游戏尽量少玩，特别是大厂的游戏，请远离。当然万事不能绝对，如果你的目标是做一个游戏竞赛的选手，我这边没有任何问题，你需要说服你的家长。
+
+本书有很多游戏，你大可以平时闲的时候玩玩这些游戏。当你读书的时候，你就可以跳过玩游戏的步骤，直接去看后面的数学。
+
+```{r echo=FALSE, results='asis'}
+cat('<iframe src="assets/base_game.html" width="100%" height="700" style="border:none;border-radius:12px;"></iframe>')
+```
+
+## 二进制
+
+### 预备知识
+
+这一章会用到三个数学符号，这里先简单认识一下。后面会有更详细的讲解。
+
+### 指数 $2^3$
+
+$2^3$ 表示 $3$ 个 $2$ 相乘：
+
+$$2^3 = 2 \times 2 \times 2 = 8$$
+
+$2$ 叫底数，$3$ 叫指数。$2^0 = 1$（任何数的 0 次方都等于 1）。
+
+#### 向下取整 $\lfloor \;\rfloor$
+
+除法算出来可能有小数。$\lfloor \;\rfloor$ 叫向下取整：只取整数部分，小数直接扔掉。
+
+$$\lfloor 5 \div 2 \rfloor = \lfloor 2.5 \rfloor = 2$$
+
+#### 取余数 $\bmod$
+
+$a \bmod b$ 表示 $a$ 除以 $b$ 的余数。
+
+$$5 \bmod 2 = 1 \quad (5 \div 2 = 2 \cdots 1)$$
+$$4 \bmod 2 = 0 \quad (4 \div 2 = 2 \cdots 0)$$
+
+### 二进制工厂法则
+
+1. 每个框最多放 **1** 个球。
+2. 球数 $\ge$ 2 时，为**不稳定状态**（红色、震动）。
+3. 点击不稳定框：每 **2** 个球合成 1 个，飞入左边紧邻的框。不足 2 个留在原位。
+4. 重复步骤 3，直到全部框进入**稳定状态**（紫色、静止）。
+
+### 展开过程
+
+**初始**：21 个球全在最左边框里，远超过 1，红色震动。
+
+$$\boxed{\color{red}{21}}_2$$
+
+**第 1 步**：21 个两两配对，飞出 10 个到左边，剩 1 个。左边 10 红色震动，右边 1 紫色稳定。
+
+$$\boxed{\color{red}{10}}\;\boxed{\color{purple}{1}}_2$$
+
+**第 2 步**：10 个两两配对，飞出 5 个，剩 0 个。5 红色震动，0 和 1 紫色稳定。
+
+$$\boxed{\color{red}{5}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}_2$$
+
+**第 3 步**：5 个两两配对，飞出 2 个，剩 1 个。2 红色震动，1、0、1 紫色稳定。
+
+$$\boxed{\color{red}{2}}\;\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}_2$$
+
+**第 4 步**：2 个两两配对，飞出 1 个，剩 0 个。全部紫色稳定。
+
+$$\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}_2$$
+
+**全部稳定，停止。**
+
+### 结果
+
+21的二进制表示为：**10101**。
+
+### 框的大小
+
+二进制下，从右边数起：
+
+- 第 1 个框（最右边）：1 个球为一组
+- 第 2 个框：2 个球为一组
+- 第 3 个框：4 个球为一组
+- 第 4 个框：8 个球为一组
+- ……
+
+**规律**：左边框的单位，永远是右边框的 **2 倍**。
+
+反过来，右边框的单位是左边框的 $\frac{1}{2}$。
+
+### 每步怎么算
+
+一个不稳定框（红色），里面的球数为 $n$：
+
+飞出去多少个？每 2 个合成 1 个飞左边。
+
+> 飞走数量 = $\lfloor n \div 2 \rfloor$
+> 留在原位 = $n \bmod 2$
+
+写成展开一步的公式：
+
+$$\boxed{\color{red}{n}} \;\to\; \boxed{\lfloor n \div 2 \rfloor}\;\boxed{n \bmod 2}$$
+
+**$\lfloor \; \rfloor$ —— 向下取整**
+
+除法算出来可能有小数。向下取整就是：只要整数部分，小数直接扔掉。
+
+比如 $5 \div 2 = 2.5$，向下取整就是 $2$。
+
+**$\bmod$ —— 取余数**
+
+$n \bmod 2$ 就是 $n$ 除以 $2$ 之后剩下的余数。
+
+比如 $5 \bmod 2 = 1$，$4 \bmod 2 = 0$。
+
+
+### 举个例子
+
+框里有 5 个球：
+
+$\lfloor 5 \div 2 \rfloor = \color{red}{2}$（飞走 2 个到左边）
+$5 \bmod 2 = 1$（留下 1 个）
+
+$$\boxed{\color{red}{5}} \;\to\; \boxed{\color{red}{2}}\;\boxed{\color{purple}{1}}$$
+
+$\color{red}{2}$仍然是不稳定状态，我们继续：
+
+$\lfloor 2 \div 2 \rfloor = 1$（飞走 2 个到左边）
+$5 \bmod 2 = 0$（留下 1 个）
+
+$$\boxed{\color{red}{2}}\;\boxed{\color{purple}{1}}\;\to\; \boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}$$
+
+我知道有些人会在这个时候说，我只是一个小学生或者初中生，我掌握这些符号有什么意义？**这会大大减少你以后的工作量，一个符号蕴含了很多东西，你可能要写一堆东西才能达到同样的效果**。这些符号也并不是要一次就记住，记不住的时候就翻开书看看好了。我不得不再次引用费曼的话：
+
+> In mathematics you don't understand things. You just get used to them.
+>
+> 在数学中，你不是去理解事物，你只是逐渐习惯它们。
+>
+> --- John von Neumann
+
+先习惯它。
+
+我后面还有一次引用，那之后就不再引用了，因为重要的事情只说三遍。
+
+### 21 的展开（带计算）
+
+**初始**：$\boxed{\color{red}{21}}_2$
+
+$\lfloor \color{red}{21} \div 2 \rfloor= \color{red}{10}$，$\color{red}{21} \bmod 2 = \color{purple}{1}$
+
+$$\boxed{\color{red}{10}}\;\boxed{\color{purple}{1}}_2$$
+
+**第 2 步**：$\boxed{\color{red}{10}}_2$
+
+$\lfloor \color{red}{10} \div 2 \rfloor= \color{red}{5}$，$\color{red}{10} \bmod 2 = \color{purple}{0}$
+
+$$\boxed{\color{red}{5}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}_2$$
+
+**第 3 步**：$\boxed{\color{red}{5}}_2$
+
+$\lfloor \color{red}{5} \div 2 \rfloor= \color{red}{2}$，$5 \bmod 2 = \color{purple}{1}$
+
+$$\boxed{\color{red}{2}}\;\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}_2$$
+
+**第 4 步**：$\boxed{\color{red}{2}}_2$
+
+$\lfloor \color{red}{2} \div 2 \rfloor= \color{purple}{1}$，$\color{red}{2} \bmod 2 = \color{purple}{0}$
+
+$$\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}_2$$
+
+全部稳定。
+
+### 从二进制回到十进制
+
+已经得到稳定的二进制数，全部紫色。现在把它读回十进制。
+
+#### 方法
+
+每个紫色框下面标出它的**单位**（位置值），然后把所有框的值加起来。
+
+#### 21 的二进制读回
+
+\begin{array}{ccccc}
+\boxed{\color{purple}{1}} & \boxed{\color{purple}{0}} & \boxed{\color{purple}{1}} & \boxed{\color{purple}{0}} & \boxed{\color{purple}{1}} \\
+2^4 & 2^3 & 2^2 & 2^1 & 2^0
+\end{array}
+
+### 计算
+
+每个框的值 = 球数 × 单位：
+
+$$1 \times 2^4 = 16$$
+$$0 \times 2^3 = 0$$
+$$1 \times 2^2 = 4$$
+$$0 \times 2^1 = 0$$
+$$1 \times 2^0 = 1$$
+
+全部加起来：
+
+$$16 + 0 + 4 + 0 + 1 = 21$$
+
+**位权展开**：
+$$1 \times 2^4 + 0 \times 2^3 + 1 \times 2^2 + 0 \times 2^1 + 1 \times 2^0 = 21$$
+
+$$
+(10101)_{\hspace{-3pt}\underset{\substack{\big\downarrow\\[2pt] \text{二进制}}}{2}\hspace{-3pt}}
+= 1 \times 2^4 + 0 \times 2^3 + 1 \times 2^2 + 0 \times 2^1 + 1 \times 2^0
+= (21)_{\hspace{-3pt}\underset{\substack{\big\downarrow\\[2pt] \text{十进制}}}{10}\hspace{-3pt}}
+$$
+
+这里的表达方式是：$(\text{进制下的数})_{\text{进制}}$，我希望读者可以习惯这样的数学表达，记住费曼的话：
+
+> In mathematics you don't understand things. You just get used to them.
+>
+> 在数学中，你不是去理解事物，你只是逐渐习惯它们。
+>
+> --- John von Neumann
+
+先习惯它。
+
+---
+
+## 三进制工厂法则
+
+1. 每个框最多放 **2** 个球。
+2. 球数 $\ge$ 3 时，为**不稳定状态**（红色、震动）。
+3. 点击不稳定框：每 **3** 个球合成 1 个，飞入左边紧邻的框。不足 3 个留在原位。
+4. 重复步骤 3，直到全部框进入**稳定状态**（紫色、静止）。
+
+---
+
+## 展开过程
+
+**初始**：21 个球全在最左边框里，远超过 2，红色震动。
+
+$$\boxed{\color{red}{21}}_3$$
+
+**第 1 步**：21 个三三配对，飞出 7 个到左边，剩 0 个。左边 7 红色震动，右边 0 紫色稳定。
+
+$$\boxed{\color{red}{7}}\;\boxed{\color{purple}{0}}_3$$
+
+**第 2 步**：7 个三三配对，飞出 2 个，剩 1 个。2 紫色稳定，1 紫色稳定。
+
+$$\boxed{\color{purple}{2}}\;\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}_3$$
+
+**全部稳定，停止。**
+
+---
+
+## 结果
+
+21的三进制表示为：**210**。
+
+
+## 十六进制工厂法则
+
+1. 每个框最多放 **15** 个球。
+2. 球数 $\ge$ 16 时，为**不稳定状态**（红色、震动）。
+3. 点击不稳定框：每 **16** 个球合成 1 个，飞入左边紧邻的框。不足 16 个留在原位。
+4. 重复步骤 3，直到全部框进入**稳定状态**（紫色、静止）。
+
+---
+
+## 十六进制中的数字
+
+一个框里最多放 15 个球。当框里有 10、11、12、13、14、15 个球时，无法用一位数字写下，因此引入字母：
+
+| 球数 | 10 | 11 | 12 | 13 | 14 | 15 |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+|------|----|----|----|----|----|----|
+| 写作 | A  | B  | C  | D  | E  | F  |
+
+A 到 F 就是一位符号，代表 10 到 15 个球。
+
+---
+
+## 展开过程
+
+**初始**：21 个球全在最左边框里，超过 15，红色震动。
+
+$$\boxed{\color{red}{21}}_{16}$$
+
+**第 1 步**：21 个 16 个一组打包，飞出 1 个到左边，剩 5 个。1 和 5 均未超过 15，全部紫色稳定。
+
+$$\boxed{\color{purple}{1}}\;\boxed{\color{purple}{5}}_{16}$$
+
+**全部稳定，停止。**
+
+---
+
+## 结果
+
+21 的十六进制表示为：**15**。
+
+## 进制的加法
+
+\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+  & 1 & 0 & 1 & 1_{2} \\
++ & 1 & 1 & 0 & 1_{2} \\ \hline
+  & \color{red}{2} & \color{red}{1} & \color{red}{1} & \color{red}{2} \\
+\end{array}
+\]
+
+从最右边开始进位处理。
+
+第 0 位（最右边）：$\color{red}{2}$ → 本位写 $\color{purple}{0}$，进 $\color{red}{1}$ 到第 1 位。
+
+\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+  & 1 & 0 & 1 & 1_{2} \\
++ & 1 & 1 & 0 & 1_{2} \\ \hline
+  & \color{red}{2} & \color{red}{1} & \color{red}{1 + 1} & \color{purple}{0} \\
+\end{array}
+\]
+
+第 1 位：$\color{red}{1 + 1 = 2}$ → 本位写 $\color{purple}{0}$，进 $\color{red}{1}$ 到第 2 位。
+
+\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+  & 1 & 0 & 1 & 1_{2} \\
++ & 1 & 1 & 0 & 1_{2} \\ \hline
+  & \color{red}{2} & \color{red}{1 + 1} & \color{purple}{0} & \color{purple}{0} \\
+\end{array}
+\]
+
+第 2 位：$\color{red}{1 + 1 = 2}$ → 本位写 $\color{purple}{0}$，进 $\color{red}{1}$ 到第 3 位。
+
+\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+  & 1 & 0 & 1 & 1_{2} \\
++ & 1 & 1 & 0 & 1_{2} \\ \hline
+  & \color{red}{2 + 1} & \color{purple}{0} & \color{purple}{0} & \color{purple}{0} \\
+\end{array}
+\]
+
+第 3 位：$\color{red}{2 + 1 = 3}$ → 本位写 $\color{purple}{1}$，进 $\color{red}{1}$ 到第 4 位。（3 = 2×1 + 1）
+
+\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+  & 1 & 0 & 1 & 1_{2} \\
++ & 1 & 1 & 0 & 1_{2} \\ \hline
+\color{red}{1} & \color{purple}{1} & \color{purple}{0} & \color{purple}{0} & \color{purple}{0} \\
+\end{array}
+\]
+
+第 4 位：$\color{red}{1}$ → 稳定。
+
+\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+  & 1 & 0 & 1 & 1_{2} \\
++ & 1 & 1 & 0 & 1_{2} \\ \hline
+\color{purple}{1} & \color{purple}{1} & \color{purple}{0} & \color{purple}{0} & \color{purple}{0} \\
+\end{array}
+\]
+
+最终结果：
+
+\[
+1011_{2} + 1101_{2} = 11000_{2}
+\]
+
+验证：$1011_{2} = 11$，$1101_{2} = 13$，$11 + 13 = 24$，$11000_{2} = 24$ ✓
+
+
+## 进制的乘法
+
+We describe our methods in this chapter.
+
+Math can be added in body using usual syntax like this 
+
+## math example
+
+$p$ is unknown but expected to be around 1/3. Standard error will be approximated
+
+$$
+SE = \sqrt{\frac{p(1-p)}{n}} \approx \sqrt{\frac{1/3 (1 - 1/3)} {300}} = 0.027
+$$
+
+You can also use math in footnotes like this^[where we mention $p = \frac{a}{b}$].
+
+We will approximate standard error to 0.027[^longnote]
+
+[^longnote]: $p$ is unknown but expected to be around 1/3. Standard error will be approximated
+
+    $$
+    SE = \sqrt{\frac{p(1-p)}{n}} \approx \sqrt{\frac{1/3 (1 - 1/3)} {300}} = 0.027
+    $$

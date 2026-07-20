@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>向量加法：三角形法则步骤展示</title>
+    <style>
+        body {
+            background: #1a1a2e;
+            color: #eee;
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        canvas {
+            border: 1px solid #444;
+            border-radius: 12px;
+            background: #0d1117;
+        }
+        .info {
+            margin-top: 10px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .stat {
+            background: #16213e;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .btn-next { background: #4caf50; color: white; }
+        .btn-next:hover { background: #388e3c; }
+        .btn-reset { background: #555; color: #ccc; }
+        .btn-reset:hover { background: #666; }
+        .explanation {
+            background: #1e3a5f;
+            border-radius: 8px;
+            padding: 10px 18px;
+            margin-top: 12px;
+            max-width: 550px;
+            font-size: 15px;
+            color: #8cb4ff;
+        }
+    </style>
+</head>
+<body>
+    <h1>向量加法 — 三角形法则</h1>
+    <p>a = (3, 2)，b = (2, 3)。点击"下一步"观察三角形法则的每一步。</p>
+    <canvas id="canvas" width="600" height="500"></canvas>
+    <div class="info">
+        <span class="stat">a = (3, 2)</span>
+        <span class="stat">b = (2, 3)</span>
+        <span class="stat">a + b = (5, 5)</span>
+    </div>
+    <div class="explanation" id="explanation">第 0 步：两个向量 a 和 b 从原点出发。</div>
+    <div>
+        <button class="btn-next" id="btnNext" onclick="nextStep()">下一步 →</button>
+        <button class="btn-reset" onclick="resetSteps()">↺ 重置</button>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            const W = 600, H = 500;
+
+            const ox = W / 2, oy = H / 2;
+            const scale = 50;
+
+            const a = { x: 3, y: 2 };
+            const b = { x: 2, y: 3 };
+            const sum = { x: a.x + b.x, y: a.y + b.y };
+
+            let step = 0;
+            const maxStep = 5;
+
+            function toCanvas(v) {
+                return { x: ox + v.x * scale, y: oy - v.y * scale };
+            }
+
+            function drawGrid() {
+                ctx.strokeStyle = '#2a2a3a'; ctx.lineWidth = 0.5;
+                for (let x = ox % scale; x < W; x += scale) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+                }
+                for (let y = oy % scale; y < H; y += scale) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+                }
+                ctx.strokeStyle = '#888'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, H); ctx.stroke();
+                ctx.fillStyle = '#888';
+                ctx.beginPath(); ctx.moveTo(W - 10, oy); ctx.lineTo(W - 17, oy - 4); ctx.lineTo(W - 17, oy + 4); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(ox, 10); ctx.lineTo(ox - 4, 17); ctx.lineTo(ox + 4, 17); ctx.fill();
+            }
+
+            function drawArrow(x1, y1, x2, y2, color, label, alpha = 1) {
+                const dx = x2 - x1, dy = y2 - y1;
+                const len = Math.sqrt(dx * dx + dy * dy);
+                if (len < 2) return;
+
+                ctx.globalAlpha = alpha;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                const arrowSize = 12;
+                const angle = Math.atan2(dy, dx);
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2 - arrowSize * Math.cos(angle - 0.5), y2 - arrowSize * Math.sin(angle - 0.5));
+                ctx.lineTo(x2 - arrowSize * Math.cos(angle + 0.5), y2 - arrowSize * Math.sin(angle + 0.5));
+                ctx.closePath();
+                ctx.fill();
+
+                const midX = (x1 + x2) / 2, midY = (y1 + y2) / 2;
+                const perpX = -dy / len * 18, perpY = dx / len * 18;
+                ctx.fillStyle = color;
+                ctx.font = 'bold 14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, midX + perpX, midY + perpY);
+                ctx.globalAlpha = 1;
+            }
+
+            function drawDashedLine(x1, y1, x2, y2, color) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+                drawGrid();
+
+                const aEnd = toCanvas(a);
+                const bEnd = toCanvas(b);
+                const sumEnd = toCanvas(sum);
+
+                // === 始终显示 a 从原点出发 ===
+                drawArrow(ox, oy, aEnd.x, aEnd.y, '#88aaff', 'a');
+
+                // === 根据 step 决定 b 和 sum 的绘制方式 ===
+
+                if (step >= 1) {
+                    // b 半透明留在原位
+                    drawArrow(ox, oy, bEnd.x, bEnd.y, '#4caf50', 'b', 0.3);
+                } else {
+                    drawArrow(ox, oy, bEnd.x, bEnd.y, '#4caf50', 'b');
+                }
+
+                if (step >= 2) {
+                    // b 水平移动到 a 的终点下方
+                    const bTransX = { x: sum.x, y: a.y };
+                    const bTransXEnd = toCanvas(bTransX);
+                    drawDashedLine(aEnd.x, aEnd.y, bTransXEnd.x, bTransXEnd.y, 'rgba(255,170,0,0.5)');
+                    drawArrow(aEnd.x, aEnd.y, bTransXEnd.x, bTransXEnd.y, '#4caf50', 'b_x', 0.7);
+                }
+
+                if (step >= 3) {
+                    // b 再垂直移动到最终位置
+                    const bFinal = toCanvas(sum);
+                    drawDashedLine(toCanvas({x: sum.x, y: a.y}).x, toCanvas({x: sum.x, y: a.y}).y, bFinal.x, bFinal.y, 'rgba(255,170,0,0.5)');
+                    drawArrow(toCanvas({x: sum.x, y: a.y}).x, toCanvas({x: sum.x, y: a.y}).y, bFinal.x, bFinal.y, '#4caf50', 'b_y', 0.7);
+                    // b 完全移到新位置
+                    drawArrow(aEnd.x, aEnd.y, bFinal.x, bFinal.y, '#4caf50', 'b', 1);
+                }
+
+                if (step >= 4) {
+                    // 和向量从原点到 sum
+                    drawArrow(ox, oy, sumEnd.x, sumEnd.y, '#ffaa00', 'a+b');
+                }
+
+                // 始终显示原点
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(ox, oy, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const explanations = [
+                '第 0 步：两个向量 a 和 b 都从原点 O 出发。',
+                '第 1 步：b 在原位变半透明，准备平移。',
+                '第 2 步：b 沿水平方向平移，x 分量叠加到 a 的终点。a 的 x=3，b 的 x=2 → 新位置 x=5。',
+                '第 3 步：b 再沿垂直方向平移，y 分量也叠加。a 的 y=2，b 的 y=3 → 最终位置 (5, 5)。三角形形成！',
+                '第 4 步：从原点 O 到 b 的最终位置连线，就是和向量 a+b = (5, 5)。'
+            ];
+
+            window.nextStep = function() {
+                if (step < maxStep) {
+                    step++;
+                    document.getElementById('explanation').textContent = explanations[step];
+                    if (step >= maxStep) {
+                        document.getElementById('btnNext').textContent = '✓ 完成';
+                        document.getElementById('btnNext').disabled = true;
+                    }
+                    draw();
+                }
+            };
+
+            window.resetSteps = function() {
+                step = 0;
+                document.getElementById('explanation').textContent = explanations[0];
+                document.getElementById('btnNext').textContent = '下一步 →';
+                document.getElementById('btnNext').disabled = false;
+                draw();
+            };
+
+            draw();
+        })();
+    </script>
+</body>
+</html>

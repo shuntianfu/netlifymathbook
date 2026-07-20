@@ -4,18 +4,18 @@
 
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>Chapter 2 进制 | 围炉数学夜</title>
+  <title>Chapter 1 进制 | 围炉数学夜</title>
   <meta name="description" content="This is a minimal example of using the bookdown package to write a book. The output format for this example is bookdown::gitbook." />
   <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
 
-  <meta property="og:title" content="Chapter 2 进制 | 围炉数学夜" />
+  <meta property="og:title" content="Chapter 1 进制 | 围炉数学夜" />
   <meta property="og:type" content="book" />
   
   <meta property="og:description" content="This is a minimal example of using the bookdown package to write a book. The output format for this example is bookdown::gitbook." />
   <meta name="github-repo" content="rstudio/bookdown-demo" />
 
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Chapter 2 进制 | 围炉数学夜" />
+  <meta name="twitter:title" content="Chapter 1 进制 | 围炉数学夜" />
   
   <meta name="twitter:description" content="This is a minimal example of using the bookdown package to write a book. The output format for this example is bookdown::gitbook." />
   
@@ -23,15 +23,15 @@
 <meta name="author" content="张" />
 
 
-<meta name="date" content="2026-07-17" />
+<meta name="date" content="2026-07-19" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   
   
-<link rel="prev" href="汉诺塔.html"/>
-<link rel="next" href="applications.html"/>
+<link rel="prev" href="内容简介.html"/>
+<link rel="next" href="汉诺塔.html"/>
 <script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
 <link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
@@ -52,99 +52,20 @@
 <link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
 <link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
 <script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<link href="libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.0/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 
 
-<style type="text/css">
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-    color: #aaaaaa;
-  }
-pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
-code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-code span.at { color: #7d9029; } /* Attribute */
-code span.bn { color: #40a070; } /* BaseN */
-code span.bu { color: #008000; } /* BuiltIn */
-code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-code span.ch { color: #4070a0; } /* Char */
-code span.cn { color: #880000; } /* Constant */
-code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
-code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-code span.dt { color: #902000; } /* DataType */
-code span.dv { color: #40a070; } /* DecVal */
-code span.er { color: #ff0000; font-weight: bold; } /* Error */
-code span.ex { } /* Extension */
-code span.fl { color: #40a070; } /* Float */
-code span.fu { color: #06287e; } /* Function */
-code span.im { color: #008000; font-weight: bold; } /* Import */
-code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-code span.kw { color: #007020; font-weight: bold; } /* Keyword */
-code span.op { color: #666666; } /* Operator */
-code span.ot { color: #007020; } /* Other */
-code span.pp { color: #bc7a00; } /* Preprocessor */
-code span.sc { color: #4070a0; } /* SpecialChar */
-code span.ss { color: #bb6688; } /* SpecialString */
-code span.st { color: #4070a0; } /* String */
-code span.va { color: #19177c; } /* Variable */
-code span.vs { color: #4070a0; } /* VerbatimString */
-code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-</style>
 
 <style type="text/css">
   
   div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-</style>
-<style type="text/css">
-/* Used with Pandoc 2.11+ new --citeproc when CSL is used */
-div.csl-bib-body { }
-div.csl-entry {
-  clear: both;
-}
-.hanging div.csl-entry {
-  margin-left:2em;
-  text-indent:-2em;
-}
-div.csl-left-margin {
-  min-width:2em;
-  float:left;
-}
-div.csl-right-inline {
-  margin-left:2em;
-  padding-left:1em;
-}
-div.csl-indent {
-  margin-left: 2em;
-}
 </style>
 
 <link rel="stylesheet" href="style.css" type="text/css" />
@@ -173,6 +94,7 @@ div.csl-indent {
 </ul></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#%E5%86%AF%E8%AF%BA%E4%BE%9D%E6%9B%BC%E7%9A%84%E4%B8%80%E4%B8%AA%E7%9C%9F%E7%9B%B8"><i class="fa fa-check"></i>冯·诺依曼的一个真相</a></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#%E8%BF%99%E6%9C%AC%E4%B9%A6%E8%83%BD%E7%BB%99%E4%BD%A0%E4%BB%80%E4%B9%88"><i class="fa fa-check"></i>这本书能给你什么</a></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#%E5%AF%B9%E6%95%99%E8%82%B2%E7%9A%84%E5%86%8D%E6%80%9D%E8%80%83"><i class="fa fa-check"></i>对教育的再思考</a></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#%E6%9C%80%E5%90%8E"><i class="fa fa-check"></i>最后</a></li>
 </ul></li>
 <li class="chapter" data-level="" data-path="内容简介.html"><a href="内容简介.html"><i class="fa fa-check"></i>内容简介</a>
@@ -191,40 +113,70 @@ div.csl-indent {
 <li class="chapter" data-level="0.7" data-path="内容简介.html"><a href="内容简介.html#%E4%BD%A0%E9%9C%80%E8%A6%81%E4%BB%80%E4%B9%88"><i class="fa fa-check"></i><b>0.7</b> 你需要什么</a></li>
 <li class="chapter" data-level="" data-path="内容简介.html"><a href="内容简介.html#%E6%B8%A9%E9%A6%A8%E6%8F%90%E7%A4%BA"><i class="fa fa-check"></i>温馨提示</a></li>
 </ul></li>
-<li class="chapter" data-level="1" data-path="汉诺塔.html"><a href="汉诺塔.html"><i class="fa fa-check"></i><b>1</b> 汉诺塔</a>
+<li class="chapter" data-level="1" data-path="进制.html"><a href="进制.html"><i class="fa fa-check"></i><b>1</b> 进制</a>
 <ul>
-<li class="chapter" data-level="1.1" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E6%9D%A5%E8%87%AA%E5%8F%A4%E8%80%81%E4%BC%A0%E8%AF%B4%E7%9A%84%E6%B8%B8%E6%88%8F"><i class="fa fa-check"></i><b>1.1</b> 一个来自古老传说的游戏</a></li>
-<li class="chapter" data-level="1.2" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%85%88%E7%8E%A9%E8%B5%B7%E6%9D%A5"><i class="fa fa-check"></i><b>1.2</b> 先玩起来</a></li>
-<li class="chapter" data-level="1.3" data-path="汉诺塔.html"><a href="汉诺塔.html#%E8%AE%B0%E5%BD%95%E4%BD%A0%E7%9A%84%E5%8F%91%E7%8E%B0"><i class="fa fa-check"></i><b>1.3</b> 记录你的发现</a></li>
-<li class="chapter" data-level="1.4" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%AD%A5%E6%95%B0%E8%A1%A8%E9%87%8C%E7%9A%84%E7%A7%98%E5%AF%86"><i class="fa fa-check"></i><b>1.4</b> 步数表里的秘密</a></li>
-<li class="chapter" data-level="1.5" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%8F%90%E7%82%BC%E6%88%90%E6%95%B0%E5%AD%A6%E8%A1%A8%E8%BE%BE-1"><i class="fa fa-check"></i><b>1.5</b> 提炼成数学表达</a></li>
-<li class="chapter" data-level="1.6" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%9B%9E%E5%88%B0%E4%BC%A0%E8%AF%B4"><i class="fa fa-check"></i><b>1.6</b> 回到传说</a></li>
-<li class="chapter" data-level="1.7" data-path="汉诺塔.html"><a href="汉诺塔.html#%E9%80%92%E5%BD%92%E6%80%9D%E7%BB%B4%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E5%9B%A0"><i class="fa fa-check"></i><b>1.7</b> 递归思维——计算机的“基因”</a></li>
-<li class="chapter" data-level="1.8" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF"><i class="fa fa-check"></i><b>1.8</b> 你走过的路</a></li>
-<li class="chapter" data-level="1.9" data-path="汉诺塔.html"><a href="汉诺塔.html#%E7%BB%83%E4%B9%A0%E9%A2%98"><i class="fa fa-check"></i><b>1.9</b> 练习题</a></li>
-<li class="chapter" data-level="1.10" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AE%A9%E8%AF%81%E6%98%8E%E5%83%8F%E5%A4%9A%E7%B1%B3%E8%AF%BA%E9%AA%A8%E7%89%8C"><i class="fa fa-check"></i><b>1.10</b> 数学归纳法——让证明像多米诺骨牌</a>
+<li class="chapter" data-level="1.1" data-path="进制.html"><a href="进制.html#%E4%BA%8C%E8%BF%9B%E5%88%B6"><i class="fa fa-check"></i><b>1.1</b> 二进制</a>
 <ul>
-<li class="chapter" data-level="1.10.1" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BB%80%E4%B9%88%E6%98%AF%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95"><i class="fa fa-check"></i><b>1.10.1</b> 什么是数学归纳法？</a></li>
-<li class="chapter" data-level="1.10.2" data-path="汉诺塔.html"><a href="汉诺塔.html#%E7%94%A8%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AF%81%E6%98%8E%E6%B1%89%E8%AF%BA%E5%A1%94%E5%85%AC%E5%BC%8F"><i class="fa fa-check"></i><b>1.10.2</b> 用归纳法证明汉诺塔公式</a></li>
-<li class="chapter" data-level="1.10.3" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E5%8F%AF%E9%9D%A0%E7%9A%84"><i class="fa fa-check"></i><b>1.10.3</b> 归纳法为什么是可靠的？</a></li>
-<li class="chapter" data-level="1.10.4" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95-vs-%E9%80%92%E6%8E%A8%E5%85%AC%E5%BC%8F"><i class="fa fa-check"></i><b>1.10.4</b> 归纳法 vs 递推公式</a></li>
-<li class="chapter" data-level="1.10.5" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E5%B8%B8%E8%A7%81%E7%9A%84%E8%AF%AF%E8%A7%A3"><i class="fa fa-check"></i><b>1.10.5</b> 一个常见的误解</a></li>
+<li class="chapter" data-level="1.1.1" data-path="进制.html"><a href="进制.html#%E9%A2%84%E5%A4%87%E7%9F%A5%E8%AF%86"><i class="fa fa-check"></i><b>1.1.1</b> 预备知识</a></li>
+<li class="chapter" data-level="1.1.2" data-path="进制.html"><a href="进制.html#%E6%8C%87%E6%95%B0-23"><i class="fa fa-check"></i><b>1.1.2</b> 指数 <span class="math inline">\(2^3\)</span></a></li>
+<li class="chapter" data-level="1.1.3" data-path="进制.html"><a href="进制.html#%E4%BA%8C%E8%BF%9B%E5%88%B6%E5%B7%A5%E5%8E%82%E6%B3%95%E5%88%99"><i class="fa fa-check"></i><b>1.1.3</b> 二进制工厂法则</a></li>
+<li class="chapter" data-level="1.1.4" data-path="进制.html"><a href="进制.html#%E5%B1%95%E5%BC%80%E8%BF%87%E7%A8%8B"><i class="fa fa-check"></i><b>1.1.4</b> 展开过程</a></li>
+<li class="chapter" data-level="1.1.5" data-path="进制.html"><a href="进制.html#%E7%BB%93%E6%9E%9C"><i class="fa fa-check"></i><b>1.1.5</b> 结果</a></li>
+<li class="chapter" data-level="1.1.6" data-path="进制.html"><a href="进制.html#%E6%A1%86%E7%9A%84%E5%A4%A7%E5%B0%8F"><i class="fa fa-check"></i><b>1.1.6</b> 框的大小</a></li>
+<li class="chapter" data-level="1.1.7" data-path="进制.html"><a href="进制.html#%E6%AF%8F%E6%AD%A5%E6%80%8E%E4%B9%88%E7%AE%97"><i class="fa fa-check"></i><b>1.1.7</b> 每步怎么算</a></li>
+<li class="chapter" data-level="1.1.8" data-path="进制.html"><a href="进制.html#%E4%B8%BE%E4%B8%AA%E4%BE%8B%E5%AD%90"><i class="fa fa-check"></i><b>1.1.8</b> 举个例子</a></li>
+<li class="chapter" data-level="1.1.9" data-path="进制.html"><a href="进制.html#%E7%9A%84%E5%B1%95%E5%BC%80%E5%B8%A6%E8%AE%A1%E7%AE%97"><i class="fa fa-check"></i><b>1.1.9</b> 21 的展开（带计算）</a></li>
+<li class="chapter" data-level="1.1.10" data-path="进制.html"><a href="进制.html#%E4%BB%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E5%9B%9E%E5%88%B0%E5%8D%81%E8%BF%9B%E5%88%B6"><i class="fa fa-check"></i><b>1.1.10</b> 从二进制回到十进制</a></li>
+<li class="chapter" data-level="1.1.11" data-path="进制.html"><a href="进制.html#%E8%AE%A1%E7%AE%97"><i class="fa fa-check"></i><b>1.1.11</b> 计算</a></li>
 </ul></li>
-<li class="chapter" data-level="1.11" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF%E8%A1%A5%E5%85%85%E7%89%88"><i class="fa fa-check"></i><b>1.11</b> 你走过的路（补充版）</a></li>
-<li class="chapter" data-level="1.12" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E7%BB%83%E4%B9%A0%E9%A2%98"><i class="fa fa-check"></i><b>1.12</b> 归纳法练习题</a></li>
-<li class="chapter" data-level="1.13" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%9C%AC%E7%AB%A0%E5%B0%8F%E7%BB%93"><i class="fa fa-check"></i><b>1.13</b> 本章小结</a></li>
+<li class="chapter" data-level="1.2" data-path="进制.html"><a href="进制.html#%E4%B8%89%E8%BF%9B%E5%88%B6%E5%B7%A5%E5%8E%82%E6%B3%95%E5%88%99"><i class="fa fa-check"></i><b>1.2</b> 三进制工厂法则</a></li>
+<li class="chapter" data-level="1.3" data-path="进制.html"><a href="进制.html#%E5%B1%95%E5%BC%80%E8%BF%87%E7%A8%8B-1"><i class="fa fa-check"></i><b>1.3</b> 展开过程</a></li>
+<li class="chapter" data-level="1.4" data-path="进制.html"><a href="进制.html#%E7%BB%93%E6%9E%9C-1"><i class="fa fa-check"></i><b>1.4</b> 结果</a></li>
+<li class="chapter" data-level="1.5" data-path="进制.html"><a href="进制.html#%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6%E5%B7%A5%E5%8E%82%E6%B3%95%E5%88%99"><i class="fa fa-check"></i><b>1.5</b> 十六进制工厂法则</a></li>
+<li class="chapter" data-level="1.6" data-path="进制.html"><a href="进制.html#%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6%E4%B8%AD%E7%9A%84%E6%95%B0%E5%AD%97"><i class="fa fa-check"></i><b>1.6</b> 十六进制中的数字</a></li>
+<li class="chapter" data-level="1.7" data-path="进制.html"><a href="进制.html#%E5%B1%95%E5%BC%80%E8%BF%87%E7%A8%8B-2"><i class="fa fa-check"></i><b>1.7</b> 展开过程</a></li>
+<li class="chapter" data-level="1.8" data-path="进制.html"><a href="进制.html#%E7%BB%93%E6%9E%9C-2"><i class="fa fa-check"></i><b>1.8</b> 结果</a></li>
+<li class="chapter" data-level="1.9" data-path="进制.html"><a href="进制.html#%E8%BF%9B%E5%88%B6%E7%9A%84%E5%8A%A0%E6%B3%95"><i class="fa fa-check"></i><b>1.9</b> 进制的加法</a></li>
+<li class="chapter" data-level="1.10" data-path="进制.html"><a href="进制.html#%E8%BF%9B%E5%88%B6%E7%9A%84%E4%B9%98%E6%B3%95"><i class="fa fa-check"></i><b>1.10</b> 进制的乘法</a></li>
+<li class="chapter" data-level="1.11" data-path="进制.html"><a href="进制.html#math-example"><i class="fa fa-check"></i><b>1.11</b> math example</a></li>
 </ul></li>
-<li class="chapter" data-level="2" data-path="进制.html"><a href="进制.html"><i class="fa fa-check"></i><b>2</b> 进制</a>
+<li class="chapter" data-level="2" data-path="汉诺塔.html"><a href="汉诺塔.html"><i class="fa fa-check"></i><b>2</b> 汉诺塔</a>
 <ul>
-<li class="chapter" data-level="2.1" data-path="进制.html"><a href="进制.html#math-example"><i class="fa fa-check"></i><b>2.1</b> math example</a></li>
+<li class="chapter" data-level="2.1" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E6%9D%A5%E8%87%AA%E5%8F%A4%E8%80%81%E4%BC%A0%E8%AF%B4%E7%9A%84%E6%B8%B8%E6%88%8F"><i class="fa fa-check"></i><b>2.1</b> 一个来自古老传说的游戏</a></li>
+<li class="chapter" data-level="2.2" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%85%88%E7%8E%A9%E8%B5%B7%E6%9D%A5"><i class="fa fa-check"></i><b>2.2</b> 先玩起来</a></li>
+<li class="chapter" data-level="2.3" data-path="汉诺塔.html"><a href="汉诺塔.html#%E8%AE%B0%E5%BD%95%E4%BD%A0%E7%9A%84%E5%8F%91%E7%8E%B0"><i class="fa fa-check"></i><b>2.3</b> 记录你的发现</a></li>
+<li class="chapter" data-level="2.4" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%AD%A5%E6%95%B0%E8%A1%A8%E9%87%8C%E7%9A%84%E7%A7%98%E5%AF%86"><i class="fa fa-check"></i><b>2.4</b> 步数表里的秘密</a></li>
+<li class="chapter" data-level="2.5" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%8F%90%E7%82%BC%E6%88%90%E6%95%B0%E5%AD%A6%E8%A1%A8%E8%BE%BE-1"><i class="fa fa-check"></i><b>2.5</b> 提炼成数学表达</a></li>
+<li class="chapter" data-level="2.6" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%9B%9E%E5%88%B0%E4%BC%A0%E8%AF%B4"><i class="fa fa-check"></i><b>2.6</b> 回到传说</a></li>
+<li class="chapter" data-level="2.7" data-path="汉诺塔.html"><a href="汉诺塔.html#%E9%80%92%E5%BD%92%E6%80%9D%E7%BB%B4%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E5%9B%A0"><i class="fa fa-check"></i><b>2.7</b> 递归思维——计算机的“基因”</a></li>
+<li class="chapter" data-level="2.8" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF"><i class="fa fa-check"></i><b>2.8</b> 你走过的路</a></li>
+<li class="chapter" data-level="2.9" data-path="汉诺塔.html"><a href="汉诺塔.html#%E7%BB%83%E4%B9%A0%E9%A2%98"><i class="fa fa-check"></i><b>2.9</b> 练习题</a></li>
+<li class="chapter" data-level="2.10" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AE%A9%E8%AF%81%E6%98%8E%E5%83%8F%E5%A4%9A%E7%B1%B3%E8%AF%BA%E9%AA%A8%E7%89%8C"><i class="fa fa-check"></i><b>2.10</b> 数学归纳法——让证明像多米诺骨牌</a>
+<ul>
+<li class="chapter" data-level="2.10.1" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BB%80%E4%B9%88%E6%98%AF%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95"><i class="fa fa-check"></i><b>2.10.1</b> 什么是数学归纳法？</a></li>
+<li class="chapter" data-level="2.10.2" data-path="汉诺塔.html"><a href="汉诺塔.html#%E7%94%A8%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AF%81%E6%98%8E%E6%B1%89%E8%AF%BA%E5%A1%94%E5%85%AC%E5%BC%8F"><i class="fa fa-check"></i><b>2.10.2</b> 用归纳法证明汉诺塔公式</a></li>
+<li class="chapter" data-level="2.10.3" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E5%8F%AF%E9%9D%A0%E7%9A%84"><i class="fa fa-check"></i><b>2.10.3</b> 归纳法为什么是可靠的？</a></li>
+<li class="chapter" data-level="2.10.4" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95-vs-%E9%80%92%E6%8E%A8%E5%85%AC%E5%BC%8F"><i class="fa fa-check"></i><b>2.10.4</b> 归纳法 vs 递推公式</a></li>
+<li class="chapter" data-level="2.10.5" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E5%B8%B8%E8%A7%81%E7%9A%84%E8%AF%AF%E8%A7%A3"><i class="fa fa-check"></i><b>2.10.5</b> 一个常见的误解</a></li>
+</ul></li>
+<li class="chapter" data-level="2.11" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF%E8%A1%A5%E5%85%85%E7%89%88"><i class="fa fa-check"></i><b>2.11</b> 你走过的路（补充版）</a></li>
+<li class="chapter" data-level="2.12" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E7%BB%83%E4%B9%A0%E9%A2%98"><i class="fa fa-check"></i><b>2.12</b> 归纳法练习题</a></li>
+<li class="chapter" data-level="2.13" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%9C%AC%E7%AB%A0%E5%B0%8F%E7%BB%93"><i class="fa fa-check"></i><b>2.13</b> 本章小结</a></li>
 </ul></li>
 <li class="chapter" data-level="3" data-path="applications.html"><a href="applications.html"><i class="fa fa-check"></i><b>3</b> Applications</a>
 <ul>
 <li class="chapter" data-level="3.1" data-path="applications.html"><a href="applications.html#example-one"><i class="fa fa-check"></i><b>3.1</b> Example one</a></li>
 <li class="chapter" data-level="3.2" data-path="applications.html"><a href="applications.html#example-two"><i class="fa fa-check"></i><b>3.2</b> Example two</a></li>
 </ul></li>
-<li class="chapter" data-level="4" data-path="游乐场.html"><a href="游乐场.html"><i class="fa fa-check"></i><b>4</b> 游乐场</a></li>
 <li class="chapter" data-level="" data-path="references.html"><a href="references.html"><i class="fa fa-check"></i>References</a></li>
+<li class="chapter" data-level="4" data-path="初中游乐场.html"><a href="初中游乐场.html"><i class="fa fa-check"></i><b>4</b> 初中游乐场</a>
+<ul>
+<li class="chapter" data-level="4.0.1" data-path="初中游乐场.html"><a href="初中游乐场.html#%E5%8F%82%E6%95%B0%E6%8E%A2%E7%B4%A2"><i class="fa fa-check"></i><b>4.0.1</b> 参数探索</a></li>
+<li class="chapter" data-level="4.0.2" data-path="初中游乐场.html"><a href="初中游乐场.html#%E7%9C%8B%E5%9B%BE%E5%86%99%E5%87%BD%E6%95%B0"><i class="fa fa-check"></i><b>4.0.2</b> 看图写函数</a></li>
+<li class="chapter" data-level="4.0.3" data-path="初中游乐场.html"><a href="初中游乐场.html#%E6%88%AA%E8%B7%9D%E5%A1%AB%E7%A9%BA"><i class="fa fa-check"></i><b>4.0.3</b> 截距填空</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="高中游乐场.html"><a href="高中游乐场.html"><i class="fa fa-check"></i><b>5</b> 高中游乐场</a></li>
+<li class="chapter" data-level="6" data-path="大学游乐场.html"><a href="大学游乐场.html"><i class="fa fa-check"></i><b>6</b> 大学游乐场</a></li>
 <li class="divider"></li>
 <li><a href="https://github.com/rstudio/bookdown" target="blank">Published with bookdown</a></li>
 
@@ -245,14 +197,319 @@ div.csl-indent {
           <div class="page-inner">
 
             <section class="normal" id="section-">
-<div id="进制" class="section level1 hasAnchor" number="2">
-<h1><span class="header-section-number">Chapter 2</span> 进制<a href="进制.html#%E8%BF%9B%E5%88%B6" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<div id="进制" class="section level1 hasAnchor" number="1">
+<h1><span class="header-section-number">Chapter 1</span> 进制<a href="进制.html#%E8%BF%9B%E5%88%B6" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>首先，尽情的玩下面的游戏，你游戏玩的越好，后面的数学内容你就越容易理解。想不到还有这一天是吧，玩游戏玩的好，居然对数学有帮助，现在可以光明正大的玩游戏了。不过这仅限于我这里的游戏，别的游戏尽量少玩，特别是大厂的游戏，请远离。当然万事不能绝对，如果你的目标是做一个游戏竞赛的选手，我这边没有任何问题，你需要说服你的家长。</p>
+<p>本书有很多游戏，你大可以平时闲的时候玩玩这些游戏。当你读书的时候，你就可以跳过玩游戏的步骤，直接去看后面的数学。</p>
 <iframe src="assets/base_game.html" width="100%" height="700" style="border:none;border-radius:12px;">
 </iframe>
+<div id="二进制" class="section level2 hasAnchor" number="1.1">
+<h2><span class="header-section-number">1.1</span> 二进制<a href="进制.html#%E4%BA%8C%E8%BF%9B%E5%88%B6" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="预备知识" class="section level3 hasAnchor" number="1.1.1">
+<h3><span class="header-section-number">1.1.1</span> 预备知识<a href="进制.html#%E9%A2%84%E5%A4%87%E7%9F%A5%E8%AF%86" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>这一章会用到三个数学符号，这里先简单认识一下。后面会有更详细的讲解。</p>
+</div>
+<div id="指数-23" class="section level3 hasAnchor" number="1.1.2">
+<h3><span class="header-section-number">1.1.2</span> 指数 <span class="math inline">\(2^3\)</span><a href="进制.html#%E6%8C%87%E6%95%B0-23" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p><span class="math inline">\(2^3\)</span> 表示 <span class="math inline">\(3\)</span> 个 <span class="math inline">\(2\)</span> 相乘：</p>
+<p><span class="math display">\[2^3 = 2 \times 2 \times 2 = 8\]</span></p>
+<p><span class="math inline">\(2\)</span> 叫底数，<span class="math inline">\(3\)</span> 叫指数。<span class="math inline">\(2^0 = 1\)</span>（任何数的 0 次方都等于 1）。</p>
+<div id="向下取整-lfloor-rfloor" class="section level4 hasAnchor" number="1.1.2.1">
+<h4><span class="header-section-number">1.1.2.1</span> 向下取整 <span class="math inline">\(\lfloor \;\rfloor\)</span><a href="进制.html#%E5%90%91%E4%B8%8B%E5%8F%96%E6%95%B4-lfloor-rfloor" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>除法算出来可能有小数。<span class="math inline">\(\lfloor \;\rfloor\)</span> 叫向下取整：只取整数部分，小数直接扔掉。</p>
+<p><span class="math display">\[\lfloor 5 \div 2 \rfloor = \lfloor 2.5 \rfloor = 2\]</span></p>
+</div>
+<div id="取余数-bmod" class="section level4 hasAnchor" number="1.1.2.2">
+<h4><span class="header-section-number">1.1.2.2</span> 取余数 <span class="math inline">\(\bmod\)</span><a href="进制.html#%E5%8F%96%E4%BD%99%E6%95%B0-bmod" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p><span class="math inline">\(a \bmod b\)</span> 表示 <span class="math inline">\(a\)</span> 除以 <span class="math inline">\(b\)</span> 的余数。</p>
+<p><span class="math display">\[5 \bmod 2 = 1 \quad (5 \div 2 = 2 \cdots 1)\]</span>
+<span class="math display">\[4 \bmod 2 = 0 \quad (4 \div 2 = 2 \cdots 0)\]</span></p>
+</div>
+</div>
+<div id="二进制工厂法则" class="section level3 hasAnchor" number="1.1.3">
+<h3><span class="header-section-number">1.1.3</span> 二进制工厂法则<a href="进制.html#%E4%BA%8C%E8%BF%9B%E5%88%B6%E5%B7%A5%E5%8E%82%E6%B3%95%E5%88%99" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<ol style="list-style-type: decimal">
+<li>每个框最多放 <strong>1</strong> 个球。</li>
+<li>球数 <span class="math inline">\(\ge\)</span> 2 时，为<strong>不稳定状态</strong>（红色、震动）。</li>
+<li>点击不稳定框：每 <strong>2</strong> 个球合成 1 个，飞入左边紧邻的框。不足 2 个留在原位。</li>
+<li>重复步骤 3，直到全部框进入<strong>稳定状态</strong>（紫色、静止）。</li>
+</ol>
+</div>
+<div id="展开过程" class="section level3 hasAnchor" number="1.1.4">
+<h3><span class="header-section-number">1.1.4</span> 展开过程<a href="进制.html#%E5%B1%95%E5%BC%80%E8%BF%87%E7%A8%8B" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p><strong>初始</strong>：21 个球全在最左边框里，远超过 1，红色震动。</p>
+<p><span class="math display">\[\boxed{\color{red}{21}}_2\]</span></p>
+<p><strong>第 1 步</strong>：21 个两两配对，飞出 10 个到左边，剩 1 个。左边 10 红色震动，右边 1 紫色稳定。</p>
+<p><span class="math display">\[\boxed{\color{red}{10}}\;\boxed{\color{purple}{1}}_2\]</span></p>
+<p><strong>第 2 步</strong>：10 个两两配对，飞出 5 个，剩 0 个。5 红色震动，0 和 1 紫色稳定。</p>
+<p><span class="math display">\[\boxed{\color{red}{5}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}_2\]</span></p>
+<p><strong>第 3 步</strong>：5 个两两配对，飞出 2 个，剩 1 个。2 红色震动，1、0、1 紫色稳定。</p>
+<p><span class="math display">\[\boxed{\color{red}{2}}\;\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}_2\]</span></p>
+<p><strong>第 4 步</strong>：2 个两两配对，飞出 1 个，剩 0 个。全部紫色稳定。</p>
+<p><span class="math display">\[\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}_2\]</span></p>
+<p><strong>全部稳定，停止。</strong></p>
+</div>
+<div id="结果" class="section level3 hasAnchor" number="1.1.5">
+<h3><span class="header-section-number">1.1.5</span> 结果<a href="进制.html#%E7%BB%93%E6%9E%9C" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>21的二进制表示为：<strong>10101</strong>。</p>
+</div>
+<div id="框的大小" class="section level3 hasAnchor" number="1.1.6">
+<h3><span class="header-section-number">1.1.6</span> 框的大小<a href="进制.html#%E6%A1%86%E7%9A%84%E5%A4%A7%E5%B0%8F" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>二进制下，从右边数起：</p>
+<ul>
+<li>第 1 个框（最右边）：1 个球为一组</li>
+<li>第 2 个框：2 个球为一组</li>
+<li>第 3 个框：4 个球为一组</li>
+<li>第 4 个框：8 个球为一组</li>
+<li>……</li>
+</ul>
+<p><strong>规律</strong>：左边框的单位，永远是右边框的 <strong>2 倍</strong>。</p>
+<p>反过来，右边框的单位是左边框的 <span class="math inline">\(\frac{1}{2}\)</span>。</p>
+</div>
+<div id="每步怎么算" class="section level3 hasAnchor" number="1.1.7">
+<h3><span class="header-section-number">1.1.7</span> 每步怎么算<a href="进制.html#%E6%AF%8F%E6%AD%A5%E6%80%8E%E4%B9%88%E7%AE%97" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>一个不稳定框（红色），里面的球数为 <span class="math inline">\(n\)</span>：</p>
+<p>飞出去多少个？每 2 个合成 1 个飞左边。</p>
+<blockquote>
+<p>飞走数量 = <span class="math inline">\(\lfloor n \div 2 \rfloor\)</span>
+留在原位 = <span class="math inline">\(n \bmod 2\)</span></p>
+</blockquote>
+<p>写成展开一步的公式：</p>
+<p><span class="math display">\[\boxed{\color{red}{n}} \;\to\; \boxed{\lfloor n \div 2 \rfloor}\;\boxed{n \bmod 2}\]</span></p>
+<p><strong><span class="math inline">\(\lfloor \; \rfloor\)</span> —— 向下取整</strong></p>
+<p>除法算出来可能有小数。向下取整就是：只要整数部分，小数直接扔掉。</p>
+<p>比如 <span class="math inline">\(5 \div 2 = 2.5\)</span>，向下取整就是 <span class="math inline">\(2\)</span>。</p>
+<p><strong><span class="math inline">\(\bmod\)</span> —— 取余数</strong></p>
+<p><span class="math inline">\(n \bmod 2\)</span> 就是 <span class="math inline">\(n\)</span> 除以 <span class="math inline">\(2\)</span> 之后剩下的余数。</p>
+<p>比如 <span class="math inline">\(5 \bmod 2 = 1\)</span>，<span class="math inline">\(4 \bmod 2 = 0\)</span>。</p>
+</div>
+<div id="举个例子" class="section level3 hasAnchor" number="1.1.8">
+<h3><span class="header-section-number">1.1.8</span> 举个例子<a href="进制.html#%E4%B8%BE%E4%B8%AA%E4%BE%8B%E5%AD%90" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>框里有 5 个球：</p>
+<p><span class="math inline">\(\lfloor 5 \div 2 \rfloor = \color{red}{2}\)</span>（飞走 2 个到左边）
+<span class="math inline">\(5 \bmod 2 = 1\)</span>（留下 1 个）</p>
+<p><span class="math display">\[\boxed{\color{red}{5}} \;\to\; \boxed{\color{red}{2}}\;\boxed{\color{purple}{1}}\]</span></p>
+<p><span class="math inline">\(\color{red}{2}\)</span>仍然是不稳定状态，我们继续：</p>
+<p><span class="math inline">\(\lfloor 2 \div 2 \rfloor = 1\)</span>（飞走 2 个到左边）
+<span class="math inline">\(5 \bmod 2 = 0\)</span>（留下 1 个）</p>
+<p><span class="math display">\[\boxed{\color{red}{2}}\;\boxed{\color{purple}{1}}\;\to\; \boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}\]</span></p>
+<p>我知道有些人会在这个时候说，我只是一个小学生或者初中生，我掌握这些符号有什么意义？<strong>这会大大减少你以后的工作量，一个符号蕴含了很多东西，你可能要写一堆东西才能达到同样的效果</strong>。这些符号也并不是要一次就记住，记不住的时候就翻开书看看好了。我不得不再次引用费曼的话：</p>
+<blockquote>
+<p>In mathematics you don’t understand things. You just get used to them.</p>
+<p>在数学中，你不是去理解事物，你只是逐渐习惯它们。</p>
+<p>— John von Neumann</p>
+</blockquote>
+<p>先习惯它。</p>
+<p>我后面还有一次引用，那之后就不再引用了，因为重要的事情只说三遍。</p>
+</div>
+<div id="的展开带计算" class="section level3 hasAnchor" number="1.1.9">
+<h3><span class="header-section-number">1.1.9</span> 21 的展开（带计算）<a href="进制.html#%E7%9A%84%E5%B1%95%E5%BC%80%E5%B8%A6%E8%AE%A1%E7%AE%97" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p><strong>初始</strong>：<span class="math inline">\(\boxed{\color{red}{21}}_2\)</span></p>
+<p><span class="math inline">\(\lfloor \color{red}{21} \div 2 \rfloor= \color{red}{10}\)</span>，<span class="math inline">\(\color{red}{21} \bmod 2 = \color{purple}{1}\)</span></p>
+<p><span class="math display">\[\boxed{\color{red}{10}}\;\boxed{\color{purple}{1}}_2\]</span></p>
+<p><strong>第 2 步</strong>：<span class="math inline">\(\boxed{\color{red}{10}}_2\)</span></p>
+<p><span class="math inline">\(\lfloor \color{red}{10} \div 2 \rfloor= \color{red}{5}\)</span>，<span class="math inline">\(\color{red}{10} \bmod 2 = \color{purple}{0}\)</span></p>
+<p><span class="math display">\[\boxed{\color{red}{5}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}_2\]</span></p>
+<p><strong>第 3 步</strong>：<span class="math inline">\(\boxed{\color{red}{5}}_2\)</span></p>
+<p><span class="math inline">\(\lfloor \color{red}{5} \div 2 \rfloor= \color{red}{2}\)</span>，<span class="math inline">\(5 \bmod 2 = \color{purple}{1}\)</span></p>
+<p><span class="math display">\[\boxed{\color{red}{2}}\;\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}_2\]</span></p>
+<p><strong>第 4 步</strong>：<span class="math inline">\(\boxed{\color{red}{2}}_2\)</span></p>
+<p><span class="math inline">\(\lfloor \color{red}{2} \div 2 \rfloor= \color{purple}{1}\)</span>，<span class="math inline">\(\color{red}{2} \bmod 2 = \color{purple}{0}\)</span></p>
+<p><span class="math display">\[\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}\;\boxed{\color{purple}{1}}_2\]</span></p>
+<p>全部稳定。</p>
+</div>
+<div id="从二进制回到十进制" class="section level3 hasAnchor" number="1.1.10">
+<h3><span class="header-section-number">1.1.10</span> 从二进制回到十进制<a href="进制.html#%E4%BB%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E5%9B%9E%E5%88%B0%E5%8D%81%E8%BF%9B%E5%88%B6" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>已经得到稳定的二进制数，全部紫色。现在把它读回十进制。</p>
+<div id="方法" class="section level4 hasAnchor" number="1.1.10.1">
+<h4><span class="header-section-number">1.1.10.1</span> 方法<a href="进制.html#%E6%96%B9%E6%B3%95" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>每个紫色框下面标出它的<strong>单位</strong>（位置值），然后把所有框的值加起来。</p>
+</div>
+<div id="的二进制读回" class="section level4 hasAnchor" number="1.1.10.2">
+<h4><span class="header-section-number">1.1.10.2</span> 21 的二进制读回<a href="进制.html#%E7%9A%84%E4%BA%8C%E8%BF%9B%E5%88%B6%E8%AF%BB%E5%9B%9E" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<span class="math display">\[\begin{array}{ccccc}
+\boxed{\color{purple}{1}} &amp; \boxed{\color{purple}{0}} &amp; \boxed{\color{purple}{1}} &amp; \boxed{\color{purple}{0}} &amp; \boxed{\color{purple}{1}} \\
+2^4 &amp; 2^3 &amp; 2^2 &amp; 2^1 &amp; 2^0
+\end{array}\]</span>
+</div>
+</div>
+<div id="计算" class="section level3 hasAnchor" number="1.1.11">
+<h3><span class="header-section-number">1.1.11</span> 计算<a href="进制.html#%E8%AE%A1%E7%AE%97" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>每个框的值 = 球数 × 单位：</p>
+<p><span class="math display">\[1 \times 2^4 = 16\]</span>
+<span class="math display">\[0 \times 2^3 = 0\]</span>
+<span class="math display">\[1 \times 2^2 = 4\]</span>
+<span class="math display">\[0 \times 2^1 = 0\]</span>
+<span class="math display">\[1 \times 2^0 = 1\]</span></p>
+<p>全部加起来：</p>
+<p><span class="math display">\[16 + 0 + 4 + 0 + 1 = 21\]</span></p>
+<p><strong>位权展开</strong>：
+<span class="math display">\[1 \times 2^4 + 0 \times 2^3 + 1 \times 2^2 + 0 \times 2^1 + 1 \times 2^0 = 21\]</span></p>
+<p><span class="math display">\[
+(10101)_{\hspace{-3pt}\underset{\substack{\big\downarrow\\[2pt] \text{二进制}}}{2}\hspace{-3pt}}
+= 1 \times 2^4 + 0 \times 2^3 + 1 \times 2^2 + 0 \times 2^1 + 1 \times 2^0
+= (21)_{\hspace{-3pt}\underset{\substack{\big\downarrow\\[2pt] \text{十进制}}}{10}\hspace{-3pt}}
+\]</span></p>
+<p>这里的表达方式是：<span class="math inline">\((\text{进制下的数})_{\text{进制}}\)</span>，我希望读者可以习惯这样的数学表达，记住费曼的话：</p>
+<blockquote>
+<p>In mathematics you don’t understand things. You just get used to them.</p>
+<p>在数学中，你不是去理解事物，你只是逐渐习惯它们。</p>
+<p>— John von Neumann</p>
+</blockquote>
+<p>先习惯它。</p>
+<hr />
+</div>
+</div>
+<div id="三进制工厂法则" class="section level2 hasAnchor" number="1.2">
+<h2><span class="header-section-number">1.2</span> 三进制工厂法则<a href="进制.html#%E4%B8%89%E8%BF%9B%E5%88%B6%E5%B7%A5%E5%8E%82%E6%B3%95%E5%88%99" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<ol style="list-style-type: decimal">
+<li>每个框最多放 <strong>2</strong> 个球。</li>
+<li>球数 <span class="math inline">\(\ge\)</span> 3 时，为<strong>不稳定状态</strong>（红色、震动）。</li>
+<li>点击不稳定框：每 <strong>3</strong> 个球合成 1 个，飞入左边紧邻的框。不足 3 个留在原位。</li>
+<li>重复步骤 3，直到全部框进入<strong>稳定状态</strong>（紫色、静止）。</li>
+</ol>
+<hr />
+</div>
+<div id="展开过程-1" class="section level2 hasAnchor" number="1.3">
+<h2><span class="header-section-number">1.3</span> 展开过程<a href="进制.html#%E5%B1%95%E5%BC%80%E8%BF%87%E7%A8%8B-1" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p><strong>初始</strong>：21 个球全在最左边框里，远超过 2，红色震动。</p>
+<p><span class="math display">\[\boxed{\color{red}{21}}_3\]</span></p>
+<p><strong>第 1 步</strong>：21 个三三配对，飞出 7 个到左边，剩 0 个。左边 7 红色震动，右边 0 紫色稳定。</p>
+<p><span class="math display">\[\boxed{\color{red}{7}}\;\boxed{\color{purple}{0}}_3\]</span></p>
+<p><strong>第 2 步</strong>：7 个三三配对，飞出 2 个，剩 1 个。2 紫色稳定，1 紫色稳定。</p>
+<p><span class="math display">\[\boxed{\color{purple}{2}}\;\boxed{\color{purple}{1}}\;\boxed{\color{purple}{0}}_3\]</span></p>
+<p><strong>全部稳定，停止。</strong></p>
+<hr />
+</div>
+<div id="结果-1" class="section level2 hasAnchor" number="1.4">
+<h2><span class="header-section-number">1.4</span> 结果<a href="进制.html#%E7%BB%93%E6%9E%9C-1" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>21的三进制表示为：<strong>210</strong>。</p>
+</div>
+<div id="十六进制工厂法则" class="section level2 hasAnchor" number="1.5">
+<h2><span class="header-section-number">1.5</span> 十六进制工厂法则<a href="进制.html#%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6%E5%B7%A5%E5%8E%82%E6%B3%95%E5%88%99" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<ol style="list-style-type: decimal">
+<li>每个框最多放 <strong>15</strong> 个球。</li>
+<li>球数 <span class="math inline">\(\ge\)</span> 16 时，为<strong>不稳定状态</strong>（红色、震动）。</li>
+<li>点击不稳定框：每 <strong>16</strong> 个球合成 1 个，飞入左边紧邻的框。不足 16 个留在原位。</li>
+<li>重复步骤 3，直到全部框进入<strong>稳定状态</strong>（紫色、静止）。</li>
+</ol>
+<hr />
+</div>
+<div id="十六进制中的数字" class="section level2 hasAnchor" number="1.6">
+<h2><span class="header-section-number">1.6</span> 十六进制中的数字<a href="进制.html#%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6%E4%B8%AD%E7%9A%84%E6%95%B0%E5%AD%97" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>一个框里最多放 15 个球。当框里有 10、11、12、13、14、15 个球时，无法用一位数字写下，因此引入字母：</p>
+<table>
+<thead>
+<tr class="header">
+<th align="center">球数</th>
+<th align="center">10</th>
+<th align="center">11</th>
+<th align="center">12</th>
+<th align="center">13</th>
+<th align="center">14</th>
+<th align="center">15</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">——</td>
+<td align="center">—-</td>
+<td align="center">—-</td>
+<td align="center">—-</td>
+<td align="center">—-</td>
+<td align="center">—-</td>
+<td align="center">—-</td>
+</tr>
+<tr class="even">
+<td align="center">写作</td>
+<td align="center">A</td>
+<td align="center">B</td>
+<td align="center">C</td>
+<td align="center">D</td>
+<td align="center">E</td>
+<td align="center">F</td>
+</tr>
+</tbody>
+</table>
+<p>A 到 F 就是一位符号，代表 10 到 15 个球。</p>
+<hr />
+</div>
+<div id="展开过程-2" class="section level2 hasAnchor" number="1.7">
+<h2><span class="header-section-number">1.7</span> 展开过程<a href="进制.html#%E5%B1%95%E5%BC%80%E8%BF%87%E7%A8%8B-2" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p><strong>初始</strong>：21 个球全在最左边框里，超过 15，红色震动。</p>
+<p><span class="math display">\[\boxed{\color{red}{21}}_{16}\]</span></p>
+<p><strong>第 1 步</strong>：21 个 16 个一组打包，飞出 1 个到左边，剩 5 个。1 和 5 均未超过 15，全部紫色稳定。</p>
+<p><span class="math display">\[\boxed{\color{purple}{1}}\;\boxed{\color{purple}{5}}_{16}\]</span></p>
+<p><strong>全部稳定，停止。</strong></p>
+<hr />
+</div>
+<div id="结果-2" class="section level2 hasAnchor" number="1.8">
+<h2><span class="header-section-number">1.8</span> 结果<a href="进制.html#%E7%BB%93%E6%9E%9C-2" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>21 的十六进制表示为：<strong>15</strong>。</p>
+</div>
+<div id="进制的加法" class="section level2 hasAnchor" number="1.9">
+<h2><span class="header-section-number">1.9</span> 进制的加法<a href="进制.html#%E8%BF%9B%E5%88%B6%E7%9A%84%E5%8A%A0%E6%B3%95" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p><span class="math display">\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+  &amp; 1 &amp; 0 &amp; 1 &amp; 1_{2} \\
++ &amp; 1 &amp; 1 &amp; 0 &amp; 1_{2} \\ \hline
+  &amp; \color{red}{2} &amp; \color{red}{1} &amp; \color{red}{1} &amp; \color{red}{2} \\
+\end{array}
+\]</span></p>
+<p>从最右边开始进位处理。</p>
+<p>第 0 位（最右边）：<span class="math inline">\(\color{red}{2}\)</span> → 本位写 <span class="math inline">\(\color{purple}{0}\)</span>，进 <span class="math inline">\(\color{red}{1}\)</span> 到第 1 位。</p>
+<p><span class="math display">\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+  &amp; 1 &amp; 0 &amp; 1 &amp; 1_{2} \\
++ &amp; 1 &amp; 1 &amp; 0 &amp; 1_{2} \\ \hline
+  &amp; \color{red}{2} &amp; \color{red}{1} &amp; \color{red}{1 + 1} &amp; \color{purple}{0} \\
+\end{array}
+\]</span></p>
+<p>第 1 位：<span class="math inline">\(\color{red}{1 + 1 = 2}\)</span> → 本位写 <span class="math inline">\(\color{purple}{0}\)</span>，进 <span class="math inline">\(\color{red}{1}\)</span> 到第 2 位。</p>
+<p><span class="math display">\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+  &amp; 1 &amp; 0 &amp; 1 &amp; 1_{2} \\
++ &amp; 1 &amp; 1 &amp; 0 &amp; 1_{2} \\ \hline
+  &amp; \color{red}{2} &amp; \color{red}{1 + 1} &amp; \color{purple}{0} &amp; \color{purple}{0} \\
+\end{array}
+\]</span></p>
+<p>第 2 位：<span class="math inline">\(\color{red}{1 + 1 = 2}\)</span> → 本位写 <span class="math inline">\(\color{purple}{0}\)</span>，进 <span class="math inline">\(\color{red}{1}\)</span> 到第 3 位。</p>
+<p><span class="math display">\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+  &amp; 1 &amp; 0 &amp; 1 &amp; 1_{2} \\
++ &amp; 1 &amp; 1 &amp; 0 &amp; 1_{2} \\ \hline
+  &amp; \color{red}{2 + 1} &amp; \color{purple}{0} &amp; \color{purple}{0} &amp; \color{purple}{0} \\
+\end{array}
+\]</span></p>
+<p>第 3 位：<span class="math inline">\(\color{red}{2 + 1 = 3}\)</span> → 本位写 <span class="math inline">\(\color{purple}{1}\)</span>，进 <span class="math inline">\(\color{red}{1}\)</span> 到第 4 位。（3 = 2×1 + 1）</p>
+<p><span class="math display">\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+  &amp; 1 &amp; 0 &amp; 1 &amp; 1_{2} \\
++ &amp; 1 &amp; 1 &amp; 0 &amp; 1_{2} \\ \hline
+\color{red}{1} &amp; \color{purple}{1} &amp; \color{purple}{0} &amp; \color{purple}{0} &amp; \color{purple}{0} \\
+\end{array}
+\]</span></p>
+<p>第 4 位：<span class="math inline">\(\color{red}{1}\)</span> → 稳定。</p>
+<p><span class="math display">\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+  &amp; 1 &amp; 0 &amp; 1 &amp; 1_{2} \\
++ &amp; 1 &amp; 1 &amp; 0 &amp; 1_{2} \\ \hline
+\color{purple}{1} &amp; \color{purple}{1} &amp; \color{purple}{0} &amp; \color{purple}{0} &amp; \color{purple}{0} \\
+\end{array}
+\]</span></p>
+<p>最终结果：</p>
+<p><span class="math display">\[
+1011_{2} + 1101_{2} = 11000_{2}
+\]</span></p>
+<p>验证：<span class="math inline">\(1011_{2} = 11\)</span>，<span class="math inline">\(1101_{2} = 13\)</span>，<span class="math inline">\(11 + 13 = 24\)</span>，<span class="math inline">\(11000_{2} = 24\)</span> ✓</p>
+</div>
+<div id="进制的乘法" class="section level2 hasAnchor" number="1.10">
+<h2><span class="header-section-number">1.10</span> 进制的乘法<a href="进制.html#%E8%BF%9B%E5%88%B6%E7%9A%84%E4%B9%98%E6%B3%95" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>We describe our methods in this chapter.</p>
 <p>Math can be added in body using usual syntax like this</p>
-<div id="math-example" class="section level2 hasAnchor" number="2.1">
-<h2><span class="header-section-number">2.1</span> math example<a href="进制.html#math-example" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+</div>
+<div id="math-example" class="section level2 hasAnchor" number="1.11">
+<h2><span class="header-section-number">1.11</span> math example<a href="进制.html#math-example" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p><span class="math inline">\(p\)</span> is unknown but expected to be around 1/3. Standard error will be approximated</p>
 <p><span class="math display">\[
 SE = \sqrt{\frac{p(1-p)}{n}} \approx \sqrt{\frac{1/3 (1 - 1/3)} {300}} = 0.027
@@ -277,8 +534,8 @@ SE = \sqrt{\frac{p(1-p)}{n}} \approx \sqrt{\frac{1/3 (1 - 1/3)} {300}} = 0.027
           </div>
         </div>
       </div>
-<a href="汉诺塔.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
-<a href="applications.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+<a href="内容简介.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="汉诺塔.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
     </div>
   </div>
 <script src="libs/gitbook-2.6.7/js/app.min.js"></script>
@@ -309,7 +566,7 @@ gitbook.start({
     "size": 2
   },
   "edit": {
-    "link": "https://github.com/rstudio/bookdown-demo/edit/master/03-base.Rmd",
+    "link": "https://github.com/rstudio/bookdown-demo/edit/master/02-base.Rmd",
     "text": "Edit"
   },
   "history": {

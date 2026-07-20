@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三角形中线交于一点 - Triangle Medians</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 25px 30px;
+    width: 100%;
+    max-width: 750px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 28px; color: #ffd700; font-weight: bold; margin-bottom: 5px; }
+  .subtitle { font-size: 13px; color: #6b7180; margin-bottom: 12px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+    cursor: pointer;
+  }
+  
+  .info {
+    background-color: #1e2130;
+    border-radius: 8px;
+    padding: 10px 20px;
+    margin-top: 15px;
+    border-left: 4px solid #51cf66;
+    font-size: 16px;
+    color: #e8eaed;
+    text-align: center;
+  }
+  
+  .info span { color: #ffd700; font-weight: bold; }
+  
+  .buttons { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 10px 20px; border-radius: 8px;
+    cursor: pointer; font-size: 14px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.primary {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold; font-size: 16px;
+  }
+  button.primary:hover { background-color: #ffed4a; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 15px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">📐 三角形的三条中线交于一点</div>
+  <div class="subtitle">拖动蓝色顶点，观察三条中线始终交于同一点（重心）</div>
+  
+  <canvas id="canvas" width="700" height="480"></canvas>
+  
+  <div class="info">
+    重心坐标：<span id="centroidDisplay">( - , - )</span>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    <span id="ratioDisplay">重心到顶点 : 重心到对边中点 = 2 : 1</span>
+  </div>
+  
+  <div class="buttons">
+    <button class="primary" onclick="randomTriangle()">🎲 随机三角形</button>
+    <button onclick="resetTriangle()">🔄 重置</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+const W = 700, H = 480;
+
+// 三角形顶点
+let A = { x: 350, y: 80 };
+let B = { x: 120, y: 380 };
+let C = { x: 580, y: 360 };
+
+let dragging = null;
+let dragVertex = null;
+
+function midpoint(p1, p2) {
+  return { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+}
+
+function centroid(p1, p2, p3) {
+  return { x: (p1.x + p2.x + p3.x) / 3, y: (p1.y + p2.y + p3.y) / 3 };
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  // 中点
+  const D = midpoint(B, C); // BC的中点
+  const E = midpoint(C, A); // CA的中点
+  const F = midpoint(A, B); // AB的中点
+  
+  // 重心
+  const G = centroid(A, B, C);
+  
+  // 三角形填充
+  ctx.fillStyle = 'rgba(255,215,0,0.08)';
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y);
+  ctx.lineTo(B.x, B.y);
+  ctx.lineTo(C.x, C.y);
+  ctx.closePath();
+  ctx.fill();
+  
+  // 三角形边
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y);
+  ctx.lineTo(B.x, B.y);
+  ctx.lineTo(C.x, C.y);
+  ctx.closePath();
+  ctx.stroke();
+  
+  // 中线
+  const medians = [
+    { from: A, to: D, color: '#ff6b6b' },
+    { from: B, to: E, color: '#00d4ff' },
+    { from: C, to: F, color: '#51cf66' }
+  ];
+  
+  medians.forEach(m => {
+    ctx.strokeStyle = m.color;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([8, 4]);
+    ctx.beginPath();
+    ctx.moveTo(m.from.x, m.from.y);
+    ctx.lineTo(m.to.x, m.to.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+  
+  // 中点
+  [D, E, F].forEach(p => {
+    ctx.fillStyle = '#e8eaed';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  
+  // 重心
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath();
+  ctx.arc(G.x, G.y, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  
+  // 顶点
+  [A, B, C].forEach((p, i) => {
+    ctx.fillStyle = '#74c0fc';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#e8eaed';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.textAlign = 'center';
+    const labels = ['A', 'B', 'C'];
+    const offsets = [
+      { x: 0, y: -18 },
+      { x: -18, y: 6 },
+      { x: 18, y: 6 }
+    ];
+    ctx.fillText(labels[i], p.x + offsets[i].x, p.y + offsets[i].y);
+  });
+  
+  // 中点标签
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('D', D.x + 14, D.y + 4);
+  ctx.fillText('E', E.x - 12, E.y - 8);
+  ctx.fillText('F', F.x + 14, F.y - 6);
+  
+  // 重心标签
+  ctx.fillStyle = '#ffd700';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.fillText('G', G.x + 16, G.y - 10);
+  
+  // 图例
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ff6b6b';
+  ctx.fillText('━━ 中线 AD', 20, H - 20);
+  ctx.fillStyle = '#00d4ff';
+  ctx.fillText('━━ 中线 BE', 160, H - 20);
+  ctx.fillStyle = '#51cf66';
+  ctx.fillText('━━ 中线 CF', 300, H - 20);
+  
+  // 更新信息
+  document.getElementById('centroidDisplay').textContent = 
+    `(${G.x.toFixed(0)}, ${G.y.toFixed(0)})`;
+  
+  // 验证 2:1 比例
+  const AG = Math.hypot(G.x - A.x, G.y - A.y);
+  const GD = Math.hypot(D.x - G.x, D.y - G.y);
+  const ratio = GD > 0 ? (AG / GD) : 0;
+  document.getElementById('ratioDisplay').textContent = 
+    `AG : GD = ${ratio.toFixed(2)} : 1  (理论值 2 : 1)`;
+}
+
+// 鼠标交互
+canvas.addEventListener('mousedown', function(e) {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  
+  const vertices = [A, B, C];
+  for (let i = 0; i < vertices.length; i++) {
+    const dist = Math.hypot(mx - vertices[i].x, my - vertices[i].y);
+    if (dist < 15) {
+      dragging = true;
+      dragVertex = i;
+      canvas.style.cursor = 'grabbing';
+      break;
+    }
+  }
+});
+
+canvas.addEventListener('mousemove', function(e) {
+  if (!dragging) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  
+  const vertices = [A, B, C];
+  vertices[dragVertex].x = mx;
+  vertices[dragVertex].y = my;
+  draw();
+});
+
+canvas.addEventListener('mouseup', function() {
+  dragging = false;
+  dragVertex = null;
+  canvas.style.cursor = 'pointer';
+});
+
+canvas.addEventListener('mouseleave', function() {
+  dragging = false;
+  dragVertex = null;
+  canvas.style.cursor = 'pointer';
+});
+
+function randomTriangle() {
+  A.x = 200 + Math.random() * 300;
+  A.y = 60 + Math.random() * 180;
+  B.x = 80 + Math.random() * 250;
+  B.y = 280 + Math.random() * 160;
+  C.x = 400 + Math.random() * 250;
+  C.y = 250 + Math.random() * 180;
+  draw();
+}
+
+function resetTriangle() {
+  A = { x: 350, y: 80 };
+  B = { x: 120, y: 380 };
+  C = { x: 580, y: 360 };
+  draw();
+}
+
+draw();
+</script>
+
+</body>
+</html>

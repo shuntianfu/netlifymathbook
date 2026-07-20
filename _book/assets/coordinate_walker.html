@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>坐标系漫步 - Coordinate Walker</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 25px 30px;
+    width: 100%;
+    max-width: 750px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 28px; color: #ffd700; font-weight: bold; margin-bottom: 5px; }
+  .subtitle { font-size: 13px; color: #6b7180; margin-bottom: 12px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  
+  .input-group {
+    background-color: #1e2130;
+    border-radius: 8px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-left: 3px solid #ffd700;
+  }
+  
+  .input-group label {
+    color: #e8eaed;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  
+  .input-group input {
+    width: 55px;
+    height: 34px;
+    background-color: #2a2e3d;
+    color: #00d4ff;
+    border: 2px solid #4a4e5d;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 18px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+  }
+  .input-group input:focus {
+    outline: none;
+    border-color: #ffd700;
+  }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 10px 20px; border-radius: 8px;
+    cursor: pointer; font-size: 14px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.go {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold; font-size: 16px;
+  }
+  button.go:hover { background-color: #ffed4a; }
+  
+  .step-display {
+    background-color: #1e2130;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    color: #00d4ff;
+    border-left: 4px solid #51cf66;
+    min-width: 200px;
+    text-align: left;
+  }
+  
+  .feedback {
+    font-size: 17px; margin-top: 10px; min-height: 24px; font-weight: bold;
+  }
+  .feedback.info { color: #ff922b; }
+  .feedback.done { color: #51cf66; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 15px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">🚶 坐标系漫步</div>
+  <div class="subtitle">先沿 x 轴水平走，再沿 y 轴垂直走，到达目的地</div>
+  
+  <canvas id="canvas" width="700" height="480"></canvas>
+  
+  <div class="controls">
+    <div class="input-group">
+      <label>目标坐标 (</label>
+      <input type="number" id="inputX" value="5" min="-8" max="8">
+      <label>,</label>
+      <input type="number" id="inputY" value="3" min="-8" max="8">
+      <label>)</label>
+    </div>
+    <button class="go" onclick="startWalk()">🚶 出发！</button>
+    <button onclick="randomTarget()">🎲 随机</button>
+  </div>
+  
+  <div class="step-display" id="stepDisplay">
+    请输入目标坐标，点击出发
+  </div>
+  
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+const X_MIN = -8, X_MAX = 8, Y_MIN = -6, Y_MAX = 6;
+const margin = { top: 40, right: 40, bottom: 45, left: 55 };
+const W = 700, H = 480;
+const plotW = W - margin.left - margin.right;
+const plotH = H - margin.top - margin.bottom;
+
+function toX(x) { return margin.left + (x - X_MIN) / (X_MAX - X_MIN) * plotW; }
+function toY(y) { return margin.top + (Y_MAX - y) / (Y_MAX - Y_MIN) * plotH; }
+
+let targetX = 5, targetY = 3;
+let walkerX = 0, walkerY = 0;
+let walking = false;
+let phase = 0; // 0=等待, 1=水平走, 2=垂直走, 3=到达
+let animId = null;
+let walkStart = null;
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(margin.left, margin.top, plotW, plotH);
+  
+  // 网格
+  ctx.strokeStyle = '#2a2e3d';
+  ctx.lineWidth = 0.5;
+  for (let x = X_MIN; x <= X_MAX; x++) {
+    if (x === 0) continue;
+    ctx.beginPath();
+    ctx.moveTo(toX(x), margin.top);
+    ctx.lineTo(toX(x), margin.top + plotH);
+    ctx.stroke();
+  }
+  for (let y = Y_MIN; y <= Y_MAX; y++) {
+    if (y === 0) continue;
+    ctx.beginPath();
+    ctx.moveTo(margin.left, toY(y));
+    ctx.lineTo(margin.left + plotW, toY(y));
+    ctx.stroke();
+  }
+  
+  // 坐标轴
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(margin.left, toY(0));
+  ctx.lineTo(margin.left + plotW, toY(0));
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(toX(0), margin.top);
+  ctx.lineTo(toX(0), margin.top + plotH);
+  ctx.stroke();
+  
+  // 箭头
+  ctx.fillStyle = '#c8ccd4';
+  ctx.beginPath();
+  ctx.moveTo(margin.left + plotW, toY(0));
+  ctx.lineTo(margin.left + plotW - 12, toY(0) - 6);
+  ctx.lineTo(margin.left + plotW - 12, toY(0) + 6);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(toX(0), margin.top);
+  ctx.lineTo(toX(0) - 6, margin.top + 12);
+  ctx.lineTo(toX(0) + 6, margin.top + 12);
+  ctx.fill();
+  
+  // 刻度
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'center';
+  for (let x = X_MIN; x <= X_MAX; x++) {
+    if (x !== 0) ctx.fillText(x, toX(x), toY(0) + 16);
+  }
+  ctx.textAlign = 'right';
+  for (let y = Y_MIN; y <= Y_MAX; y++) {
+    if (y !== 0) ctx.fillText(y, toX(0) - 8, toY(y) + 4);
+  }
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 15px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('x', margin.left + plotW - 6, toY(0) - 12);
+  ctx.fillText('y', toX(0) + 14, margin.top + 4);
+  ctx.font = '13px serif';
+  ctx.fillText('O', toX(0) + 12, toY(0) + 16);
+  
+  // 目的地标记
+  ctx.fillStyle = 'rgba(255,215,0,0.3)';
+  ctx.beginPath();
+  ctx.arc(toX(targetX), toY(targetY), 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([4, 3]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  ctx.fillStyle = '#ffd700';
+  ctx.font = 'bold 13px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(`(${targetX}, ${targetY})`, toX(targetX), toY(targetY) - 18);
+  
+  // 路径线
+  if (phase >= 1 || (!walking && walkerX !== 0 && walkerY !== 0)) {
+    // 水平路径
+    const wx = walking ? walkerX : targetX;
+    const wy = walking && phase === 1 ? 0 : (walking ? walkerY : targetY);
+    
+    if (targetX !== 0) {
+      ctx.strokeStyle = '#ff6b6b';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 4]);
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(0));
+      ctx.lineTo(toX(wx), toY(0));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      
+      // 水平箭头
+      if (wx !== 0) {
+        const dir = wx > 0 ? 1 : -1;
+        const arrowX = toX(wx);
+        ctx.fillStyle = '#ff6b6b';
+        ctx.beginPath();
+        ctx.moveTo(arrowX, toY(0));
+        ctx.lineTo(arrowX - dir * 12, toY(0) - 6);
+        ctx.lineTo(arrowX - dir * 12, toY(0) + 6);
+        ctx.fill();
+      }
+    }
+    
+    // 垂直路径
+    if (targetY !== 0 && ((phase === 2) || (phase === 3) || (!walking && walkerY !== 0))) {
+      const vy = walking ? walkerY : targetY;
+      ctx.strokeStyle = '#00d4ff';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 4]);
+      ctx.beginPath();
+      ctx.moveTo(toX(wx), toY(0));
+      ctx.lineTo(toX(wx), toY(vy));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      
+      // 垂直箭头
+      if (vy !== 0) {
+        const dir = vy > 0 ? -1 : 1;
+        const arrowY = toY(vy);
+        ctx.fillStyle = '#00d4ff';
+        ctx.beginPath();
+        ctx.moveTo(toX(wx), arrowY);
+        ctx.lineTo(toX(wx) - 6, arrowY + dir * 12);
+        ctx.lineTo(toX(wx) + 6, arrowY + dir * 12);
+        ctx.fill();
+      }
+    }
+  }
+  
+  // 行人
+  const px = toX(walkerX || 0);
+  const py = toY(walkerY || 0);
+  
+  // 身体
+  ctx.fillStyle = '#51cf66';
+  ctx.beginPath();
+  ctx.arc(px, py, 10, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // 眼睛
+  ctx.fillStyle = '#1c1f2b';
+  ctx.beginPath();
+  ctx.arc(px - 3, py - 2, 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(px + 3, py - 2, 2, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // 当前位置标签
+  if (walkerX !== 0 || walkerY !== 0) {
+    ctx.fillStyle = '#51cf66';
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`(${Math.round(walkerX)}, ${Math.round(walkerY)})`, px + 14, py + 4);
+  }
+  
+  // 图例
+  ctx.fillStyle = '#ff6b6b';
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('━ 水平移动', margin.left + 10, margin.top + plotH + 15);
+  ctx.fillStyle = '#00d4ff';
+  ctx.fillText('┃ 垂直移动', margin.left + 130, margin.top + plotH + 15);
+}
+
+function randomTarget() {
+  document.getElementById('inputX').value = Math.floor(Math.random() * 13) - 6;
+  document.getElementById('inputY').value = Math.floor(Math.random() * 11) - 5;
+}
+
+function startWalk() {
+  if (walking) {
+    cancelAnimationFrame(animId);
+    walking = false;
+  }
+  
+  targetX = parseInt(document.getElementById('inputX').value) || 0;
+  targetY = parseInt(document.getElementById('inputY').value) || 0;
+  
+  // 限制范围
+  targetX = Math.max(X_MIN, Math.min(X_MAX, targetX));
+  targetY = Math.max(Y_MIN, Math.min(Y_MAX, targetY));
+  
+  document.getElementById('inputX').value = targetX;
+  document.getElementById('inputY').value = targetY;
+  
+  walkerX = 0;
+  walkerY = 0;
+  phase = 1;
+  walking = true;
+  
+  document.getElementById('feedback').textContent = '🚶 先沿 x 轴水平移动...';
+  document.getElementById('feedback').className = 'feedback info';
+  
+  animatePhase1();
+}
+
+function animatePhase1() {
+  const duration = Math.abs(targetX) * 300 + 500;
+  const startX = 0;
+  const startTime = performance.now();
+  
+  function step(timestamp) {
+    const elapsed = timestamp - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = progress < 0.5 ? 2*progress*progress : -1+(4-2*progress)*progress;
+    
+    walkerX = startX + (targetX - startX) * eased;
+    
+    document.getElementById('stepDisplay').innerHTML = 
+      `第1步：沿x轴从 0 走到 <span style="color:#ff6b6b;">${Math.round(walkerX)}</span>（当前x = ${Math.round(walkerX)}）`;
+    
+    draw();
+    
+    if (progress < 1) {
+      animId = requestAnimationFrame(step);
+    } else {
+      walkerX = targetX;
+      draw();
+      
+      if (targetY === 0) {
+        // 不需要垂直移动
+        phase = 3;
+        walking = false;
+        document.getElementById('stepDisplay').innerHTML = 
+          `到达！目标 (${targetX}, ${targetY}) <span style="color:#51cf66;">✓</span>`;
+        document.getElementById('feedback').textContent = '✅ 到达目的地！';
+        document.getElementById('feedback').className = 'feedback done';
+      } else {
+        phase = 2;
+        document.getElementById('feedback').textContent = '⬆️ 现在沿 y 轴垂直移动...';
+        setTimeout(animatePhase2, 400);
+      }
+    }
+  }
+  
+  animId = requestAnimationFrame(step);
+}
+
+function animatePhase2() {
+  const duration = Math.abs(targetY) * 300 + 500;
+  const startY = 0;
+  const startTime = performance.now();
+  
+  function step(timestamp) {
+    const elapsed = timestamp - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = progress < 0.5 ? 2*progress*progress : -1+(4-2*progress)*progress;
+    
+    walkerY = startY + (targetY - startY) * eased;
+    
+    document.getElementById('stepDisplay').innerHTML = 
+      `第2步：沿y轴从 0 走到 <span style="color:#00d4ff;">${Math.round(walkerY)}</span>（当前y = ${Math.round(walkerY)}）`;
+    
+    draw();
+    
+    if (progress < 1) {
+      animId = requestAnimationFrame(step);
+    } else {
+      walkerY = targetY;
+      phase = 3;
+      walking = false;
+      draw();
+      document.getElementById('stepDisplay').innerHTML = 
+        `到达！目标 (${targetX}, ${targetY}) <span style="color:#51cf66;">✓</span><br>
+        <span style="color:#6b7180;">先走x：${targetX}步，再走y：${targetY}步</span>`;
+      document.getElementById('feedback').textContent = '✅ 到达目的地！先水平再垂直，这就是坐标的含义';
+      document.getElementById('feedback').className = 'feedback done';
+    }
+  }
+  
+  animId = requestAnimationFrame(step);
+}
+
+draw();
+</script>
+
+</body>
+</html>

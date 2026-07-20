@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>向量点积（内积）</title>
+    <style>
+        body {
+            background: #1a1a2e;
+            color: #eee;
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        canvas {
+            border: 1px solid #444;
+            border-radius: 12px;
+            background: #0d1117;
+            cursor: crosshair;
+        }
+        .info {
+            margin-top: 10px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .stat {
+            background: #16213e;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+        .explanation {
+            background: #1e3a5f;
+            border-radius: 8px;
+            padding: 10px 18px;
+            margin-top: 12px;
+            max-width: 550px;
+            font-size: 15px;
+            color: #8cb4ff;
+        }
+    </style>
+</head>
+<body>
+    <h1>向量点积 a · b</h1>
+    <p>拖动 a（蓝色）和 b（绿色）的箭头端点。虚线 = a 在 b 上的投影。</p>
+    <canvas id="canvas" width="600" height="500"></canvas>
+    <div class="info">
+        <span class="stat" id="statA"></span>
+        <span class="stat" id="statB"></span>
+        <span class="stat" id="statDot"></span>
+        <span class="stat" id="statAngle"></span>
+    </div>
+    <div class="explanation" id="explanation"></div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            const W = 600, H = 500;
+            const ox = W / 2, oy = H / 2;
+            const scale = 50;
+
+            let a = { x: 3, y: 1 };
+            let b = { x: 1, y: 3 };
+            let dragging = null;
+
+            function toCanvas(v) { return { x: ox + v.x * scale, y: oy - v.y * scale }; }
+            function fromCanvas(px, py) { return { x: (px - ox) / scale, y: (oy - py) / scale }; }
+            function dot(u, v) { return u.x * v.x + u.y * v.y; }
+            function len(v) { return Math.sqrt(v.x * v.x + v.y * v.y); }
+            function angleBetween(u, v) {
+                const d = dot(u, v);
+                const L = len(u) * len(v);
+                if (L === 0) return 0;
+                return Math.acos(Math.max(-1, Math.min(1, d / L)));
+            }
+
+            function drawGrid() {
+                ctx.strokeStyle = '#2a2a3a'; ctx.lineWidth = 0.5;
+                for (let x = ox % scale; x < W; x += scale) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+                }
+                for (let y = oy % scale; y < H; y += scale) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+                }
+                ctx.strokeStyle = '#888'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, H); ctx.stroke();
+                ctx.fillStyle = '#888';
+                ctx.beginPath(); ctx.moveTo(W - 10, oy); ctx.lineTo(W - 17, oy - 4); ctx.lineTo(W - 17, oy + 4); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(ox, 10); ctx.lineTo(ox - 4, 17); ctx.lineTo(ox + 4, 17); ctx.fill();
+            }
+
+            function drawArrow(x1, y1, x2, y2, color, label, alpha = 1, lineWidth = 2.5) {
+                const dx = x2 - x1, dy = y2 - y1;
+                const L = Math.sqrt(dx * dx + dy * dy);
+                if (L < 2) return;
+                ctx.globalAlpha = alpha;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                const arrowSize = 12;
+                const angle = Math.atan2(dy, dx);
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2 - arrowSize * Math.cos(angle - 0.5), y2 - arrowSize * Math.sin(angle - 0.5));
+                ctx.lineTo(x2 - arrowSize * Math.cos(angle + 0.5), y2 - arrowSize * Math.sin(angle + 0.5));
+                ctx.closePath();
+                ctx.fill();
+                if (label) {
+                    const midX = (x1 + x2) / 2, midY = (y1 + y2) / 2;
+                    const perpX = -dy / L * 18, perpY = dx / L * 18;
+                    ctx.fillStyle = color;
+                    ctx.font = 'bold 14px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(label, midX + perpX, midY + perpY);
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            function drawHandle(x, y, color) {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, y, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            function getDist(x1, y1, x2, y2) {
+                return Math.sqrt((x1-x2)**2 + (y1-y2)**2);
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+                drawGrid();
+
+                const aEnd = toCanvas(a);
+                const bEnd = toCanvas(b);
+                const lenB = len(b);
+                let projOnB = { x: 0, y: 0 };
+                if (lenB > 0.001) {
+                    const scalar = dot(a, b) / (lenB * lenB);
+                    projOnB = { x: scalar * b.x, y: scalar * b.y };
+                }
+                const projEnd = toCanvas(projOnB);
+
+                // 垂线虚线
+                ctx.strokeStyle = 'rgba(255,170,0,0.6)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 5]);
+                ctx.beginPath();
+                ctx.moveTo(projEnd.x, projEnd.y);
+                ctx.lineTo(aEnd.x, aEnd.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 投影向量
+                drawArrow(ox, oy, projEnd.x, projEnd.y, '#ffaa00', '', 1, 2.5);
+                // b 向量
+                drawArrow(ox, oy, bEnd.x, bEnd.y, '#4caf50', 'b');
+                // a 向量
+                drawArrow(ox, oy, aEnd.x, aEnd.y, '#88aaff', 'a');
+
+                const lenProj = len(projOnB);
+                if (lenProj > 0.1) {
+                    const midProj = toCanvas({ x: projOnB.x / 2, y: projOnB.y / 2 });
+                    ctx.fillStyle = '#ffaa00';
+                    ctx.font = 'italic 12px sans-serif';
+                    ctx.textAlign = 'center';
+                    const perpOffX = -b.y / lenB * 15;
+                    const perpOffY = b.x / lenB * 15;
+                    ctx.fillText('|a|cosθ=' + (len(a)*Math.cos(angleBetween(a,b))).toFixed(2), midProj.x + perpOffX, midProj.y + perpOffY);
+                }
+
+                drawHandle(aEnd.x, aEnd.y, '#88aaff');
+                drawHandle(bEnd.x, bEnd.y, '#4caf50');
+
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(ox, oy, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                const d = dot(a, b);
+                const angle = angleBetween(a, b);
+                const angleDeg = (angle * 180 / Math.PI).toFixed(1);
+                document.getElementById('statA').textContent = 'a = (' + a.x.toFixed(1) + ', ' + a.y.toFixed(1) + '), |a| = ' + len(a).toFixed(2);
+                document.getElementById('statB').textContent = 'b = (' + b.x.toFixed(1) + ', ' + b.y.toFixed(1) + '), |b| = ' + len(b).toFixed(2);
+                document.getElementById('statDot').textContent = 'a·b = ' + d.toFixed(2) + ' = |a||b|cosθ = ' + (len(a)*len(b)*Math.cos(angle)).toFixed(2);
+                document.getElementById('statAngle').textContent = 'θ = ' + angleDeg + '°';
+                document.getElementById('explanation').textContent =
+                    'a·b = a_x·b_x + a_y·b_y = ' + a.x.toFixed(1) + '×' + b.x.toFixed(1) + ' + ' + a.y.toFixed(1) + '×' + b.y.toFixed(1) + ' = ' + d.toFixed(2) +
+                    '。a 在 b 上的投影长 = |a|cosθ = ' + (len(a)*Math.cos(angle)).toFixed(2);
+            }
+
+            canvas.addEventListener('mousedown', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.clientX - rect.left;
+                const my = e.clientY - rect.top;
+                const aEnd = toCanvas(a);
+                const bEnd = toCanvas(b);
+                if (getDist(mx, my, aEnd.x, aEnd.y) < 12) dragging = 'a';
+                else if (getDist(mx, my, bEnd.x, bEnd.y) < 12) dragging = 'b';
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (!dragging) return;
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.clientX - rect.left;
+                const my = e.clientY - rect.top;
+                const v = fromCanvas(mx, my);
+                v.x = Math.round(v.x * 2) / 2;
+                v.y = Math.round(v.y * 2) / 2;
+                if (dragging === 'a') a = v;
+                if (dragging === 'b') b = v;
+                draw();
+            });
+
+            canvas.addEventListener('mouseup', () => { dragging = null; });
+            canvas.addEventListener('mouseleave', () => { dragging = null; });
+
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.touches[0].clientX - rect.left;
+                const my = e.touches[0].clientY - rect.top;
+                const aEnd = toCanvas(a);
+                const bEnd = toCanvas(b);
+                if (getDist(mx, my, aEnd.x, aEnd.y) < 20) dragging = 'a';
+                else if (getDist(mx, my, bEnd.x, bEnd.y) < 20) dragging = 'b';
+            });
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (!dragging) return;
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.touches[0].clientX - rect.left;
+                const my = e.touches[0].clientY - rect.top;
+                const v = fromCanvas(mx, my);
+                v.x = Math.round(v.x * 2) / 2;
+                v.y = Math.round(v.y * 2) / 2;
+                if (dragging === 'a') a = v;
+                if (dragging === 'b') b = v;
+                draw();
+            });
+            canvas.addEventListener('touchend', () => { dragging = null; });
+
+            draw();
+        })();
+    </script>
+</body>
+</html>

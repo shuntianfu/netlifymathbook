@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>菱形 - Rhombus</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 18px 22px;
+    width: 100%;
+    max-width: 720px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 24px; color: #ffd700; font-weight: bold; margin-bottom: 2px; }
+  .subtitle { font-size: 11px; color: #6b7180; margin-bottom: 8px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .info {
+    background-color: #1e2130;
+    border-radius: 5px;
+    padding: 6px 14px;
+    margin-top: 8px;
+    border-left: 3px solid #51cf66;
+    font-size: 13px;
+    color: #e8eaed;
+    text-align: center;
+    min-height: 20px;
+  }
+  .info span { color: #51cf66; font-weight: bold; }
+  
+  .buttons { display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 6px 12px; border-radius: 5px;
+    cursor: pointer; font-size: 12px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.primary {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold;
+  }
+  button.primary:hover { background-color: #ffed4a; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 10px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">◇ 菱形的性质</div>
+  <div class="subtitle">平行四边形 + 四边相等 = 菱形。拖动B或D改变形状</div>
+  
+  <canvas id="canvas" width="680" height="400"></canvas>
+  
+  <div class="buttons">
+    <button class="primary" onclick="randomRhombus()">🎲 换菱形</button>
+    <button onclick="resetRhombus()">🔄 重置</button>
+  </div>
+  
+  <div class="info" id="info">
+    四边相等 | 对角线互相垂直平分
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 680, H = 400;
+
+let O = { x: 340, y: 210 };
+let B = { x: 430, y: 210 };
+let D = { x: 340, y: 120 };
+let dragging = null;
+let dragIndex = -1;
+
+function getVertices() {
+  const C = { x: 2 * O.x - B.x, y: 2 * O.y - B.y };
+  const E = { x: 2 * O.x - D.x, y: 2 * O.y - D.y };
+  return [B, D, C, E];
+}
+
+function draw() {
+  const r = Math.hypot(B.x - O.x, B.y - O.y);
+  if (r < 10) return;
+  
+  if (dragIndex === 1) {
+    const bAngle = Math.atan2(B.y - O.y, B.x - O.x);
+    D.x = O.x - r * Math.sin(bAngle);
+    D.y = O.y + r * Math.cos(bAngle);
+  }
+  if (dragIndex === 2) {
+    const dAngle = Math.atan2(D.y - O.y, D.x - O.x);
+    const newR = Math.hypot(D.x - O.x, D.y - O.y);
+    B.x = O.x + newR * Math.cos(dAngle + Math.PI/2);
+    B.y = O.y + newR * Math.sin(dAngle + Math.PI/2);
+  }
+  
+  const [Bp, Dp, Cp, Ep] = getVertices();
+  const sideLen = Math.hypot(Bp.x - Dp.x, Bp.y - Dp.y);
+  
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('四边相等 → 对角线互相垂直', 340, 18);
+  
+  ctx.fillStyle = 'rgba(255,215,0,0.08)';
+  ctx.beginPath();
+  ctx.moveTo(Bp.x, Bp.y);
+  ctx.lineTo(Dp.x, Dp.y);
+  ctx.lineTo(Cp.x, Cp.y);
+  ctx.lineTo(Ep.x, Ep.y);
+  ctx.closePath();
+  ctx.fill();
+  
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(Bp.x, Bp.y);
+  ctx.lineTo(Dp.x, Dp.y);
+  ctx.lineTo(Cp.x, Cp.y);
+  ctx.lineTo(Ep.x, Ep.y);
+  ctx.closePath();
+  ctx.stroke();
+  
+  const verts = [Bp, Dp, Cp, Ep];
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    drawTick(verts[i], verts[j], i % 2 === 0 ? 1 : -1, '#51cf66');
+  }
+  
+  // 对角线
+  ctx.strokeStyle = '#ff6b6b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(Bp.x, Bp.y);
+  ctx.lineTo(Cp.x, Cp.y);
+  ctx.stroke();
+  
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(Dp.x, Dp.y);
+  ctx.lineTo(Ep.x, Ep.y);
+  ctx.stroke();
+  
+  // 对角线平分标记：BC用|，DE用||
+  drawTickOnLine(Bp, O, '#ffd700', 1);
+  drawTickOnLine(O, Cp, '#ffd700', 1);
+  drawTickOnLine(Dp, O, '#ffd700', 2);
+  drawTickOnLine(O, Ep, '#ffd700', 2);
+  
+  // 直角标记：一个L形
+  const bAngle = Math.atan2(Bp.y - O.y, Bp.x - O.x);
+  const dAngle = Math.atan2(Dp.y - O.y, Dp.x - O.x);
+  const cr = 13;
+  
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(O.x + cr * Math.cos(bAngle), O.y + cr * Math.sin(bAngle));
+  ctx.lineTo(O.x + cr * Math.cos(bAngle) + cr * Math.cos(dAngle), O.y + cr * Math.sin(bAngle) + cr * Math.sin(dAngle));
+  ctx.lineTo(O.x + cr * Math.cos(dAngle), O.y + cr * Math.sin(dAngle));
+  ctx.stroke();
+  
+  // 中心O
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath();
+  ctx.arc(O.x, O.y, 4, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // 顶点
+  const labels = ['B', 'D', 'C', 'E'];
+  verts.forEach((p, i) => {
+    ctx.fillStyle = '#74c0fc';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#e8eaed';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    const offs = [[14,16],[0,-10],[-14,16],[0,20]];
+    ctx.fillText(labels[i], p.x + offs[i][0], p.y + offs[i][1]);
+  });
+  
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('四边 = ' + sideLen.toFixed(0), 15, H - 14);
+  
+  document.getElementById('info').innerHTML = 
+    `四边相等 | 对角线互相<span>垂直</span>平分`;
+}
+
+function drawTick(p1, p2, side, color) {
+  const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const len = Math.sqrt(dx*dx + dy*dy);
+  if (len < 0.01) return;
+  const nx = -dy / len * 6 * side, ny = dx / len * 6 * side;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(mx + nx, my + ny);
+  ctx.lineTo(mx + nx + dy/len*3, my + ny - dx/len*3);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(mx + nx + dy/len*7, my + ny - dx/len*7);
+  ctx.lineTo(mx + nx + dy/len*10, my + ny - dx/len*10);
+  ctx.stroke();
+}
+
+function drawTickOnLine(p1, p2, color, count) {
+  const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const len = Math.sqrt(dx*dx + dy*dy);
+  if (len < 0.01) return;
+  const px = -dy / len, py = dx / len;
+  const qx = dx / len, qy = dy / len;
+  
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < count; i++) {
+    const off = (i - (count-1)/2) * 9;
+    const cx = mx + off * qx;
+    const cy = my + off * qy;
+    ctx.beginPath();
+    ctx.moveTo(cx + px * 5, cy + py * 5);
+    ctx.lineTo(cx - px * 5, cy - py * 5);
+    ctx.stroke();
+  }
+}
+
+canvas.addEventListener('mousedown', function(e) {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  if (Math.hypot(mx - B.x, my - B.y) < 15) { dragging = true; dragIndex = 1; canvas.style.cursor = 'grabbing'; }
+  else if (Math.hypot(mx - D.x, my - D.y) < 15) { dragging = true; dragIndex = 2; canvas.style.cursor = 'grabbing'; }
+});
+
+canvas.addEventListener('mousemove', function(e) {
+  if (!dragging) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = Math.max(50, Math.min(W - 50, e.clientX - rect.left));
+  const my = Math.max(30, Math.min(H - 30, e.clientY - rect.top));
+  if (dragIndex === 1) { B.x = mx; B.y = my; }
+  else if (dragIndex === 2) { D.x = mx; D.y = my; }
+  draw();
+});
+
+canvas.addEventListener('mouseup', () => { dragging = false; dragIndex = -1; canvas.style.cursor = 'default'; });
+canvas.addEventListener('mouseleave', () => { dragging = false; dragIndex = -1; canvas.style.cursor = 'default'; });
+
+function randomRhombus() {
+  O = { x: 250 + Math.random() * 180, y: 150 + Math.random() * 120 };
+  const r = 60 + Math.random() * 80;
+  const angle = Math.random() * Math.PI;
+  B = { x: O.x + r * Math.cos(angle), y: O.y + r * Math.sin(angle) };
+  D = { x: O.x - r * Math.sin(angle), y: O.y + r * Math.cos(angle) };
+  draw();
+}
+
+function resetRhombus() {
+  O = { x: 340, y: 210 };
+  B = { x: 430, y: 210 };
+  D = { x: 340, y: 120 };
+  draw();
+}
+
+draw();
+</script>
+
+</body>
+</html>

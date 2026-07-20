@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>截距填空 - 一次函数</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 25px 30px;
+    width: 100%;
+    max-width: 780px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title {
+    font-size: 28px;
+    color: #ffd700;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+  
+  .subtitle {
+    font-size: 13px;
+    color: #6b7180;
+    margin-bottom: 10px;
+  }
+  
+  .formula-display {
+    font-size: 28px;
+    color: #e8eaed;
+    font-family: 'Times New Roman', serif;
+    margin-bottom: 12px;
+    background-color: #1e2130;
+    display: inline-block;
+    padding: 8px 24px;
+    border-radius: 8px;
+    border-left: 4px solid #ffd700;
+  }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .input-area {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 18px;
+    color: #e8eaed;
+  }
+  
+  .input-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #1e2130;
+    padding: 8px 16px;
+    border-radius: 8px;
+  }
+  
+  .input-group.x-group { border-left: 3px solid #ff6b6b; }
+  .input-group.y-group { border-left: 3px solid #51cf66; }
+  
+  .input-group label {
+    font-weight: bold;
+    font-size: 16px;
+  }
+  
+  .input-group input {
+    width: 70px;
+    height: 36px;
+    background-color: #2a2e3d;
+    color: #00d4ff;
+    border: 2px solid #4a4e5d;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 19px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    transition: all 0.3s;
+  }
+  
+  .input-group input:focus {
+    outline: none;
+    border-color: #ffd700;
+    box-shadow: 0 0 10px rgba(255,215,0,0.2);
+  }
+  
+  input.correct { border-color: #51cf66 !important; background-color: #1a2e1a !important; }
+  input.wrong { border-color: #ff6b6b !important; background-color: #2e1a1a !important; }
+  
+  .feedback {
+    font-size: 18px;
+    margin-top: 15px;
+    min-height: 28px;
+    font-weight: bold;
+  }
+  .feedback.hit { color: #51cf66; }
+  .feedback.miss { color: #ff6b6b; }
+  .feedback.hint { color: #ff922b; }
+  
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 15px;
+  }
+  
+  button {
+    background-color: #2a2e3d;
+    color: #c8ccd4;
+    border: 1px solid #4a4e5d;
+    padding: 10px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+    font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  
+  button.check {
+    background-color: #ffd700;
+    color: #1c1f2b;
+    border: none;
+    font-weight: bold;
+    font-size: 16px;
+  }
+  button.check:hover { background-color: #ffed4a; }
+  
+  .counter {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 18px;
+  }
+  .counter-item { text-align: center; }
+  .counter-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ffd700;
+    font-family: 'Courier New', monospace;
+  }
+  .counter-label { font-size: 12px; color: #6b7180; }
+
+  @media (max-width: 600px) {
+    .game { padding: 15px; }
+    canvas { width: 100%; height: auto; }
+    .input-area { flex-direction: column; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">🎯 截距填空</div>
+  <div class="subtitle">根据一次函数表达式，求与坐标轴的交点</div>
+  
+  <div class="formula-display" id="formulaDisplay">y = 2x + 1</div>
+  
+  <canvas id="canvas" width="700" height="380"></canvas>
+  
+  <div class="input-area">
+    <div class="input-group x-group">
+      <label style="color:#ff6b6b;">与x轴交点 (</label>
+      <input type="text" id="inputX" maxlength="5" placeholder="?" autocomplete="off">
+      <label style="color:#ff6b6b;">, 0)</label>
+    </div>
+    <div class="input-group y-group">
+      <label style="color:#51cf66;">与y轴交点 (0,</label>
+      <input type="text" id="inputY" maxlength="5" placeholder="?" autocomplete="off">
+      <label style="color:#51cf66;">)</label>
+    </div>
+  </div>
+  
+  <div class="feedback" id="feedback">💡 填写小数精确到 0.1（容差 ±0.15）</div>
+  
+  <div class="buttons">
+    <button class="check" onclick="checkAnswer()">✅ 检查</button>
+    <button onclick="newProblem()">🔄 换一题</button>
+    <button onclick="showHint()">💡 提示</button>
+  </div>
+  
+  <div class="counter">
+    <div class="counter-item">
+      <div class="counter-value" id="correctCount">0</div>
+      <div class="counter-label">正确</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-value" id="totalCount">0</div>
+      <div class="counter-label">总题数</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+// 扩大可视范围，确保交点大概率可见
+const X_MIN = -7, X_MAX = 7, Y_MIN = -6, Y_MAX = 6;
+const margin = { top: 35, right: 40, bottom: 40, left: 55 };
+const W = 700, H = 380;
+const plotW = W - margin.left - margin.right;
+const plotH = H - margin.top - margin.bottom;
+
+function toX(x) { return margin.left + (x - X_MIN) / (X_MAX - X_MIN) * plotW; }
+function toY(y) { return margin.top + (Y_MAX - y) / (Y_MAX - Y_MIN) * plotH; }
+
+let answerK = 0, answerB = 0;
+let answerX = 0, answerY = 0;
+let correctCount = 0, totalCount = 0;
+let solved = false;
+
+function randomK() {
+  // k 范围控制在让 x截距在 [-6,6] 内
+  const opts = [-3, -2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 3];
+  return opts[Math.floor(Math.random() * opts.length)];
+}
+function randomB() {
+  return Math.floor(Math.random() * 9) - 4; // -4 ~ 4
+}
+
+function newProblem() {
+  answerK = randomK();
+  answerB = randomB();
+  if (answerK === 1 && answerB === 0) answerK = 2;
+  
+  // 计算截距
+  answerY = answerB;                         // y截距 = b
+  answerX = (answerK !== 0) ? -answerB / answerK : null;  // x截距 = -b/k
+  
+  // 如果 x截距超出 [-6,6]，重新调整 b
+  if (answerX !== null && (answerX < -6 || answerX > 6)) {
+    // 缩小 b 的范围
+    answerB = Math.floor(Math.random() * 5) - 2; // -2 ~ 2
+    answerY = answerB;
+    answerX = -answerB / answerK;
+  }
+  
+  solved = false;
+  document.getElementById('inputX').value = '';
+  document.getElementById('inputY').value = '';
+  document.getElementById('inputX').className = '';
+  document.getElementById('inputY').className = '';
+  document.getElementById('feedback').textContent = '💡 填写小数精确到 0.1（容差 ±0.15）';
+  document.getElementById('feedback').className = 'feedback';
+  
+  // 显示公式
+  let formula = 'y = ';
+  if (Math.abs(answerK - 1) < 0.01) formula += 'x';
+  else if (Math.abs(answerK + 1) < 0.01) formula += '-x';
+  else formula += answerK + 'x';
+  if (answerB > 0) formula += ' + ' + answerB;
+  else if (answerB < 0) formula += ' - ' + Math.abs(answerB);
+  document.getElementById('formulaDisplay').textContent = formula;
+  
+  document.getElementById('inputX').focus();
+  drawGraph();
+}
+
+function drawGraph() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(margin.left, margin.top, plotW, plotH);
+  
+  // 网格
+  ctx.strokeStyle = '#2a2e3d';
+  ctx.lineWidth = 0.5;
+  for (let x = -6; x <= 6; x++) {
+    if (x === 0) continue;
+    ctx.beginPath(); ctx.moveTo(toX(x), margin.top); ctx.lineTo(toX(x), margin.top + plotH); ctx.stroke();
+  }
+  for (let y = -5; y <= 5; y++) {
+    if (y === 0) continue;
+    ctx.beginPath(); ctx.moveTo(margin.left, toY(y)); ctx.lineTo(margin.left + plotW, toY(y)); ctx.stroke();
+  }
+  
+  // 坐标轴
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(margin.left, toY(0)); ctx.lineTo(margin.left + plotW, toY(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toX(0), margin.top); ctx.lineTo(toX(0), margin.top + plotH); ctx.stroke();
+  
+  // 箭头
+  ctx.fillStyle = '#c8ccd4';
+  ctx.beginPath(); ctx.moveTo(margin.left + plotW, toY(0)); ctx.lineTo(margin.left + plotW - 10, toY(0) - 5); ctx.lineTo(margin.left + plotW - 10, toY(0) + 5); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(toX(0), margin.top); ctx.lineTo(toX(0) - 5, margin.top + 10); ctx.lineTo(toX(0) + 5, margin.top + 10); ctx.fill();
+  
+  // 刻度
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'center';
+  for (let x = -6; x <= 6; x++) {
+    if (x !== 0) { ctx.fillText(x, toX(x), toY(0) + 16); }
+  }
+  ctx.textAlign = 'right';
+  for (let y = -5; y <= 5; y++) {
+    if (y !== 0) { ctx.fillText(y, toX(0) - 8, toY(y) + 4); }
+  }
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 14px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('x', margin.left + plotW - 8, toY(0) - 12);
+  ctx.fillText('y', toX(0) + 14, margin.top + 4);
+  ctx.font = '13px serif';
+  ctx.fillText('O', toX(0) + 12, toY(0) + 16);
+  
+  // 直线
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(margin.left, margin.top, plotW, plotH);
+  ctx.clip();
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(toX(X_MIN - 2), toY(answerK * (X_MIN - 2) + answerB));
+  ctx.lineTo(toX(X_MAX + 2), toY(answerK * (X_MAX + 2) + answerB));
+  ctx.stroke();
+  ctx.restore();
+  
+  // x轴截距点（红色）
+  if (answerX !== null && answerX >= X_MIN && answerX <= X_MAX) {
+    ctx.fillStyle = '#ff6b6b';
+    ctx.beginPath();
+    ctx.arc(toX(answerX), toY(0), 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  
+  // y轴截距点（绿色）
+  if (answerY >= Y_MIN && answerY <= Y_MAX) {
+    ctx.fillStyle = '#51cf66';
+    ctx.beginPath();
+    ctx.arc(toX(0), toY(answerY), 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function checkAnswer() {
+  if (solved) return;
+  
+  const inputX = document.getElementById('inputX');
+  const inputY = document.getElementById('inputY');
+  const feedback = document.getElementById('feedback');
+  
+  const xRaw = inputX.value.trim();
+  const yRaw = inputY.value.trim();
+  
+  if (xRaw === '' || yRaw === '') {
+    feedback.textContent = '请填写两个截距！';
+    feedback.className = 'feedback miss';
+    return;
+  }
+  
+  const xVal = parseFloat(xRaw);
+  const yVal = parseFloat(yRaw);
+  
+  if (isNaN(xVal) || isNaN(yVal)) {
+    feedback.textContent = '❌ 请填写数字！';
+    feedback.className = 'feedback miss';
+    return;
+  }
+  
+  totalCount++;
+  
+  const xMatch = answerX !== null && Math.abs(xVal - answerX) < 0.15;
+  const yMatch = Math.abs(yVal - answerY) < 0.15;
+  
+  if (xMatch && yMatch) {
+    correctCount++;
+    solved = true;
+    feedback.innerHTML = `✅ 正确！x截距 = ${answerX.toFixed(1)}，y截距 = ${answerY.toFixed(0)}`;
+    feedback.className = 'feedback hit';
+    inputX.className = 'correct';
+    inputY.className = 'correct';
+    setTimeout(newProblem, 2000);
+  } else {
+    let msg = '';
+    if (!xMatch && !yMatch) {
+      msg = '❌ 两个都不对。';
+      inputX.className = 'wrong';
+      inputY.className = 'wrong';
+    } else if (!xMatch) {
+      msg = '❌ x截距不对。' + (answerX > xVal ? '提示：再大一点' : '提示：再小一点');
+      inputX.className = 'wrong';
+      inputY.className = 'correct';
+    } else {
+      msg = '❌ y截距不对。' + (answerY > yVal ? '提示：再大一点' : '提示：再小一点');
+      inputY.className = 'wrong';
+      inputX.className = 'correct';
+    }
+    msg += '（容差 ±0.15）';
+    feedback.textContent = msg;
+    feedback.className = 'feedback miss';
+  }
+  
+  document.getElementById('correctCount').textContent = correctCount;
+  document.getElementById('totalCount').textContent = totalCount;
+}
+
+function showHint() {
+  const fb = document.getElementById('feedback');
+  fb.innerHTML = '💡 令 x=0 得 y截距；令 y=0 得 x截距。填写小数精确到 0.1，容差 ±0.15';
+  fb.className = 'feedback hint';
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkAnswer();
+});
+
+newProblem();
+</script>
+
+</body>
+</html>

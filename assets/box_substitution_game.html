@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方框替换 - Function Substitution</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 30px 35px;
+    width: 100%;
+    max-width: 820px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 28px; color: #ffd700; font-weight: bold; margin-bottom: 5px; }
+  .subtitle { font-size: 13px; color: #6b7180; margin-bottom: 18px; }
+  
+  .original-box {
+    background-color: #1e2130;
+    border-radius: 8px;
+    padding: 10px 20px;
+    margin-bottom: 10px;
+    font-size: 20px;
+    color: #c8ccd4;
+    border-left: 3px solid #6b7180;
+    text-align: center;
+    font-family: 'Times New Roman', serif;
+  }
+  
+  .formula-area {
+    background-color: #1e2130;
+    border-radius: 12px;
+    padding: 25px 20px 30px;
+    margin-bottom: 18px;
+    border-left: 4px solid #ffd700;
+    font-size: 24px;
+    font-family: 'Times New Roman', serif;
+    line-height: 2.5;
+    min-height: 100px;
+    text-align: center;
+    overflow-x: auto;
+  }
+  
+  .formula-label {
+    font-size: 14px;
+    color: #6b7180;
+    margin-bottom: 8px;
+  }
+  
+  .formula-area input.box-input {
+    display: inline-block;
+    width: 80px;
+    min-width: 80px;
+    height: 40px;
+    border: 3px dashed #ffd700;
+    border-radius: 6px;
+    background-color: transparent;
+    color: #00d4ff;
+    font-size: 20px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    text-align: center;
+    vertical-align: middle;
+    margin: 0 6px;
+    transition: border-color 0.4s, box-shadow 0.4s, background-color 0.4s;
+    outline: none;
+    padding: 1px 6px;
+    max-width: 120px;
+  }
+  
+  .formula-area input.box-input:focus {
+    border-color: #00d4ff;
+    border-style: solid;
+    box-shadow: 0 0 10px rgba(0,212,255,0.3);
+  }
+  
+  .formula-area input.box-input.filled {
+    border-style: solid;
+    border-color: #00d4ff;
+    background-color: rgba(0,212,255,0.08);
+  }
+  
+  .formula-area input.box-input.correct {
+    border-color: #51cf66 !important;
+    background-color: rgba(81,207,102,0.15) !important;
+    color: #51cf66 !important;
+  }
+  
+  .formula-area input.box-input.wrong {
+    border-color: #ff6b6b !important;
+    background-color: rgba(255,107,107,0.15) !important;
+    color: #ff6b6b !important;
+  }
+  
+  .formula-area input.box-input.wrong-paren {
+    border-color: #ff922b !important;
+    background-color: rgba(255,146,43,0.15) !important;
+    color: #ff922b !important;
+  }
+  
+  .formula-area input.box-input.highlight {
+    animation: pulse 0.5s ease;
+    border-color: #ff6b6b !important;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  
+  .feedback {
+    font-size: 17px; min-height: 26px; font-weight: bold; margin-bottom: 12px; line-height: 1.6;
+  }
+  .feedback.hit { color: #51cf66; }
+  .feedback.miss { color: #ff6b6b; }
+  .feedback.info { color: #ff922b; }
+  
+  .buttons { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px; }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 10px 20px; border-radius: 8px;
+    cursor: pointer; font-size: 14px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.primary {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold; font-size: 16px;
+  }
+  button.primary:hover { background-color: #ffed4a; }
+  button.demo-btn {
+    background-color: #00d4ff; color: #1c1f2b; border: none; font-weight: bold;
+  }
+  button.demo-btn:hover { background-color: #3bd9ff; }
+  
+  .score {
+    display: flex; justify-content: center; gap: 25px;
+  }
+  .score-item { text-align: center; }
+  .score-value { font-size: 26px; font-weight: bold; color: #ffd700; font-family: 'Courier New', monospace; }
+  .score-label { font-size: 12px; color: #6b7180; }
+  
+  .mode-switch {
+    display: flex; gap: 5px; justify-content: center; margin-bottom: 15px;
+  }
+  .mode-btn {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 6px 14px; border-radius: 6px;
+    cursor: pointer; font-size: 13px; font-family: inherit;
+  }
+  .mode-btn.active { background-color: #ffd700; color: #1c1f2b; border-color: #ffd700; font-weight: bold; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 15px; } 
+    .formula-area { font-size: 18px; padding: 15px; }
+    .formula-area input.box-input { width: 56px; min-width: 56px; height: 32px; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">📦 方框替换</div>
+  <div class="subtitle">理解代换：方框只是一个空位，表达式中的替换要加括号整体代入</div>
+  
+  <div class="mode-switch">
+    <button class="mode-btn active" data-mode="function">函数 f(x)</button>
+    <button class="mode-btn" data-mode="sequence">数列下标</button>
+  </div>
+  
+  <div class="original-box" id="originalBox"></div>
+  
+  <div class="formula-area" id="formulaArea"></div>
+  
+  <div class="feedback" id="feedback">💡 在虚线方框中填入替换值（空格不影响判断）</div>
+  
+  <div class="buttons">
+    <button class="demo-btn" onclick="showDemo()">👁️ 看演示</button>
+    <button class="primary" onclick="checkAnswer()">✅ 提交</button>
+    <button onclick="newProblem()">🔄 换一题</button>
+  </div>
+  
+  <div class="score">
+    <div class="score-item">
+      <div class="score-value" id="correctCount">0</div>
+      <div class="score-label">正确</div>
+    </div>
+    <div class="score-item">
+      <div class="score-value" id="totalCount">0</div>
+      <div class="score-label">总题数</div>
+    </div>
+  </div>
+</div>
+
+<script>
+var mode = 'function';
+var currentProblem = null;
+var correctCount = 0, totalCount = 0;
+var isDemoPlaying = false;
+var usedIndices = { 'function': [], 'sequence': [] };
+
+var functionProblems = [
+  {
+    original: 'f(x) = x<sup>2</sup> + 2',
+    display: 'f(<input class="box-input">) = <input class="box-input"><sup>2</sup> + 2',
+    replace: 'x-1',
+    acceptable: ['x-1', '(x-1)'],
+    needParen: [false, true]
+  },
+  {
+    original: 'f(x) = 2x + 3',
+    display: 'f(<input class="box-input">) = 2<input class="box-input"> + 3',
+    replace: 'x-1',
+    acceptable: ['x-1', '(x-1)'],
+    needParen: [false, true]
+  },
+  {
+    original: 'f(x) = 3x - 1',
+    display: 'f(<input class="box-input">) = 3<input class="box-input"> - 1',
+    replace: 'a-2',
+    acceptable: ['a-2', '(a-2)'],
+    needParen: [false, true]
+  },
+  {
+    original: 'f(x) = x<sup>2</sup> - x',
+    display: 'f(<input class="box-input">) = <input class="box-input"><sup>2</sup> - <input class="box-input">',
+    replace: 'x+3',
+    acceptable: ['x+3', '(x+3)', '(x+3)'],
+    needParen: [false, true, true]
+  },
+  {
+    original: 'f(x) = 1/x',
+    display: 'f(<input class="box-input">) = 1/<input class="box-input">',
+    replace: 'x+2',
+    acceptable: ['x+2', '(x+2)'],
+    needParen: [false, true]
+  },
+  {
+    original: 'f(x) = x<sup>3</sup> + x',
+    display: 'f(<input class="box-input">) = <input class="box-input"><sup>3</sup> + <input class="box-input">',
+    replace: '2t',
+    acceptable: ['2t', '(2t)', '(2t)'],
+    needParen: [false, true, true]
+  },
+  {
+    original: 'f(x) = 5x - 2',
+    display: 'f(<input class="box-input">) = 5<input class="box-input"> - 2',
+    replace: 'y+1',
+    acceptable: ['y+1', '(y+1)'],
+    needParen: [false, true]
+  }
+];
+
+var sequenceProblems = [
+  {
+    original: 'a<sub>n</sub> = a<sub>n-1</sub> + 1',
+    display: 'a<sub><input class="box-input" style="width:54px;min-width:54px;height:32px;font-size:16px;"></sub> = a<sub><input class="box-input" style="width:54px;min-width:54px;height:32px;font-size:16px;"></sub> + 1',
+    replace: 'n → n-1',
+    acceptable: ['n-1', 'n-2'],
+    needParen: [false, false]
+  },
+  {
+    original: 'a<sub>k</sub> = 2a<sub>k-1</sub>',
+    display: 'a<sub><input class="box-input" style="width:56px;min-width:56px;height:32px;font-size:16px;"></sub> = 2a<sub><input class="box-input" style="width:56px;min-width:56px;height:32px;font-size:16px;"></sub>',
+    replace: 'k → k+1',
+    acceptable: ['k+1', 'k'],
+    needParen: [false, false]
+  },
+  {
+    original: 'S<sub>n</sub> = S<sub>n-1</sub> + n',
+    display: 'S<sub><input class="box-input" style="width:54px;min-width:54px;height:32px;font-size:16px;"></sub> = S<sub><input class="box-input" style="width:64px;min-width:64px;height:32px;font-size:16px;"></sub> + <input class="box-input" style="width:54px;min-width:54px;height:32px;font-size:16px;">',
+    replace: 'n → n-1',
+    acceptable: ['n-1', 'n-2', 'n-1'],
+    needParen: [false, false, false]
+  },
+  {
+    original: 'T<sub>m</sub> = T<sub>m-1</sub> + 1',
+    display: 'T<sub><input class="box-input" style="width:64px;min-width:64px;height:32px;font-size:16px;"></sub> = T<sub><input class="box-input" style="width:64px;min-width:64px;height:32px;font-size:16px;"></sub> + 1',
+    replace: 'm → m-1',
+    acceptable: ['m-1', 'm-2'],
+    needParen: [false, false]
+  },
+  {
+    original: 'b<sub>p</sub> = b<sub>p-2</sub> + 3',
+    display: 'b<sub><input class="box-input" style="width:54px;min-width:54px;height:32px;font-size:16px;"></sub> = b<sub><input class="box-input" style="width:64px;min-width:64px;height:32px;font-size:16px;"></sub> + 3',
+    replace: 'p → p+1',
+    acceptable: ['p+1', 'p-1'],
+    needParen: [false, false]
+  }
+];
+
+function getProblem() {
+  var pool = mode === 'function' ? functionProblems : sequenceProblems;
+  var used = usedIndices[mode];
+  if (used.length >= pool.length) used.length = 0;
+  var idx;
+  do { idx = Math.floor(Math.random() * pool.length); } while (used.indexOf(idx) !== -1);
+  used.push(idx);
+  return pool[idx];
+}
+
+function renderFormula() {
+  currentProblem = getProblem();
+  var labelText = mode === 'function' ? '原始：' : '通项：';
+  document.getElementById('originalBox').innerHTML = 
+    '<span style="color:#6b7180;">' + labelText + '</span><span style="color:#e8eaed;">' + currentProblem.original + '</span>';
+  document.getElementById('formulaArea').innerHTML = 
+    '<div class="formula-label">把变量替换成 ' + currentProblem.replace + '，填入方框</div>' +
+    currentProblem.display;
+  document.getElementById('feedback').textContent = '💡 在虚线方框中填入替换值（空格不影响判断）';
+  document.getElementById('feedback').className = 'feedback info';
+  var inputs = document.querySelectorAll('.formula-area input.box-input');
+  if (inputs.length > 0) inputs[0].focus();
+}
+
+function newProblem() { renderFormula(); }
+
+function showDemo() {
+  if (isDemoPlaying) return;
+  isDemoPlaying = true;
+  var inputs = document.querySelectorAll('.formula-area input.box-input');
+  var i = 0;
+  function animateInput() {
+    if (i >= inputs.length) {
+      isDemoPlaying = false;
+      document.getElementById('feedback').textContent = '👁️ 演示完成！现在自己试试？';
+      document.getElementById('feedback').className = 'feedback info';
+      return;
+    }
+    inputs[i].classList.add('highlight');
+    inputs[i].value = currentProblem.acceptable[i];
+    inputs[i].classList.add('filled');
+    setTimeout(function() {
+      inputs[i].classList.remove('highlight');
+      i++;
+      setTimeout(animateInput, 400);
+    }, 550);
+  }
+  animateInput();
+}
+
+function norm(s) { return s.replace(/\s+/g, ''); }
+
+function checkAnswer() {
+  if (isDemoPlaying) return;
+  var inputs = document.querySelectorAll('.formula-area input.box-input');
+  var vals = [];
+  for (var i = 0; i < inputs.length; i++) {
+    vals.push(inputs[i].value.trim());
+    inputs[i].classList.remove('correct', 'wrong', 'wrong-paren');
+  }
+  var fb = document.getElementById('feedback');
+  for (var i = 0; i < vals.length; i++) {
+    if (vals[i] === '') { fb.textContent = '请填写所有方框！'; fb.className = 'feedback miss'; return; }
+  }
+  
+  // 括号检查
+  var parenErrors = [];
+  for (var i = 0; i < vals.length; i++) {
+    if (currentProblem.needParen[i]) {
+      var v = norm(vals[i]);
+      if (v.charAt(0) !== '(' || v.charAt(v.length - 1) !== ')') {
+        parenErrors.push(i);
+      }
+    }
+  }
+  
+  if (parenErrors.length > 0) {
+    totalCount++;
+    for (var p = 0; p < parenErrors.length; p++) inputs[parenErrors[p]].classList.add('wrong-paren');
+    for (var i = 0; i < vals.length; i++) {
+      if (parenErrors.indexOf(i) === -1 && norm(vals[i]) === norm(currentProblem.acceptable[i])) inputs[i].classList.add('correct');
+    }
+    fb.innerHTML = '⚠️ <b>表达式中的替换必须加括号整体代入！</b><br>' +
+      '例如 f(x)=1/x，替换x→x+2：<br>' +
+      '<span style="color:#ff6b6b;">不加括号：1/x+2</span> ← 错误，等于 (1/x)+2<br>' +
+      '<span style="color:#51cf66;">加括号：1/(x+2)</span> ← 正确<br>' +
+      '应填：<b style="color:#51cf66;">' + currentProblem.acceptable[parenErrors[0]] + '</b>';
+    fb.className = 'feedback info';
+    document.getElementById('totalCount').textContent = totalCount;
+    return;
+  }
+  
+  totalCount++;
+  var allCorrect = true;
+  for (var i = 0; i < currentProblem.acceptable.length; i++) {
+    if (norm(vals[i]) !== norm(currentProblem.acceptable[i])) allCorrect = false;
+  }
+  
+  if (allCorrect) {
+    correctCount++;
+    for (var i = 0; i < inputs.length; i++) inputs[i].classList.add('correct');
+    fb.textContent = '✅ 完全正确！'; fb.className = 'feedback hit';
+    setTimeout(newProblem, 1800);
+  } else {
+    for (var i = 0; i < currentProblem.acceptable.length; i++) {
+      if (norm(vals[i]) === norm(currentProblem.acceptable[i])) inputs[i].classList.add('correct');
+      else inputs[i].classList.add('wrong');
+    }
+    fb.textContent = '❌ 红色方框的值不对，检查替换是否正确？'; fb.className = 'feedback miss';
+  }
+  document.getElementById('correctCount').textContent = correctCount;
+  document.getElementById('totalCount').textContent = totalCount;
+}
+
+document.querySelectorAll('.mode-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.mode-btn').forEach(function(b) { b.classList.remove('active'); });
+    this.classList.add('active');
+    mode = this.dataset.mode;
+    newProblem();
+  });
+});
+document.addEventListener('keydown', function(e) { if (e.key === 'Enter') checkAnswer(); });
+renderFormula();
+</script>
+
+</body>
+</html>

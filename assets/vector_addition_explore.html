@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>向量加法</title>
+    <style>
+        body {
+            background: #1a1a2e;
+            color: #eee;
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        canvas {
+            border: 1px solid #444;
+            border-radius: 12px;
+            background: #0d1117;
+            cursor: crosshair;
+        }
+        .info {
+            margin-top: 10px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .stat {
+            background: #16213e;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>向量加法 — 平行四边形法则 & 三角形法则</h1>
+    <p>拖动 a 和 b 的箭头端点，观察和向量 a + b</p>
+    <canvas id="canvas" width="600" height="500"></canvas>
+    <div class="info">
+        <span class="stat" id="statA"></span>
+        <span class="stat" id="statB"></span>
+        <span class="stat" id="statSum"></span>
+    </div>
+    <p id="log" style="color:#0f0;font-family:monospace;font-size:12px;"></p>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            const W = 600, H = 500;
+            const logEl = document.getElementById('log');
+
+            function log(msg) { logEl.textContent = msg; console.log(msg); }
+
+            // 坐标原点在画布中心
+            const ox = W / 2, oy = H / 2;
+            const scale = 50; // 1个单位 = 50px
+
+            // 向量端点（数学坐标）
+            let a = { x: 3, y: 2 };
+            let b = { x: -1, y: 3 };
+
+            // 拖动状态
+            let dragging = null; // 'a' | 'b' | null
+
+            function toCanvas(v) {
+                return { x: ox + v.x * scale, y: oy - v.y * scale };
+            }
+            function fromCanvas(px, py) {
+                return { x: (px - ox) / scale, y: (oy - py) / scale };
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+
+                // 网格
+                ctx.strokeStyle = '#2a2a3a'; ctx.lineWidth = 0.5;
+                for (let x = ox % scale; x < W; x += scale) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+                }
+                for (let y = oy % scale; y < H; y += scale) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+                }
+
+                // 坐标轴
+                ctx.strokeStyle = '#888'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, H); ctx.stroke();
+
+                // 轴箭头
+                ctx.fillStyle = '#888';
+                ctx.beginPath(); ctx.moveTo(W - 10, oy); ctx.lineTo(W - 17, oy - 4); ctx.lineTo(W - 17, oy + 4); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(ox, 10); ctx.lineTo(ox - 4, 17); ctx.lineTo(ox + 4, 17); ctx.fill();
+
+                const aEnd = toCanvas(a);
+                const bEnd = toCanvas(b);
+                const sum = { x: a.x + b.x, y: a.y + b.y };
+                const sumEnd = toCanvas(sum);
+
+                // 平行四边形虚线
+                ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1;
+                ctx.setLineDash([5, 5]);
+                // 从 a 端点平行于 b
+                ctx.beginPath(); ctx.moveTo(aEnd.x, aEnd.y); ctx.lineTo(sumEnd.x, sumEnd.y); ctx.stroke();
+                // 从 b 端点平行于 a
+                ctx.beginPath(); ctx.moveTo(bEnd.x, bEnd.y); ctx.lineTo(sumEnd.x, sumEnd.y); ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 三角形法则虚线：b 平移到 a 的终点（等同于上一条，已画）
+
+                // 向量 a（蓝色）
+                drawArrow(ox, oy, aEnd.x, aEnd.y, '#88aaff', 'a');
+                // 向量 b（绿色）
+                drawArrow(ox, oy, bEnd.x, bEnd.y, '#4caf50', 'b');
+                // 和向量 a+b（橙黄）
+                drawArrow(ox, oy, sumEnd.x, sumEnd.y, '#ffaa00', 'a+b');
+
+                // 端点手柄
+                drawHandle(aEnd.x, aEnd.y, '#88aaff');
+                drawHandle(bEnd.x, bEnd.y, '#4caf50');
+
+                // 更新统计
+                document.getElementById('statA').textContent = 'a = (' + a.x.toFixed(1) + ', ' + a.y.toFixed(1) + ')';
+                document.getElementById('statB').textContent = 'b = (' + b.x.toFixed(1) + ', ' + b.y.toFixed(1) + ')';
+                document.getElementById('statSum').textContent = 'a+b = (' + sum.x.toFixed(1) + ', ' + sum.y.toFixed(1) + ')';
+            }
+
+            function drawArrow(x1, y1, x2, y2, color, label) {
+                const dx = x2 - x1, dy = y2 - y1;
+                const len = Math.sqrt(dx * dx + dy * dy);
+                if (len < 2) return;
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                // 箭头三角形
+                const arrowSize = 12;
+                const angle = Math.atan2(dy, dx);
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(
+                    x2 - arrowSize * Math.cos(angle - 0.5),
+                    y2 - arrowSize * Math.sin(angle - 0.5)
+                );
+                ctx.lineTo(
+                    x2 - arrowSize * Math.cos(angle + 0.5),
+                    y2 - arrowSize * Math.sin(angle + 0.5)
+                );
+                ctx.closePath();
+                ctx.fill();
+
+                // 标签
+                const midX = (x1 + x2) / 2, midY = (y1 + y2) / 2;
+                const perpX = -dy / len * 18;
+                const perpY = dx / len * 18;
+                ctx.fillStyle = color;
+                ctx.font = 'bold 14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, midX + perpX, midY + perpY);
+            }
+
+            function drawHandle(x, y, color) {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, y, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            function getDist(x1, y1, x2, y2) {
+                return Math.sqrt((x1-x2)**2 + (y1-y2)**2);
+            }
+
+            canvas.addEventListener('mousedown', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.clientX - rect.left;
+                const my = e.clientY - rect.top;
+                const aEnd = toCanvas(a);
+                const bEnd = toCanvas(b);
+                if (getDist(mx, my, aEnd.x, aEnd.y) < 12) dragging = 'a';
+                else if (getDist(mx, my, bEnd.x, bEnd.y) < 12) dragging = 'b';
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (!dragging) return;
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.clientX - rect.left;
+                const my = e.clientY - rect.top;
+                const v = fromCanvas(mx, my);
+                // 吸附整数
+                v.x = Math.round(v.x * 2) / 2;
+                v.y = Math.round(v.y * 2) / 2;
+                if (dragging === 'a') a = v;
+                if (dragging === 'b') b = v;
+                draw();
+            });
+
+            canvas.addEventListener('mouseup', () => { dragging = null; });
+            canvas.addEventListener('mouseleave', () => { dragging = null; });
+
+            // 触摸事件
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.touches[0].clientX - rect.left;
+                const my = e.touches[0].clientY - rect.top;
+                const aEnd = toCanvas(a);
+                const bEnd = toCanvas(b);
+                if (getDist(mx, my, aEnd.x, aEnd.y) < 20) dragging = 'a';
+                else if (getDist(mx, my, bEnd.x, bEnd.y) < 20) dragging = 'b';
+            });
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (!dragging) return;
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.touches[0].clientX - rect.left;
+                const my = e.touches[0].clientY - rect.top;
+                const v = fromCanvas(mx, my);
+                v.x = Math.round(v.x * 2) / 2;
+                v.y = Math.round(v.y * 2) / 2;
+                if (dragging === 'a') a = v;
+                if (dragging === 'b') b = v;
+                draw();
+            });
+            canvas.addEventListener('touchend', () => { dragging = null; });
+
+            log('初始化完成。拖动蓝色/绿色端点改变向量。');
+            draw();
+        })();
+    </script>
+</body>
+</html>

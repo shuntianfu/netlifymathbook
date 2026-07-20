@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五边形外角和 - Polygon Exterior Angles</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 25px 30px;
+    width: 100%;
+    max-width: 750px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 28px; color: #ffd700; font-weight: bold; margin-bottom: 5px; }
+  .subtitle { font-size: 13px; color: #6b7180; margin-bottom: 12px; }
+  
+  canvas { display: block; margin: 0 auto; border-radius: 10px; background-color: #1e2130; }
+  
+  .slider-wrap {
+    margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 12px;
+    background-color: #1e2130; border-radius: 8px; padding: 12px 20px; border-left: 4px solid #ffd700;
+  }
+  .slider-wrap label { color: #e8eaed; font-weight: bold; font-size: 15px; }
+  .slider-wrap span { color: #ffd700; font-family: 'Courier New', monospace; font-size: 18px; min-width: 50px; text-align: center; }
+  input[type="range"] { flex: 1; accent-color: #ffd700; cursor: pointer; }
+  
+  .angle-info { display: flex; justify-content: center; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
+  .angle-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .angle-item { font-size: 14px; color: #c8ccd4; font-family: 'Courier New', monospace; }
+  .result-text { font-size: 20px; font-weight: bold; color: #51cf66; margin-top: 12px; min-height: 30px; }
+
+  @media (max-width: 600px) { .game { padding: 15px; } canvas { width: 100%; height: auto; } }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">🔷 五边形的外角和</div>
+  <div class="subtitle">拖动滑块，外角整体沿逆时针方向逐一拼接，最终形成圆</div>
+  
+  <canvas id="canvas" width="700" height="520"></canvas>
+  
+  <div class="slider-wrap">
+    <label>拼合进度：</label>
+    <span id="stepLabel">0 / 4</span>
+    <input type="range" id="slider" min="0" max="100" step="1" value="0">
+    <span id="totalLabel" style="color:#51cf66;">0°</span>
+  </div>
+  
+  <div class="angle-info" id="angleInfo"></div>
+  <div class="result-text" id="resultText"></div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 700, H = 520;
+
+const cx = 350, cy = 270, R = 140;
+const baseAngles = [];
+for (let i = 0; i < 5; i++) baseAngles.push(-Math.PI / 2 + i * 2 * Math.PI / 5);
+const rotation = -Math.PI / 10;
+const angles = baseAngles.map(a => a + rotation);
+const vertices = angles.map(a => ({ x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) }));
+
+const edgeAngles = [];
+for (let i = 0; i < 5; i++) {
+  const j = (i + 1) % 5;
+  edgeAngles.push(Math.atan2(vertices[j].y - vertices[i].y, vertices[j].x - vertices[i].x));
+}
+
+// 外角：角0在顶点A，角1在顶点B，...
+const exteriorAngles = [];
+for (let i = 0; i < 5; i++) {
+  const eOut = edgeAngles[i];
+  const eIn = edgeAngles[(i + 4) % 5];
+  let sweep = eOut - eIn;
+  while (sweep < 0) sweep += 2 * Math.PI;
+  while (sweep >= 2 * Math.PI) sweep -= 2 * Math.PI;
+  exteriorAngles.push(sweep);
+}
+
+const colors = ['#ff6b6b', '#ff922b', '#ffd700', '#51cf66', '#00d4ff'];
+// 角0=顶点A(红), 角1=顶点B(橙), 角2=顶点C(金), 角3=顶点D(绿), 角4=顶点E(蓝)
+const arcR = 38;
+
+const TOTAL_STAGES = 4;
+
+// 阶段0: 角0(A) → 顶点B（和角1拼接）
+// 阶段1: 角0+角1 → 顶点C（和角2拼接）
+// 阶段2: 角0+角1+角2 → 顶点D（和角3拼接）
+// 阶段3: 角0+角1+角2+角3 → 顶点E（和角4拼接，形成圆）
+
+function getPosition(angleIndex, stage, t) {
+  if (stage < 0) {
+    return { x: vertices[angleIndex].x, y: vertices[angleIndex].y };
+  }
+  
+  if (stage >= TOTAL_STAGES) {
+    return { x: vertices[4].x, y: vertices[4].y };
+  }
+  
+  // 当前阶段：角0到角(stage)参与移动
+  if (angleIndex <= stage) {
+    const fromVertex = stage;
+    const toVertex = stage + 1;
+    
+    const fromV = vertices[fromVertex % 5];
+    const toV = vertices[toVertex % 5];
+    
+    return {
+      x: fromV.x + (toV.x - fromV.x) * t,
+      y: fromV.y + (toV.y - fromV.y) * t
+    };
+  }
+  
+  return { x: vertices[angleIndex].x, y: vertices[angleIndex].y };
+}
+
+function draw() {
+  const val = parseInt(document.getElementById('slider').value);
+  const progress = val / 100;
+  const continuousIndex = progress * TOTAL_STAGES;
+  const currentStage = Math.floor(continuousIndex);
+  const t = Math.min(continuousIndex - currentStage, 1);
+  
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('五边形外角和', cx, 30);
+  
+  // 五边形
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(vertices[0].x, vertices[0].y);
+  for (let i = 1; i < 5; i++) ctx.lineTo(vertices[i].x, vertices[i].y);
+  ctx.closePath();
+  ctx.stroke();
+  
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = '#e8eaed';
+    ctx.beginPath();
+    ctx.arc(vertices[i].x, vertices[i].y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e8eaed';
+    ctx.font = '13px sans-serif';
+    ctx.fillText(String.fromCharCode(65 + i), 
+      vertices[i].x + 18 * Math.cos(angles[i]), 
+      vertices[i].y + 18 * Math.sin(angles[i]));
+  }
+  
+  // 画所有外角
+  for (let i = 0; i < 5; i++) {
+    const pos = getPosition(i, currentStage, t);
+    
+    const eIn = edgeAngles[(i + 4) % 5];
+    const sweep = exteriorAngles[i];
+    
+    ctx.fillStyle = colors[i] + '55';
+    ctx.strokeStyle = colors[i];
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+    ctx.arc(pos.x, pos.y, arcR, eIn, eIn + sweep, false);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    
+    const midAngle = eIn + sweep / 2;
+    const lr = arcR + 18;
+    ctx.fillStyle = colors[i];
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      Math.round(sweep * 180 / Math.PI) + '°',
+      pos.x + lr * Math.cos(midAngle),
+      pos.y + lr * Math.sin(midAngle)
+    );
+  }
+  
+  // 完成时画圆
+  if (currentStage >= TOTAL_STAGES) {
+    const vE = vertices[4];
+    ctx.strokeStyle = '#51cf66';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(vE.x, vE.y, arcR + 30, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#51cf66';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('360° 完整圆！', vE.x, vE.y - arcR - 45);
+  }
+  
+  // 累计角度：所有5个外角
+  let accumDeg = 0;
+  for (let i = 0; i < 5; i++) accumDeg += exteriorAngles[i];
+  // 根据进度计算：已完整移动的阶段包含哪些角
+  let displayedDeg = 0;
+  for (let i = 0; i <= Math.min(currentStage, TOTAL_STAGES - 1); i++) {
+    displayedDeg += exteriorAngles[i];
+  }
+  if (currentStage < TOTAL_STAGES) {
+    displayedDeg += exteriorAngles[currentStage] * t;
+  } else {
+    displayedDeg = accumDeg; // 全部完成
+  }
+  
+  const displayStage = Math.min(currentStage + (t > 0 ? 1 : 0), TOTAL_STAGES);
+  document.getElementById('stepLabel').textContent = displayStage + ' / ' + TOTAL_STAGES;
+  document.getElementById('totalLabel').textContent = Math.round(displayedDeg * 180 / Math.PI) + '°';
+  
+  let infoHTML = '';
+  for (let i = 0; i < 5; i++) {
+    infoHTML += `<span class="angle-item">
+      <span class="angle-dot" style="background-color:${colors[i]};"></span>
+      角${i+1}: ${Math.round(exteriorAngles[i] * 180 / Math.PI)}°
+    </span>`;
+  }
+  document.getElementById('angleInfo').innerHTML = infoHTML;
+  
+  if (currentStage >= TOTAL_STAGES) {
+    document.getElementById('resultText').textContent = '🌟 五个外角整体逐一拼接，形成完整圆！外角和 = 360°';
+  } else {
+    document.getElementById('resultText').textContent = '';
+  }
+}
+
+document.getElementById('slider').addEventListener('input', draw);
+draw();
+</script>
+
+</body>
+</html>

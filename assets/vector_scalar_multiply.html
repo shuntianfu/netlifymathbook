@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>向量数乘</title>
+    <style>
+        body {
+            background: #1a1a2e;
+            color: #eee;
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        canvas {
+            border: 1px solid #444;
+            border-radius: 12px;
+            background: #0d1117;
+        }
+        .info {
+            margin-top: 10px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .stat {
+            background: #16213e;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+        .explanation {
+            background: #1e3a5f;
+            border-radius: 8px;
+            padding: 10px 18px;
+            margin-top: 12px;
+            max-width: 550px;
+            font-size: 15px;
+            color: #8cb4ff;
+        }
+        input[type="range"] {
+            vertical-align: middle;
+            width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <h1>向量数乘 k·a</h1>
+    <p>a = (2, 1)。拖动滑块改变 k，观察向量的伸缩与反向。</p>
+    <canvas id="canvas" width="600" height="500"></canvas>
+    <div class="info">
+        <span class="stat">a = (2, 1)</span>
+        <span class="stat" id="statK">k = 1.0</span>
+        <span class="stat" id="statResult">k·a = (2.0, 1.0)</span>
+    </div>
+    <div class="explanation" id="explanation">k = 1.0：原向量，不伸缩。</div>
+    <div>
+        <label style="font-size: 16px;">
+            k = <span id="kLabel">1.0</span>
+            <input type="range" id="kSlider" min="-30" max="30" value="10" step="1" oninput="onSliderChange(this.value)">
+        </label>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            const W = 600, H = 500;
+
+            const ox = W / 2, oy = H / 2;
+            const scale = 50;
+
+            const a = { x: 2, y: 1 };
+
+            let k = 1.0;
+
+            function toCanvas(v) {
+                return { x: ox + v.x * scale, y: oy - v.y * scale };
+            }
+
+            function drawGrid() {
+                ctx.strokeStyle = '#2a2a3a'; ctx.lineWidth = 0.5;
+                for (let x = ox % scale; x < W; x += scale) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+                }
+                for (let y = oy % scale; y < H; y += scale) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+                }
+                ctx.strokeStyle = '#888'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, H); ctx.stroke();
+                ctx.fillStyle = '#888';
+                ctx.beginPath(); ctx.moveTo(W - 10, oy); ctx.lineTo(W - 17, oy - 4); ctx.lineTo(W - 17, oy + 4); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(ox, 10); ctx.lineTo(ox - 4, 17); ctx.lineTo(ox + 4, 17); ctx.fill();
+            }
+
+            function drawArrow(x1, y1, x2, y2, color, label, alpha = 1, lineWidth = 2.5) {
+                const dx = x2 - x1, dy = y2 - y1;
+                const len = Math.sqrt(dx * dx + dy * dy);
+                if (len < 2) return;
+
+                ctx.globalAlpha = alpha;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                const arrowSize = 12;
+                const angle = Math.atan2(dy, dx);
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2 - arrowSize * Math.cos(angle - 0.5), y2 - arrowSize * Math.sin(angle - 0.5));
+                ctx.lineTo(x2 - arrowSize * Math.cos(angle + 0.5), y2 - arrowSize * Math.sin(angle + 0.5));
+                ctx.closePath();
+                ctx.fill();
+
+                if (label) {
+                    const midX = (x1 + x2) / 2, midY = (y1 + y2) / 2;
+                    const perpX = -dy / len * 18, perpY = dx / len * 18;
+                    ctx.fillStyle = color;
+                    ctx.font = 'bold 14px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(label, midX + perpX, midY + perpY);
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            function drawDashedArrow(x1, y1, x2, y2, color) {
+                const dx = x2 - x1, dy = y2 - y1;
+                const len = Math.sqrt(dx * dx + dy * dy);
+                if (len < 2) return;
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const arrowSize = 10;
+                const angle = Math.atan2(dy, dx);
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2 - arrowSize * Math.cos(angle - 0.5), y2 - arrowSize * Math.sin(angle - 0.5));
+                ctx.lineTo(x2 - arrowSize * Math.cos(angle + 0.5), y2 - arrowSize * Math.sin(angle + 0.5));
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+                drawGrid();
+
+                const ka = { x: k * a.x, y: k * a.y };
+                const aEnd = toCanvas(a);
+                const kaEnd = toCanvas(ka);
+                const origin = { x: ox, y: oy };
+
+                // 整数 k 时，展示重复平移
+                if (Number.isInteger(k) && k > 1 && k <= 6) {
+                    // 画中间的分段
+                    for (let i = 1; i < k; i++) {
+                        const segEnd = toCanvas({ x: i * a.x, y: i * a.y });
+                        const segStart = toCanvas({ x: (i-1) * a.x, y: (i-1) * a.y });
+                        // 小标记点
+                        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                        ctx.beginPath();
+                        ctx.arc(segEnd.x, segEnd.y, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                        if (i < k) {
+                            // 半透明的分段向量
+                            drawArrow(segStart.x, segStart.y, segEnd.x, segEnd.y, '#88aaff', '', 0.4, 1.5);
+                        }
+                    }
+                    drawArrow(ox, oy, aEnd.x, aEnd.y, '#88aaff', 'a', 0.5, 2);
+                } else if (Number.isInteger(k) && k < 0 && k >= -5) {
+                    // 负整数：画反向分段
+                    const absK = Math.abs(k);
+                    for (let i = 1; i <= absK; i++) {
+                        const segEnd = toCanvas({ x: -i * a.x, y: -i * a.y });
+                        const segStart = toCanvas({ x: -(i-1) * a.x, y: -(i-1) * a.y });
+                        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                        ctx.beginPath();
+                        ctx.arc(segEnd.x, segEnd.y, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                        if (i < absK) {
+                            drawArrow(segStart.x, segStart.y, segEnd.x, segEnd.y, '#ff6666', '', 0.4, 1.5);
+                        }
+                    }
+                    drawArrow(ox, oy, aEnd.x, aEnd.y, '#88aaff', 'a', 0.5, 2);
+                } else {
+                    // 非整数或超出范围：画原始 a 半透明
+                    drawArrow(ox, oy, aEnd.x, aEnd.y, '#88aaff', 'a', 0.4, 2);
+                }
+
+                // 结果向量 k·a
+                let resultColor = '#ffaa00';
+                if (k < 0) resultColor = '#ff6666';
+                if (Math.abs(k) < 1 && k !== 0) resultColor = '#ffaa00';
+                drawArrow(ox, oy, kaEnd.x, kaEnd.y, resultColor, k === 0 ? '' : 'k·a', 1, 3);
+
+                // k = 0 时显示原点标记
+                if (k === 0) {
+                    ctx.fillStyle = '#ffaa00';
+                    ctx.beginPath();
+                    ctx.arc(ox, oy, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffaa00';
+                    ctx.font = 'bold 14px sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('k·a = (0, 0)', ox + 15, oy - 10);
+                }
+
+                // 原点
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(ox, oy, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 更新统计
+                document.getElementById('statK').textContent = 'k = ' + k.toFixed(1);
+                document.getElementById('statResult').textContent = 'k·a = (' + ka.x.toFixed(1) + ', ' + ka.y.toFixed(1) + ')';
+                document.getElementById('kLabel').textContent = k.toFixed(1);
+
+                // 解释
+                let explanation = '';
+                if (k === 0) explanation = 'k = 0：零向量，缩成一个点。';
+                else if (k === 1) explanation = 'k = 1：原向量，不伸缩。';
+                else if (k > 1) explanation = 'k > 1：向量伸长，方向不变。长度变为原来的 ' + k.toFixed(1) + ' 倍。';
+                else if (k > 0 && k < 1) explanation = '0 < k < 1：向量缩短，方向不变。长度变为原来的 ' + k.toFixed(1) + ' 倍。';
+                else if (k < 0) explanation = 'k < 0：向量反向，长度变为原来的 ' + Math.abs(k).toFixed(1) + ' 倍。';
+                document.getElementById('explanation').textContent = explanation;
+            }
+
+            window.onSliderChange = function(val) {
+                k = parseInt(val) / 10;
+                draw();
+            };
+
+            draw();
+        })();
+    </script>
+</body>
+</html>

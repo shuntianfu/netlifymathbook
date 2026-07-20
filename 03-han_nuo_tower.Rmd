@@ -21,10 +21,15 @@
 
 - 把所有圆盘从最左边移到最右边
 
-
-<div style="text-align: center; margin: 20px 0;">
-<iframe scrolling="no" title="Tower of Hanoi" src="https://www.geogebra.org/material/iframe/id/qp5eym9s/width/750/height/550/border/888888/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/true/ctl/false" width="750px" height="550px" style="border:0px;"> </iframe>
-</div>
+```{r hanoi-game-hanoi, echo=FALSE}
+htmltools::tags$iframe(
+  src = "assets/hanoi_tower.html",
+  width = "100%",
+  height = "750px",
+  frameborder = "0",
+  style = "border-radius: 12px; transform: scale(0.85); transform-origin: top left;"
+)
+```
 
 **玩法说明：**
 
@@ -89,7 +94,7 @@
 | 1 | $1$ | ------ |
 | 2 | $3$  | $3 - 2 = 1$ |
 | 3 | $7$  | $7 - 3 = 4 = 2^2$ |
-| 4 | $15$ | $15 - 7 = 8 = 3^3$ |
+| 4 | $15$ | $15 - 7 = 8 = 2^3$ |
 | 5 | $31$ | $31 -15 = 16 = 2^4$ |
 
 从1个盘到2个盘，步数从1变成3——**增加了2步**。
@@ -159,7 +164,190 @@ $$S_n = 2^n - 1$$
 
 这就是你的发现——从拖拽圆盘，到发现规律，再把它表达成一个数学公式。
 
-我们还可以从
+\section*{从递推公式到通项公式}
+
+已知汉诺塔的递推公式：
+\[
+S_1 = 1,\quad S_n = 2S_{n-1} + 1\;(n \geq 2)
+\]
+
+如何得到通项公式 \(S_n = 2^n - 1\)？这里介绍三种方法。
+
+\subsection*{方法一：观察规律（适合初学者）}
+
+先计算前几项：
+
+\[
+\begin{aligned}
+S_1 &= 1 \\
+S_2 &= 2 \times 1 + 1 = 3 \\
+S_3 &= 2 \times 3 + 1 = 7 \\
+S_4 &= 2 \times 7 + 1 = 15 \\
+S_5 &= 2 \times 15 + 1 = 31
+\end{aligned}
+\]
+
+将结果与 \(2^n\) 对比：
+
+\[
+\begin{array}{c|ccccc}
+n & 1 & 2 & 3 & 4 & 5 \\
+\hline
+2^n & 2 & 4 & 8 & 16 & 32 \\
+S_n & 1 & 3 & 7 & 15 & 31 \\
+\hline
+\text{差值} & 1 & 1 & 1 & 1 & 1
+\end{array}
+\]
+
+发现规律：
+\[
+S_n = 2^n - 1
+\]
+
+这个猜想可以用数学归纳法严格证明（见下一节）。
+
+\subsection*{方法二：凑等比数列（巧妙优雅）}
+
+递推公式两边同时 \(+1\)：
+
+\[
+\begin{aligned}
+S_n &= 2S_{n-1} + 1 \\[4pt]
+S_n + 1 &= 2S_{n-1} + 2 \\[4pt]
+S_n + 1 &= 2(S_{n-1} + 1)
+\end{aligned}
+\]
+
+令 \(T_n = S_n + 1\)，则：
+
+\[
+T_n = 2\,T_{n-1},\quad T_1 = S_1 + 1 = 2
+\]
+
+\(\{T_n\}\) 是等比数列！直接写出通项：
+
+\[
+T_n = T_1 \cdot 2^{n-1} = 2 \cdot 2^{n-1} = 2^n
+\]
+
+代回 \(T_n = S_n + 1\)：
+
+\[
+S_n + 1 = 2^n \quad\Rightarrow\quad S_n = 2^n - 1
+\]
+\subsection*{图示法推导 \(T_n\)}
+
+递推关系 \(T_n = 2T_{n-1}\)，反复展开：
+
+\[
+\begin{aligned}
+T_{\color{blue}n} &= 2^{\color{red}1} \cdot T_{\color{red}{n-1}}
+                    && {\color{blue}n} = {\color{red}1} + {\color{red}{(n-1)}} \\[6pt]
+T_{\color{blue}n} &= 2^{\color{red}2} \cdot T_{\color{red}{n-2}}
+                    && {\color{blue}n} = {\color{red}2} + {\color{red}{(n-2)}} \\[6pt]
+T_{\color{blue}n} &= 2^{\color{red}3} \cdot T_{\color{red}{n-3}}
+                    && {\color{blue}n} = {\color{red}3} + {\color{red}{(n-3)}} \\[6pt]
+&\;\vdots \\[6pt]
+T_{\color{blue}n} &= 2^{\color{red}{n-1}} \cdot T_{\color{red}1}
+                    && {\color{blue}n} = {\color{red}{(n-1)}} + {\color{red}1}
+\end{aligned}
+\]
+
+\medskip
+$\textbf{规律：}$ 每一步中，$\color{blue}{n} = \color{red}{\text{指数}} + \color{red}{\text{下标}}$，和始终不变。
+
+当指数增加到 \(n-1\) 时，下标恰好降到 \(1\)。代入 \(T_1 = 2\)：
+
+\[
+T_{\color{blue}n} = 2^{\color{red}{n-1}} \cdot T_{\color{red}{1}} = 2^{n-1} \cdot 2 = 2^n
+\]
+
+\[
+\boxed{S_n = T_n - 1 = 2^n - 1}
+\]
+
+
+```{r power_index_game, echo=FALSE}
+htmltools::tags$iframe(
+  src = "assets/power_index_game.html",
+  width = "100%",
+  height = "550px",
+  frameborder = "0",
+  style = "border-radius: 12px;"
+)
+```
+
+
+\medskip
+\textbf{思考}：为什么是 \(+1\)？因为 \(S_n + 1 = 2(S_{n-1} + 1)\) 中，两边括号里的常数要一致，所以设 \(S_n + c = 2(S_{n-1} + c)\)，解出 \(c = 1\)。
+
+\subsection*{方法三：层层展开（直观理解）}
+
+把 \(S_{n-1}\) 用 \(S_{n-2}\) 表示，反复代入：
+
+\[
+\begin{aligned}
+S_n &= 2S_{n-1} + 1 \\
+    &= 2(2S_{n-2} + 1) + 1 \\
+    &= 2^2 S_{n-2} + 2 + 1 \\
+    &= 2^2(2S_{n-3} + 1) + 2 + 1 \\
+    &= 2^3 S_{n-3} + 2^2 + 2 + 1 \\
+    &\;\vdots \\
+    &= 2^{n-1}S_1 + \underbrace{2^{n-2} + 2^{n-3} + \cdots + 2 + 1}_{\text{等比数列求和}}
+\end{aligned}
+\]
+
+代入 \(S_1 = 1\)，并利用等比数列求和公式：
+
+\[
+\begin{aligned}
+S_n &= 2^{n-1} \cdot 1 + (2^{n-1} - 1) \\
+    &= 2^{n-1} + 2^{n-1} - 1 \\
+    &= 2 \cdot 2^{n-1} - 1 \\
+    &= 2^n - 1
+\end{aligned}
+\]
+
+\subsection*{数学归纳法证明}
+
+最后，用数学归纳法严格证明 \(S_n = 2^n - 1\) 对任意正整数 \(n\) 成立。
+
+\begin{enumerate}
+\item[①] \textbf{奠基}：\(n = 1\) 时，
+          \(S_1 = 1 = 2^1 - 1\)，成立。
+
+\item[②] \textbf{归纳假设}：假设 \(n = k\) 时成立，即 \(S_k = 2^k - 1\)。
+
+\item[③] \textbf{归纳递推}：证 \(n = k+1\) 时也成立。
+          \[
+          \begin{aligned}
+          S_{k+1} &= 2S_k + 1 \quad\text{(递推公式)} \\
+                  &= 2(2^k - 1) + 1 \quad\text{(代入归纳假设)} \\
+                  &= 2^{k+1} - 2 + 1 \\
+                  &= 2^{k+1} - 1
+          \end{aligned}
+          \]
+          成立。
+\end{enumerate}
+
+由数学归纳法，\(S_n = 2^n - 1\) 对所有正整数 \(n\) 成立。\hfill\(\blacksquare\)
+
+\subsection*{小结}
+
+\begin{center}
+\begin{tabular}{c|c}
+\toprule
+\textbf{方法} & \textbf{本质} \\
+\midrule
+观察 + 归纳法 & 先猜后证，最严谨 \\
+凑等比数列  & 技巧性强，一步到位 \\
+层层展开    & 直观理解，需要求和公式 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+三种方法殊途同归，核心都是利用递推公式 \(S_n = 2S_{n-1} + 1\) 推导出通项 \(S_n = 2^n - 1\)。
 
 ## 回到传说
 

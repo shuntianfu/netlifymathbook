@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多边形外角和 - Exterior Angle Sum</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 25px 30px;
+    width: 100%;
+    max-width: 780px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 28px; color: #ffd700; font-weight: bold; margin-bottom: 5px; }
+  .subtitle { font-size: 13px; color: #6b7180; margin-bottom: 12px; }
+  
+  canvas { display: block; margin: 0 auto; border-radius: 10px; background-color: #1e2130; }
+  
+  .controls {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center;
+    margin-top: 15px;
+  }
+  
+  .slider-wrap {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    background-color: #1e2130; border-radius: 8px; padding: 12px 20px; border-left: 4px solid #ffd700;
+    flex: 1; min-width: 250px;
+  }
+  .slider-wrap label { color: #e8eaed; font-weight: bold; font-size: 14px; white-space: nowrap; }
+  .slider-wrap span { color: #ffd700; font-family: 'Courier New', monospace; font-size: 18px; min-width: 45px; text-align: center; }
+  input[type="range"] { flex: 1; accent-color: #ffd700; cursor: pointer; }
+  
+  .btn-group {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    background-color: #1e2130; border-radius: 8px; padding: 10px 15px;
+  }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 8px 14px; border-radius: 6px;
+    cursor: pointer; font-size: 13px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.active { background-color: #ffd700; color: #1c1f2b; border-color: #ffd700; font-weight: bold; }
+  
+  .angle-info { display: flex; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .angle-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
+  .angle-item { font-size: 12px; color: #c8ccd4; font-family: 'Courier New', monospace; }
+  .result-text { font-size: 20px; font-weight: bold; color: #51cf66; margin-top: 8px; min-height: 28px; }
+
+  @media (max-width: 600px) { .game { padding: 15px; } canvas { width: 100%; height: auto; } }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">🔷 多边形的外角和</div>
+  <div class="subtitle">任意凸多边形，外角拼接后始终是 360°</div>
+  
+  <canvas id="canvas" width="720" height="500"></canvas>
+  
+  <div class="controls">
+    <div class="btn-group" id="sideButtons">
+      <button data-n="3">三角形</button>
+      <button data-n="4">四边形</button>
+      <button data-n="5" class="active">五边形</button>
+      <button data-n="6">六边形</button>
+      <button data-n="7">七边形</button>
+      <button data-n="8">八边形</button>
+    </div>
+    <button onclick="randomize()" style="white-space:nowrap;">🎲 换形状</button>
+  </div>
+  
+  <div class="slider-wrap">
+    <label>拼合：</label>
+    <span id="stepLabel">0 / 4</span>
+    <input type="range" id="slider" min="0" max="100" step="1" value="0">
+    <span id="totalLabel" style="color:#51cf66;">0°</span>
+  </div>
+  
+  <div class="angle-info" id="angleInfo"></div>
+  <div class="result-text" id="resultText"></div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 720, H = 500;
+
+let nSides = 5;
+let vertices = [];
+let exteriorAngles = [];
+let edgeAngles = [];
+
+const colors = [
+  '#ff6b6b', '#ff922b', '#ffd700', '#51cf66', '#00d4ff',
+  '#da77f2', '#74c0fc', '#ffa8a8'
+];
+
+const arcR = 32;
+
+function isConvex() {
+  let sign = 0;
+  for (let i = 0; i < nSides; i++) {
+    const j = (i + 1) % nSides;
+    const k = (i + 2) % nSides;
+    const cross = (vertices[j].x - vertices[i].x) * (vertices[k].y - vertices[j].y) -
+                  (vertices[j].y - vertices[i].y) * (vertices[k].x - vertices[j].x);
+    if (Math.abs(cross) < 1) continue;
+    if (sign === 0) sign = cross > 0 ? 1 : -1;
+    else if (cross > 0 && sign < 0) return false;
+    else if (cross < 0 && sign > 0) return false;
+  }
+  return true;
+}
+
+function generatePolygon() {
+  const cx = 350, cy = 270, R = 125;
+  let attempts = 0;
+  
+  do {
+    vertices = [];
+    const angleShift = (Math.random() - 0.5) * 0.5;
+    for (let i = 0; i < nSides; i++) {
+      const angle = -Math.PI / 2 + angleShift + i * 2 * Math.PI / nSides;
+      const r = R + (Math.random() - 0.5) * 60;
+      vertices.push({ x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) });
+    }
+    attempts++;
+  } while (!isConvex() && attempts < 50);
+  
+  // 边方向
+  edgeAngles = [];
+  for (let i = 0; i < nSides; i++) {
+    const j = (i + 1) % nSides;
+    edgeAngles.push(Math.atan2(vertices[j].y - vertices[i].y, vertices[j].x - vertices[i].x));
+  }
+  
+  // 外角：和正五边形那次一样的逻辑
+  exteriorAngles = [];
+  for (let i = 0; i < nSides; i++) {
+    const eOut = edgeAngles[i];
+    const eIn = edgeAngles[(i - 1 + nSides) % nSides];
+    let sweep = eOut - eIn;
+    while (sweep < 0) sweep += 2 * Math.PI;
+    while (sweep >= 2 * Math.PI) sweep -= 2 * Math.PI;
+    if (sweep > Math.PI) sweep = 2 * Math.PI - sweep;
+    exteriorAngles.push(sweep);
+  }
+}
+
+function randomize() {
+  generatePolygon();
+  document.getElementById('slider').value = 0;
+  draw();
+}
+
+function setSides(n) {
+  nSides = n;
+  document.querySelectorAll('#sideButtons button').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.n) === n);
+  });
+  generatePolygon();
+  document.getElementById('slider').value = 0;
+  draw();
+}
+
+document.querySelectorAll('#sideButtons button').forEach(btn => {
+  btn.addEventListener('click', () => setSides(parseInt(btn.dataset.n)));
+});
+
+function getPosition(angleIndex, stage, t) {
+  if (angleIndex === 0) {
+    return { x: vertices[0].x, y: vertices[0].y };
+  }
+  if (stage < 0) {
+    return { x: vertices[angleIndex].x, y: vertices[angleIndex].y };
+  }
+  if (stage >= nSides - 1) {
+    return { x: vertices[0].x, y: vertices[0].y };
+  }
+  if (angleIndex <= stage + 1) {
+    const fromV = stage + 1;
+    const toV = stage + 2;
+    if (toV >= nSides) {
+      const fv = vertices[fromV % nSides];
+      const tv = vertices[0];
+      return { x: fv.x + (tv.x - fv.x) * t, y: fv.y + (tv.y - fv.y) * t };
+    }
+    const fv = vertices[fromV];
+    const tv = vertices[toV];
+    return { x: fv.x + (tv.x - fv.x) * t, y: fv.y + (tv.y - fv.y) * t };
+  }
+  return { x: vertices[angleIndex].x, y: vertices[angleIndex].y };
+}
+
+function draw() {
+  const val = parseInt(document.getElementById('slider').value);
+  const progress = val / 100;
+  const actualStages = nSides - 1;
+  const continuousIndex = progress * actualStages;
+  const currentStage = Math.floor(continuousIndex);
+  const t = Math.min(continuousIndex - currentStage, 1);
+  
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${nSides}边形 — 外角和`, 360, 30);
+  
+  // 多边形
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(vertices[0].x, vertices[0].y);
+  for (let i = 1; i < nSides; i++) ctx.lineTo(vertices[i].x, vertices[i].y);
+  ctx.closePath();
+  ctx.stroke();
+  
+  for (let i = 0; i < nSides; i++) {
+    ctx.fillStyle = '#e8eaed';
+    ctx.beginPath();
+    ctx.arc(vertices[i].x, vertices[i].y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  
+  // 外角扇形
+  for (let i = 0; i < nSides; i++) {
+    const pos = getPosition(i, currentStage, t);
+    const eIn = edgeAngles[(i - 1 + nSides) % nSides];
+    const sweep = exteriorAngles[i];
+    
+    ctx.fillStyle = colors[i % colors.length] + '45';
+    ctx.strokeStyle = colors[i % colors.length];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+    ctx.arc(pos.x, pos.y, arcR, eIn, eIn + sweep, false);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    
+    const midAngle = eIn + sweep / 2;
+    const labelR = arcR + 22;
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      Math.round(sweep * 180 / Math.PI) + '°',
+      pos.x + labelR * Math.cos(midAngle),
+      pos.y + labelR * Math.sin(midAngle)
+    );
+  }
+  
+  // 完成时画圆
+  if (currentStage >= actualStages) {
+    ctx.strokeStyle = '#51cf66';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(vertices[0].x, vertices[0].y, arcR + 25, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#51cf66';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('360° 完整圆！', vertices[0].x, vertices[0].y - arcR - 35);
+  }
+  
+  const totalDeg = Math.round(exteriorAngles.reduce((a, b) => a + b, 0) * 180 / Math.PI);
+  let displayedDeg = 0;
+  if (currentStage >= actualStages) {
+    displayedDeg = totalDeg;
+  } else {
+    displayedDeg = Math.round(totalDeg * (continuousIndex / actualStages));
+  }
+  
+  document.getElementById('stepLabel').textContent = 
+    Math.min(currentStage + (t > 0 ? 1 : 0), actualStages) + ' / ' + actualStages;
+  document.getElementById('totalLabel').textContent = displayedDeg + '°';
+  
+  let infoHTML = '';
+  for (let i = 0; i < nSides; i++) {
+    infoHTML += `<span class="angle-item">
+      <span class="angle-dot" style="background-color:${colors[i % colors.length]};"></span>
+      ${Math.round(exteriorAngles[i] * 180 / Math.PI)}°
+    </span>`;
+  }
+  document.getElementById('angleInfo').innerHTML = infoHTML;
+  
+  if (currentStage >= actualStages) {
+    document.getElementById('resultText').textContent = 
+      `🌟 ${nSides}边形外角和 = 360°！任意凸多边形都成立`;
+  } else {
+    document.getElementById('resultText').textContent = '';
+  }
+}
+
+document.getElementById('slider').addEventListener('input', draw);
+
+generatePolygon();
+draw();
+</script>
+
+</body>
+</html>

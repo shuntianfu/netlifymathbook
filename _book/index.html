@@ -23,7 +23,7 @@
 <meta name="author" content="张" />
 
 
-<meta name="date" content="2026-07-17" />
+<meta name="date" content="2026-07-19" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -52,6 +52,14 @@
 <link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
 <link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
 <script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<link href="libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.12.0/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
 
 
 <style type="text/css">
@@ -124,28 +132,6 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
   
   div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 </style>
-<style type="text/css">
-/* Used with Pandoc 2.11+ new --citeproc when CSL is used */
-div.csl-bib-body { }
-div.csl-entry {
-  clear: both;
-}
-.hanging div.csl-entry {
-  margin-left:2em;
-  text-indent:-2em;
-}
-div.csl-left-margin {
-  min-width:2em;
-  float:left;
-}
-div.csl-right-inline {
-  margin-left:2em;
-  padding-left:1em;
-}
-div.csl-indent {
-  margin-left: 2em;
-}
-</style>
 
 <link rel="stylesheet" href="style.css" type="text/css" />
 </head>
@@ -173,6 +159,7 @@ div.csl-indent {
 </ul></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#%E5%86%AF%E8%AF%BA%E4%BE%9D%E6%9B%BC%E7%9A%84%E4%B8%80%E4%B8%AA%E7%9C%9F%E7%9B%B8"><i class="fa fa-check"></i>冯·诺依曼的一个真相</a></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#%E8%BF%99%E6%9C%AC%E4%B9%A6%E8%83%BD%E7%BB%99%E4%BD%A0%E4%BB%80%E4%B9%88"><i class="fa fa-check"></i>这本书能给你什么</a></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#%E5%AF%B9%E6%95%99%E8%82%B2%E7%9A%84%E5%86%8D%E6%80%9D%E8%80%83"><i class="fa fa-check"></i>对教育的再思考</a></li>
 <li class="chapter" data-level="" data-path="index.html"><a href="index.html#%E6%9C%80%E5%90%8E"><i class="fa fa-check"></i>最后</a></li>
 </ul></li>
 <li class="chapter" data-level="" data-path="内容简介.html"><a href="内容简介.html"><i class="fa fa-check"></i>内容简介</a>
@@ -191,40 +178,70 @@ div.csl-indent {
 <li class="chapter" data-level="0.7" data-path="内容简介.html"><a href="内容简介.html#%E4%BD%A0%E9%9C%80%E8%A6%81%E4%BB%80%E4%B9%88"><i class="fa fa-check"></i><b>0.7</b> 你需要什么</a></li>
 <li class="chapter" data-level="" data-path="内容简介.html"><a href="内容简介.html#%E6%B8%A9%E9%A6%A8%E6%8F%90%E7%A4%BA"><i class="fa fa-check"></i>温馨提示</a></li>
 </ul></li>
-<li class="chapter" data-level="1" data-path="汉诺塔.html"><a href="汉诺塔.html"><i class="fa fa-check"></i><b>1</b> 汉诺塔</a>
+<li class="chapter" data-level="1" data-path="进制.html"><a href="进制.html"><i class="fa fa-check"></i><b>1</b> 进制</a>
 <ul>
-<li class="chapter" data-level="1.1" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E6%9D%A5%E8%87%AA%E5%8F%A4%E8%80%81%E4%BC%A0%E8%AF%B4%E7%9A%84%E6%B8%B8%E6%88%8F"><i class="fa fa-check"></i><b>1.1</b> 一个来自古老传说的游戏</a></li>
-<li class="chapter" data-level="1.2" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%85%88%E7%8E%A9%E8%B5%B7%E6%9D%A5"><i class="fa fa-check"></i><b>1.2</b> 先玩起来</a></li>
-<li class="chapter" data-level="1.3" data-path="汉诺塔.html"><a href="汉诺塔.html#%E8%AE%B0%E5%BD%95%E4%BD%A0%E7%9A%84%E5%8F%91%E7%8E%B0"><i class="fa fa-check"></i><b>1.3</b> 记录你的发现</a></li>
-<li class="chapter" data-level="1.4" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%AD%A5%E6%95%B0%E8%A1%A8%E9%87%8C%E7%9A%84%E7%A7%98%E5%AF%86"><i class="fa fa-check"></i><b>1.4</b> 步数表里的秘密</a></li>
-<li class="chapter" data-level="1.5" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%8F%90%E7%82%BC%E6%88%90%E6%95%B0%E5%AD%A6%E8%A1%A8%E8%BE%BE-1"><i class="fa fa-check"></i><b>1.5</b> 提炼成数学表达</a></li>
-<li class="chapter" data-level="1.6" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%9B%9E%E5%88%B0%E4%BC%A0%E8%AF%B4"><i class="fa fa-check"></i><b>1.6</b> 回到传说</a></li>
-<li class="chapter" data-level="1.7" data-path="汉诺塔.html"><a href="汉诺塔.html#%E9%80%92%E5%BD%92%E6%80%9D%E7%BB%B4%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E5%9B%A0"><i class="fa fa-check"></i><b>1.7</b> 递归思维——计算机的“基因”</a></li>
-<li class="chapter" data-level="1.8" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF"><i class="fa fa-check"></i><b>1.8</b> 你走过的路</a></li>
-<li class="chapter" data-level="1.9" data-path="汉诺塔.html"><a href="汉诺塔.html#%E7%BB%83%E4%B9%A0%E9%A2%98"><i class="fa fa-check"></i><b>1.9</b> 练习题</a></li>
-<li class="chapter" data-level="1.10" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AE%A9%E8%AF%81%E6%98%8E%E5%83%8F%E5%A4%9A%E7%B1%B3%E8%AF%BA%E9%AA%A8%E7%89%8C"><i class="fa fa-check"></i><b>1.10</b> 数学归纳法——让证明像多米诺骨牌</a>
+<li class="chapter" data-level="1.1" data-path="进制.html"><a href="进制.html#%E4%BA%8C%E8%BF%9B%E5%88%B6"><i class="fa fa-check"></i><b>1.1</b> 二进制</a>
 <ul>
-<li class="chapter" data-level="1.10.1" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BB%80%E4%B9%88%E6%98%AF%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95"><i class="fa fa-check"></i><b>1.10.1</b> 什么是数学归纳法？</a></li>
-<li class="chapter" data-level="1.10.2" data-path="汉诺塔.html"><a href="汉诺塔.html#%E7%94%A8%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AF%81%E6%98%8E%E6%B1%89%E8%AF%BA%E5%A1%94%E5%85%AC%E5%BC%8F"><i class="fa fa-check"></i><b>1.10.2</b> 用归纳法证明汉诺塔公式</a></li>
-<li class="chapter" data-level="1.10.3" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E5%8F%AF%E9%9D%A0%E7%9A%84"><i class="fa fa-check"></i><b>1.10.3</b> 归纳法为什么是可靠的？</a></li>
-<li class="chapter" data-level="1.10.4" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95-vs-%E9%80%92%E6%8E%A8%E5%85%AC%E5%BC%8F"><i class="fa fa-check"></i><b>1.10.4</b> 归纳法 vs 递推公式</a></li>
-<li class="chapter" data-level="1.10.5" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E5%B8%B8%E8%A7%81%E7%9A%84%E8%AF%AF%E8%A7%A3"><i class="fa fa-check"></i><b>1.10.5</b> 一个常见的误解</a></li>
+<li class="chapter" data-level="1.1.1" data-path="进制.html"><a href="进制.html#%E9%A2%84%E5%A4%87%E7%9F%A5%E8%AF%86"><i class="fa fa-check"></i><b>1.1.1</b> 预备知识</a></li>
+<li class="chapter" data-level="1.1.2" data-path="进制.html"><a href="进制.html#%E6%8C%87%E6%95%B0-23"><i class="fa fa-check"></i><b>1.1.2</b> 指数 <span class="math inline">\(2^3\)</span></a></li>
+<li class="chapter" data-level="1.1.3" data-path="进制.html"><a href="进制.html#%E4%BA%8C%E8%BF%9B%E5%88%B6%E5%B7%A5%E5%8E%82%E6%B3%95%E5%88%99"><i class="fa fa-check"></i><b>1.1.3</b> 二进制工厂法则</a></li>
+<li class="chapter" data-level="1.1.4" data-path="进制.html"><a href="进制.html#%E5%B1%95%E5%BC%80%E8%BF%87%E7%A8%8B"><i class="fa fa-check"></i><b>1.1.4</b> 展开过程</a></li>
+<li class="chapter" data-level="1.1.5" data-path="进制.html"><a href="进制.html#%E7%BB%93%E6%9E%9C"><i class="fa fa-check"></i><b>1.1.5</b> 结果</a></li>
+<li class="chapter" data-level="1.1.6" data-path="进制.html"><a href="进制.html#%E6%A1%86%E7%9A%84%E5%A4%A7%E5%B0%8F"><i class="fa fa-check"></i><b>1.1.6</b> 框的大小</a></li>
+<li class="chapter" data-level="1.1.7" data-path="进制.html"><a href="进制.html#%E6%AF%8F%E6%AD%A5%E6%80%8E%E4%B9%88%E7%AE%97"><i class="fa fa-check"></i><b>1.1.7</b> 每步怎么算</a></li>
+<li class="chapter" data-level="1.1.8" data-path="进制.html"><a href="进制.html#%E4%B8%BE%E4%B8%AA%E4%BE%8B%E5%AD%90"><i class="fa fa-check"></i><b>1.1.8</b> 举个例子</a></li>
+<li class="chapter" data-level="1.1.9" data-path="进制.html"><a href="进制.html#%E7%9A%84%E5%B1%95%E5%BC%80%E5%B8%A6%E8%AE%A1%E7%AE%97"><i class="fa fa-check"></i><b>1.1.9</b> 21 的展开（带计算）</a></li>
+<li class="chapter" data-level="1.1.10" data-path="进制.html"><a href="进制.html#%E4%BB%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E5%9B%9E%E5%88%B0%E5%8D%81%E8%BF%9B%E5%88%B6"><i class="fa fa-check"></i><b>1.1.10</b> 从二进制回到十进制</a></li>
+<li class="chapter" data-level="1.1.11" data-path="进制.html"><a href="进制.html#%E8%AE%A1%E7%AE%97"><i class="fa fa-check"></i><b>1.1.11</b> 计算</a></li>
 </ul></li>
-<li class="chapter" data-level="1.11" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF%E8%A1%A5%E5%85%85%E7%89%88"><i class="fa fa-check"></i><b>1.11</b> 你走过的路（补充版）</a></li>
-<li class="chapter" data-level="1.12" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E7%BB%83%E4%B9%A0%E9%A2%98"><i class="fa fa-check"></i><b>1.12</b> 归纳法练习题</a></li>
-<li class="chapter" data-level="1.13" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%9C%AC%E7%AB%A0%E5%B0%8F%E7%BB%93"><i class="fa fa-check"></i><b>1.13</b> 本章小结</a></li>
+<li class="chapter" data-level="1.2" data-path="进制.html"><a href="进制.html#%E4%B8%89%E8%BF%9B%E5%88%B6%E5%B7%A5%E5%8E%82%E6%B3%95%E5%88%99"><i class="fa fa-check"></i><b>1.2</b> 三进制工厂法则</a></li>
+<li class="chapter" data-level="1.3" data-path="进制.html"><a href="进制.html#%E5%B1%95%E5%BC%80%E8%BF%87%E7%A8%8B-1"><i class="fa fa-check"></i><b>1.3</b> 展开过程</a></li>
+<li class="chapter" data-level="1.4" data-path="进制.html"><a href="进制.html#%E7%BB%93%E6%9E%9C-1"><i class="fa fa-check"></i><b>1.4</b> 结果</a></li>
+<li class="chapter" data-level="1.5" data-path="进制.html"><a href="进制.html#%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6%E5%B7%A5%E5%8E%82%E6%B3%95%E5%88%99"><i class="fa fa-check"></i><b>1.5</b> 十六进制工厂法则</a></li>
+<li class="chapter" data-level="1.6" data-path="进制.html"><a href="进制.html#%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6%E4%B8%AD%E7%9A%84%E6%95%B0%E5%AD%97"><i class="fa fa-check"></i><b>1.6</b> 十六进制中的数字</a></li>
+<li class="chapter" data-level="1.7" data-path="进制.html"><a href="进制.html#%E5%B1%95%E5%BC%80%E8%BF%87%E7%A8%8B-2"><i class="fa fa-check"></i><b>1.7</b> 展开过程</a></li>
+<li class="chapter" data-level="1.8" data-path="进制.html"><a href="进制.html#%E7%BB%93%E6%9E%9C-2"><i class="fa fa-check"></i><b>1.8</b> 结果</a></li>
+<li class="chapter" data-level="1.9" data-path="进制.html"><a href="进制.html#%E8%BF%9B%E5%88%B6%E7%9A%84%E5%8A%A0%E6%B3%95"><i class="fa fa-check"></i><b>1.9</b> 进制的加法</a></li>
+<li class="chapter" data-level="1.10" data-path="进制.html"><a href="进制.html#%E8%BF%9B%E5%88%B6%E7%9A%84%E4%B9%98%E6%B3%95"><i class="fa fa-check"></i><b>1.10</b> 进制的乘法</a></li>
+<li class="chapter" data-level="1.11" data-path="进制.html"><a href="进制.html#math-example"><i class="fa fa-check"></i><b>1.11</b> math example</a></li>
 </ul></li>
-<li class="chapter" data-level="2" data-path="进制.html"><a href="进制.html"><i class="fa fa-check"></i><b>2</b> 进制</a>
+<li class="chapter" data-level="2" data-path="汉诺塔.html"><a href="汉诺塔.html"><i class="fa fa-check"></i><b>2</b> 汉诺塔</a>
 <ul>
-<li class="chapter" data-level="2.1" data-path="进制.html"><a href="进制.html#math-example"><i class="fa fa-check"></i><b>2.1</b> math example</a></li>
+<li class="chapter" data-level="2.1" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E6%9D%A5%E8%87%AA%E5%8F%A4%E8%80%81%E4%BC%A0%E8%AF%B4%E7%9A%84%E6%B8%B8%E6%88%8F"><i class="fa fa-check"></i><b>2.1</b> 一个来自古老传说的游戏</a></li>
+<li class="chapter" data-level="2.2" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%85%88%E7%8E%A9%E8%B5%B7%E6%9D%A5"><i class="fa fa-check"></i><b>2.2</b> 先玩起来</a></li>
+<li class="chapter" data-level="2.3" data-path="汉诺塔.html"><a href="汉诺塔.html#%E8%AE%B0%E5%BD%95%E4%BD%A0%E7%9A%84%E5%8F%91%E7%8E%B0"><i class="fa fa-check"></i><b>2.3</b> 记录你的发现</a></li>
+<li class="chapter" data-level="2.4" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%AD%A5%E6%95%B0%E8%A1%A8%E9%87%8C%E7%9A%84%E7%A7%98%E5%AF%86"><i class="fa fa-check"></i><b>2.4</b> 步数表里的秘密</a></li>
+<li class="chapter" data-level="2.5" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%8F%90%E7%82%BC%E6%88%90%E6%95%B0%E5%AD%A6%E8%A1%A8%E8%BE%BE-1"><i class="fa fa-check"></i><b>2.5</b> 提炼成数学表达</a></li>
+<li class="chapter" data-level="2.6" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%9B%9E%E5%88%B0%E4%BC%A0%E8%AF%B4"><i class="fa fa-check"></i><b>2.6</b> 回到传说</a></li>
+<li class="chapter" data-level="2.7" data-path="汉诺塔.html"><a href="汉诺塔.html#%E9%80%92%E5%BD%92%E6%80%9D%E7%BB%B4%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%9A%84%E5%9F%BA%E5%9B%A0"><i class="fa fa-check"></i><b>2.7</b> 递归思维——计算机的“基因”</a></li>
+<li class="chapter" data-level="2.8" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF"><i class="fa fa-check"></i><b>2.8</b> 你走过的路</a></li>
+<li class="chapter" data-level="2.9" data-path="汉诺塔.html"><a href="汉诺塔.html#%E7%BB%83%E4%B9%A0%E9%A2%98"><i class="fa fa-check"></i><b>2.9</b> 练习题</a></li>
+<li class="chapter" data-level="2.10" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AE%A9%E8%AF%81%E6%98%8E%E5%83%8F%E5%A4%9A%E7%B1%B3%E8%AF%BA%E9%AA%A8%E7%89%8C"><i class="fa fa-check"></i><b>2.10</b> 数学归纳法——让证明像多米诺骨牌</a>
+<ul>
+<li class="chapter" data-level="2.10.1" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BB%80%E4%B9%88%E6%98%AF%E6%95%B0%E5%AD%A6%E5%BD%92%E7%BA%B3%E6%B3%95"><i class="fa fa-check"></i><b>2.10.1</b> 什么是数学归纳法？</a></li>
+<li class="chapter" data-level="2.10.2" data-path="汉诺塔.html"><a href="汉诺塔.html#%E7%94%A8%E5%BD%92%E7%BA%B3%E6%B3%95%E8%AF%81%E6%98%8E%E6%B1%89%E8%AF%BA%E5%A1%94%E5%85%AC%E5%BC%8F"><i class="fa fa-check"></i><b>2.10.2</b> 用归纳法证明汉诺塔公式</a></li>
+<li class="chapter" data-level="2.10.3" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E5%8F%AF%E9%9D%A0%E7%9A%84"><i class="fa fa-check"></i><b>2.10.3</b> 归纳法为什么是可靠的？</a></li>
+<li class="chapter" data-level="2.10.4" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95-vs-%E9%80%92%E6%8E%A8%E5%85%AC%E5%BC%8F"><i class="fa fa-check"></i><b>2.10.4</b> 归纳法 vs 递推公式</a></li>
+<li class="chapter" data-level="2.10.5" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%B8%80%E4%B8%AA%E5%B8%B8%E8%A7%81%E7%9A%84%E8%AF%AF%E8%A7%A3"><i class="fa fa-check"></i><b>2.10.5</b> 一个常见的误解</a></li>
+</ul></li>
+<li class="chapter" data-level="2.11" data-path="汉诺塔.html"><a href="汉诺塔.html#%E4%BD%A0%E8%B5%B0%E8%BF%87%E7%9A%84%E8%B7%AF%E8%A1%A5%E5%85%85%E7%89%88"><i class="fa fa-check"></i><b>2.11</b> 你走过的路（补充版）</a></li>
+<li class="chapter" data-level="2.12" data-path="汉诺塔.html"><a href="汉诺塔.html#%E5%BD%92%E7%BA%B3%E6%B3%95%E7%BB%83%E4%B9%A0%E9%A2%98"><i class="fa fa-check"></i><b>2.12</b> 归纳法练习题</a></li>
+<li class="chapter" data-level="2.13" data-path="汉诺塔.html"><a href="汉诺塔.html#%E6%9C%AC%E7%AB%A0%E5%B0%8F%E7%BB%93"><i class="fa fa-check"></i><b>2.13</b> 本章小结</a></li>
 </ul></li>
 <li class="chapter" data-level="3" data-path="applications.html"><a href="applications.html"><i class="fa fa-check"></i><b>3</b> Applications</a>
 <ul>
 <li class="chapter" data-level="3.1" data-path="applications.html"><a href="applications.html#example-one"><i class="fa fa-check"></i><b>3.1</b> Example one</a></li>
 <li class="chapter" data-level="3.2" data-path="applications.html"><a href="applications.html#example-two"><i class="fa fa-check"></i><b>3.2</b> Example two</a></li>
 </ul></li>
-<li class="chapter" data-level="4" data-path="游乐场.html"><a href="游乐场.html"><i class="fa fa-check"></i><b>4</b> 游乐场</a></li>
 <li class="chapter" data-level="" data-path="references.html"><a href="references.html"><i class="fa fa-check"></i>References</a></li>
+<li class="chapter" data-level="4" data-path="初中游乐场.html"><a href="初中游乐场.html"><i class="fa fa-check"></i><b>4</b> 初中游乐场</a>
+<ul>
+<li class="chapter" data-level="4.0.1" data-path="初中游乐场.html"><a href="初中游乐场.html#%E5%8F%82%E6%95%B0%E6%8E%A2%E7%B4%A2"><i class="fa fa-check"></i><b>4.0.1</b> 参数探索</a></li>
+<li class="chapter" data-level="4.0.2" data-path="初中游乐场.html"><a href="初中游乐场.html#%E7%9C%8B%E5%9B%BE%E5%86%99%E5%87%BD%E6%95%B0"><i class="fa fa-check"></i><b>4.0.2</b> 看图写函数</a></li>
+<li class="chapter" data-level="4.0.3" data-path="初中游乐场.html"><a href="初中游乐场.html#%E6%88%AA%E8%B7%9D%E5%A1%AB%E7%A9%BA"><i class="fa fa-check"></i><b>4.0.3</b> 截距填空</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="高中游乐场.html"><a href="高中游乐场.html"><i class="fa fa-check"></i><b>5</b> 高中游乐场</a></li>
+<li class="chapter" data-level="6" data-path="大学游乐场.html"><a href="大学游乐场.html"><i class="fa fa-check"></i><b>6</b> 大学游乐场</a></li>
 <li class="divider"></li>
 <li><a href="https://github.com/rstudio/bookdown" target="blank">Published with bookdown</a></li>
 
@@ -248,7 +265,7 @@ div.csl-indent {
 <div id="header">
 <h1 class="title">围炉数学夜</h1>
 <p class="author"><em>张</em></p>
-<p class="date"><em>2026-07-17</em></p>
+<p class="date"><em>2026-07-19</em></p>
 </div>
 <div id="序言" class="section level1 unnumbered hasAnchor">
 <h1>序言<a href="index.html#%E5%BA%8F%E8%A8%80" class="anchor-section" aria-label="Anchor link to header"></a></h1>
@@ -312,15 +329,20 @@ div.csl-indent {
 <p><strong>第三，融合。</strong> 数学、计算机、你的手和眼——它们不再彼此分离。你在操作中思考，在思考中看见，在看见中创造。</p>
 <hr />
 </div>
+<div id="对教育的再思考" class="section level2 unnumbered hasAnchor">
+<h2>对教育的再思考<a href="index.html#%E5%AF%B9%E6%95%99%E8%82%B2%E7%9A%84%E5%86%8D%E6%80%9D%E8%80%83" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>我不知道你们经常听到有人说“我只看结果”这句话，我反正是听厌烦了。每个说这句话的人几乎都注定了碌碌无为，然后整天喊着他们认为上市公司CEO应该喊的口号。这句话本来就有逻辑错误：没有过程，哪来的结果；不重视过程，想要好的结果？喊着这句口号，天天补习数学，结果还是那个规律 — 沦为高考成绩钟形分布的低分区。</p>
+<p>更荒谬的是，当有人试图把过程还给学生的时，让他们亲手拖拽圆盘、亲眼看着函数图像随参数变化、亲手把外角拼成完整的圆。这些人又跳出来说：“这不正规”“考试不考这个”“浪费时间”。</p>
+<p><strong>问题就是：公式、定理、刷题三部曲，对绝大多数学生来说根本走不通。不是因为不够努力，而是因为缺少了最关键的一环——理解。</strong></p>
+<p>即便是我们用最世俗的方式看数学，学数学就是为了拿高分上好大学，目前的这种教育模式，大多数人注定拿不了高分。</p>
+<p>当你以为互联网的高速发展，AI的兴起带来教育的革命的时候，你又该失望了。平台号称AI赋能教育，实际不过是在潜心研究怎么让你刷更多题，让你看堆积如山的题库和课件；这更像是传统的作业模式套上了科技的皮，传统教育的劣势反而被千百倍的放大，这更加重了学习的枷锁。平台<span class="math inline">\(80\%\)</span>的时间都在让程序员搞各种花里胡哨的技术，仅仅有<span class="math inline">\(20\%\)</span>才会想起做内容。结果呢？学生还是不知道函数图像为什么要那样画，只是从一个纸质题库跳到了一个电子题库 — 一个比纸质题库庞大无数倍，更让人窒息的题库。</p>
+<p>本书抛弃了这两种令人厌恶的做法，强调过程，让读者和数学互动——拖拽、观察、思考、犯错、再尝试。这也是在和作者对话的方式学习。我会持续更新此书，并通过交流渠道收集读者的困惑和反馈。因为一本好的数学书，不应该是一堆答案的堆砌，而应该是一场对话的开始。</p>
+<p>我并不反对适量的刷题，我也可能在讲完本书的主线以后，在后面续上一些题供读者去刷，属于是向黑恶势力低头了。但这永远都是支线剧情，在你看完本书的主线以后再去刷题，那么你不会像被扔进海洋的孤舟。带着目的去刷题，效果是不一样的。</p>
+<hr />
+</div>
 <div id="最后" class="section level2 unnumbered hasAnchor">
 <h2>最后<a href="index.html#%E6%9C%80%E5%90%8E" class="anchor-section" aria-label="Anchor link to header"></a></h2>
-<p>这本书不会让你成为数学天才。但它会让你明白一件事：</p>
-<blockquote>
-<p><strong>数学不是墙。它是你手里的一把钥匙——只要你找到了和它相处的方式。</strong></p>
-</blockquote>
-<p>费曼说得对：你不能创造的，就没有真正理解。</p>
-<p>而创造的第一步，就是走进一个可以动手、可以试错、可以玩起来的环境。</p>
-<p>这本书，就是那个环境。</p>
+<p>本书是一本在线书，这意味着它会以传统书籍无法比拟的节奏持续更新。我会频繁添加新的内容、新的交互游戏、新的思考题。也正因为如此，错别字和一些错误在所难免——这是快速迭代的代价。这种方式现在大家已经不陌生了，我们的手机都是这样的。如果你发现任何问题，请告诉我。这正是在线书的优势：纸质书错了要等再版，而这里，你指出来的第二天就可以修正。</p>
 <hr />
 <p><strong>出发吧。</strong></p>
 <hr />

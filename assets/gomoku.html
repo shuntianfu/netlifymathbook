@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五子棋 - Gomoku</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 25px 30px;
+    width: 100%;
+    max-width: 680px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 28px; color: #ffd700; font-weight: bold; margin-bottom: 5px; }
+  .subtitle { font-size: 13px; color: #6b7180; margin-bottom: 15px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 8px;
+    background-color: #d4a574;
+    cursor: pointer;
+  }
+  
+  .info-bar {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  
+  .turn-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  
+  .turn-stone {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .turn-stone.black { background: radial-gradient(circle at 35% 35%, #555, #111); }
+  .turn-stone.white { background: radial-gradient(circle at 35% 35%, #fff, #ccc); border: 1px solid #999; }
+  
+  .coord-display {
+    background-color: #1e2130;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    color: #00d4ff;
+    border-left: 4px solid #ffd700;
+  }
+  
+  .buttons { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 10px 20px; border-radius: 8px;
+    cursor: pointer; font-size: 14px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.primary {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold; font-size: 16px;
+  }
+  button.primary:hover { background-color: #ffed4a; }
+  
+  .result-text {
+    font-size: 18px; font-weight: bold; min-height: 26px; margin-top: 8px;
+  }
+  .result-text.win { color: #51cf66; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 15px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">⚫ 五子棋 ⚪</div>
+  <div class="subtitle">棋盘中心为原点 (0, 0)，五个连续坐标连成一线即获胜</div>
+  
+  <canvas id="board" width="560" height="560"></canvas>
+  
+  <div class="info-bar">
+    <div class="turn-indicator">
+      <span>轮到：</span>
+      <span class="turn-stone black" id="turnStone"></span>
+      <span id="turnText">黑棋</span>
+    </div>
+    <div class="coord-display" id="coordDisplay">
+      点击棋盘落子
+    </div>
+  </div>
+  
+  <div class="buttons">
+    <button class="primary" onclick="resetGame()">🔄 重新开始</button>
+    <button onclick="undoMove()">↩ 悔棋</button>
+  </div>
+  
+  <div class="result-text" id="resultText"></div>
+</div>
+
+<script>
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+
+const SIZE = 15;
+const HALF = 7; // 坐标范围 -7 到 7
+const CELL = 36;
+const MARGIN = 40;
+const W = MARGIN * 2 + CELL * (SIZE - 1);
+const H = MARGIN * 2 + CELL * (SIZE - 1);
+
+canvas.width = W;
+canvas.height = H;
+
+// 坐标转换
+function toRowCol(cx, cy) {
+  return { r: HALF - cy, c: cx + HALF };
+}
+function toCoord(r, c) {
+  return { x: c - HALF, y: HALF - r };
+}
+
+let board = [];
+let currentPlayer = 1;
+let gameOver = false;
+let moveHistory = [];
+let lastMove = null;
+
+function init() {
+  board = [];
+  for (let i = 0; i < SIZE; i++) {
+    board[i] = new Array(SIZE).fill(0);
+  }
+  currentPlayer = 1;
+  gameOver = false;
+  moveHistory = [];
+  lastMove = null;
+  updateTurnDisplay();
+  document.getElementById('resultText').textContent = '';
+  document.getElementById('resultText').className = 'result-text';
+  document.getElementById('coordDisplay').textContent = '点击棋盘落子 | 中心为 (0, 0)';
+  draw();
+}
+
+function updateTurnDisplay() {
+  const stone = document.getElementById('turnStone');
+  const text = document.getElementById('turnText');
+  if (currentPlayer === 1) {
+    stone.className = 'turn-stone black';
+    text.textContent = '黑棋';
+  } else {
+    stone.className = 'turn-stone white';
+    text.textContent = '白棋';
+  }
+}
+
+function draw() {
+  ctx.fillStyle = '#d4a574';
+  ctx.fillRect(0, 0, W, H);
+  
+  // 网格
+  ctx.strokeStyle = '#333';
+  ctx.lineWidth = 1;
+  for (let r = 0; r < SIZE; r++) {
+    ctx.beginPath();
+    ctx.moveTo(MARGIN, MARGIN + r * CELL);
+    ctx.lineTo(MARGIN + (SIZE - 1) * CELL, MARGIN + r * CELL);
+    ctx.stroke();
+  }
+  for (let c = 0; c < SIZE; c++) {
+    ctx.beginPath();
+    ctx.moveTo(MARGIN + c * CELL, MARGIN);
+    ctx.lineTo(MARGIN + c * CELL, MARGIN + (SIZE - 1) * CELL);
+    ctx.stroke();
+  }
+  
+  // 坐标轴加粗（中心十字）
+  ctx.strokeStyle = '#222';
+  ctx.lineWidth = 2;
+  const cx = MARGIN + HALF * CELL;
+  const cy = MARGIN + HALF * CELL;
+  ctx.beginPath();
+  ctx.moveTo(MARGIN, cy);
+  ctx.lineTo(MARGIN + (SIZE - 1) * CELL, cy);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, MARGIN);
+  ctx.lineTo(cx, MARGIN + (SIZE - 1) * CELL);
+  ctx.stroke();
+  
+  // 原点标记
+  ctx.fillStyle = '#222';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d4a574';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // 坐标标注
+  ctx.fillStyle = '#333';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'center';
+  for (let x = -HALF; x <= HALF; x++) {
+    if (x === 0) continue;
+    const px = MARGIN + (x + HALF) * CELL;
+    ctx.fillText(x, px, cy + 16);
+  }
+  ctx.fillText('x', MARGIN + (SIZE - 1) * CELL + 12, cy + 4);
+  
+  ctx.textAlign = 'right';
+  for (let y = -HALF; y <= HALF; y++) {
+    if (y === 0) continue;
+    const py = MARGIN + (HALF - y) * CELL;
+    ctx.fillText(y, cx - 8, py + 4);
+  }
+  ctx.fillText('y', cx + 4, MARGIN - 10);
+  
+  // 棋子
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      if (board[r][c] !== 0) {
+        drawStone(r, c, board[r][c]);
+      }
+    }
+  }
+  
+  // 最后一手标记
+  if (lastMove) {
+    const [lr, lc] = lastMove;
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 2.5;
+    const px = MARGIN + lc * CELL;
+    const py = MARGIN + lr * CELL;
+    ctx.beginPath();
+    ctx.arc(px, py, 6, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
+function drawStone(r, c, player) {
+  const px = MARGIN + c * CELL;
+  const py = MARGIN + r * CELL;
+  const radius = CELL * 0.43;
+  
+  if (player === 1) {
+    const grad = ctx.createRadialGradient(px - radius*0.3, py - radius*0.3, radius*0.1, px, py, radius);
+    grad.addColorStop(0, '#666');
+    grad.addColorStop(1, '#111');
+    ctx.fillStyle = grad;
+  } else {
+    const grad = ctx.createRadialGradient(px - radius*0.3, py - radius*0.3, radius*0.1, px, py, radius);
+    grad.addColorStop(0, '#fff');
+    grad.addColorStop(1, '#bbb');
+    ctx.fillStyle = grad;
+  }
+  
+  ctx.beginPath();
+  ctx.arc(px, py, radius, 0, Math.PI * 2);
+  ctx.fill();
+  
+  if (player === 2) {
+    ctx.strokeStyle = '#999';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+}
+
+canvas.addEventListener('click', function(e) {
+  if (gameOver) return;
+  
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = W / rect.width;
+  const scaleY = H / rect.height;
+  const mx = (e.clientX - rect.left) * scaleX;
+  const my = (e.clientY - rect.top) * scaleY;
+  
+  const c = Math.round((mx - MARGIN) / CELL);
+  const r = Math.round((my - MARGIN) / CELL);
+  
+  if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return;
+  if (board[r][c] !== 0) return;
+  
+  board[r][c] = currentPlayer;
+  moveHistory.push({ r, c, player: currentPlayer });
+  lastMove = [r, c];
+  
+  const coord = toCoord(r, c);
+  const playerName = currentPlayer === 1 ? '黑' : '白';
+  document.getElementById('coordDisplay').textContent = `${playerName}棋落子：(${coord.x}, ${coord.y})`;
+  
+  draw();
+  
+  if (checkWin(r, c, currentPlayer)) {
+    gameOver = true;
+    const winner = currentPlayer === 1 ? '黑棋' : '白棋';
+    document.getElementById('resultText').textContent = `🎉 ${winner}获胜！五子连珠`;
+    document.getElementById('resultText').className = 'result-text win';
+    document.getElementById('turnText').textContent = winner + '胜！';
+    return;
+  }
+  
+  let full = true;
+  for (let i = 0; i < SIZE; i++) {
+    for (let j = 0; j < SIZE; j++) {
+      if (board[i][j] === 0) { full = false; break; }
+    }
+    if (!full) break;
+  }
+  if (full) {
+    gameOver = true;
+    document.getElementById('resultText').textContent = '平局！棋盘已满';
+    document.getElementById('resultText').className = 'result-text';
+    return;
+  }
+  
+  currentPlayer = currentPlayer === 1 ? 2 : 1;
+  updateTurnDisplay();
+});
+
+function checkWin(r, c, player) {
+  const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+  
+  for (let [dr, dc] of directions) {
+    let count = 1;
+    for (let i = 1; i < 5; i++) {
+      const nr = r + dr * i, nc = c + dc * i;
+      if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === player) count++;
+      else break;
+    }
+    for (let i = 1; i < 5; i++) {
+      const nr = r - dr * i, nc = c - dc * i;
+      if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board[nr][nc] === player) count++;
+      else break;
+    }
+    if (count >= 5) return true;
+  }
+  return false;
+}
+
+function undoMove() {
+  if (gameOver || moveHistory.length === 0) return;
+  const last = moveHistory.pop();
+  board[last.r][last.c] = 0;
+  currentPlayer = last.player;
+  lastMove = moveHistory.length > 0 ? [moveHistory[moveHistory.length - 1].r, moveHistory[moveHistory.length - 1].c] : null;
+  gameOver = false;
+  document.getElementById('resultText').textContent = '';
+  document.getElementById('resultText').className = 'result-text';
+  document.getElementById('coordDisplay').textContent = '已悔棋';
+  updateTurnDisplay();
+  draw();
+}
+
+function resetGame() { init(); }
+
+init();
+</script>
+
+</body>
+</html>

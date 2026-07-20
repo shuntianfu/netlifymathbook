@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>圆周角定理 - Inscribed Angle Theorem</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 18px 22px;
+    width: 100%;
+    max-width: 720px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 24px; color: #ffd700; font-weight: bold; margin-bottom: 2px; }
+  .subtitle { font-size: 11px; color: #6b7180; margin-bottom: 8px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .info {
+    background-color: #1e2130;
+    border-radius: 5px;
+    padding: 6px 14px;
+    margin-top: 8px;
+    border-left: 3px solid #51cf66;
+    font-size: 13px;
+    color: #e8eaed;
+    text-align: center;
+    min-height: 20px;
+  }
+  .info span { color: #51cf66; font-weight: bold; }
+  
+  .buttons { display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 6px 12px; border-radius: 5px;
+    cursor: pointer; font-size: 12px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.primary {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold;
+  }
+  button.primary:hover { background-color: #ffed4a; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 10px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">🔵 圆周角定理</div>
+  <div class="subtitle">同弧所对的圆周角 = 圆心角的一半。拖动C点观察</div>
+  
+  <canvas id="canvas" width="680" height="400"></canvas>
+  
+  <div class="buttons">
+    <button class="primary" onclick="randomPosition()">🎲 换位置</button>
+    <button onclick="resetAll()">🔄 重置</button>
+  </div>
+  
+  <div class="info" id="info">
+    圆周角 ∠ACB = 圆心角 ∠AOB / 2
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 680, H = 400;
+
+const O = { x: 340, y: 210 };
+const R = 130;
+
+let A = { x: O.x + R * Math.cos(-0.5), y: O.y + R * Math.sin(-0.5) };
+let B = { x: O.x + R * Math.cos(2.5), y: O.y + R * Math.sin(2.5) };
+let C = { x: O.x + R * Math.cos(1.2), y: O.y + R * Math.sin(1.2) };
+
+let dragging = false;
+
+function sideOfLine(p, a, b) {
+  return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+}
+
+function ensureSameSide() {
+  const sideO = sideOfLine(O, A, B);
+  const sideC = sideOfLine(C, A, B);
+  if (sideO * sideC < 0) {
+    const angle = Math.atan2(C.y - O.y, C.x - O.x);
+    C.x = O.x + R * Math.cos(angle + Math.PI);
+    C.y = O.y + R * Math.sin(angle + Math.PI);
+  }
+}
+
+function draw() {
+  ensureSameSide();
+  
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('同弧AB所对的圆周角 = 圆心角的一半', 340, 18);
+  
+  // 圆
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(O.x, O.y, R, 0, Math.PI * 2);
+  ctx.stroke();
+  
+  // 圆心O
+  ctx.fillStyle = '#ff6b6b';
+  ctx.beginPath();
+  ctx.arc(O.x, O.y, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ff6b6b';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('O', O.x + 10, O.y - 10);
+  
+  // 半径线
+  ctx.strokeStyle = '#6b7180';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(O.x, O.y);
+  ctx.lineTo(A.x, A.y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(O.x, O.y);
+  ctx.lineTo(B.x, B.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  // 弦AB
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y);
+  ctx.lineTo(B.x, B.y);
+  ctx.stroke();
+  
+  // AC和BC
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y);
+  ctx.lineTo(C.x, C.y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(B.x, B.y);
+  ctx.lineTo(C.x, C.y);
+  ctx.stroke();
+  
+  // 圆心角 ∠AOB
+  const angleAOB = angleBetween(A, O, B);
+  drawAngleArc(O, A, B, 35, '#ff6b6b', '圆心角');
+  
+  // 圆周角 ∠ACB
+  const angleACB = angleBetween(A, C, B);
+  drawAngleArc(C, A, B, 30, '#00d4ff', '圆周角');
+  
+  // 顶点
+  [A, B, C].forEach((p, i) => {
+    ctx.fillStyle = '#74c0fc';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#e8eaed';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    const labels = ['A', 'B', 'C'];
+    const offs = [[-14,6],[14,6],[0,-12]];
+    ctx.fillText(labels[i], p.x + offs[i][0], p.y + offs[i][1]);
+  });
+  
+  const aobDeg = (angleAOB * 180 / Math.PI).toFixed(1);
+  const acbDeg = (angleACB * 180 / Math.PI).toFixed(1);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 12px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('圆心角 ∠AOB = ' + aobDeg + '°', 20, H - 40);
+  ctx.fillText('圆周角 ∠ACB = ' + acbDeg + '°', 20, H - 20);
+  
+  document.getElementById('info').innerHTML = 
+    `∠AOB = <span>${aobDeg}°</span>，∠ACB = <span>${acbDeg}°</span>，∠AOB = 2 × ∠ACB`;
+}
+
+function angleBetween(p1, vertex, p2) {
+  let a1 = Math.atan2(p1.y - vertex.y, p1.x - vertex.x);
+  let a2 = Math.atan2(p2.y - vertex.y, p2.x - vertex.x);
+  let sweep = Math.abs(a2 - a1);
+  if (sweep > Math.PI) sweep = 2 * Math.PI - sweep;
+  return sweep;
+}
+
+function drawAngleArc(vertex, p1, p2, r, color, label) {
+  let a1 = Math.atan2(p1.y - vertex.y, p1.x - vertex.x);
+  let a2 = Math.atan2(p2.y - vertex.y, p2.x - vertex.x);
+  let sweep = a2 - a1;
+  while (sweep < 0) sweep += 2 * Math.PI;
+  while (sweep >= 2 * Math.PI) sweep -= 2 * Math.PI;
+  if (sweep > Math.PI) { [a1, a2] = [a2, a1]; sweep = 2 * Math.PI - sweep; }
+  
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(vertex.x, vertex.y, r, a1, a2, false);
+  ctx.stroke();
+  
+  const mid = a1 + sweep / 2;
+  ctx.fillStyle = color;
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(label, vertex.x + (r + 16) * Math.cos(mid), vertex.y + (r + 16) * Math.sin(mid));
+}
+
+canvas.addEventListener('mousedown', function(e) {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  if (Math.hypot(mx - C.x, my - C.y) < 15) {
+    dragging = true;
+    canvas.style.cursor = 'grabbing';
+  }
+});
+
+canvas.addEventListener('mousemove', function(e) {
+  if (!dragging) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  
+  const angle = Math.atan2(my - O.y, mx - O.x);
+  C.x = O.x + R * Math.cos(angle);
+  C.y = O.y + R * Math.sin(angle);
+  draw();
+});
+
+canvas.addEventListener('mouseup', () => { dragging = false; canvas.style.cursor = 'default'; });
+canvas.addEventListener('mouseleave', () => { dragging = false; canvas.style.cursor = 'default'; });
+
+function randomPosition() {
+  const a1 = Math.random() * Math.PI * 2;
+  const a2 = a1 + 0.5 + Math.random() * 2;
+  A = { x: O.x + R * Math.cos(a1), y: O.y + R * Math.sin(a1) };
+  B = { x: O.x + R * Math.cos(a2), y: O.y + R * Math.sin(a2) };
+  const a3 = (a1 + a2) / 2;
+  C = { x: O.x + R * Math.cos(a3), y: O.y + R * Math.sin(a3) };
+  draw();
+}
+
+function resetAll() {
+  A = { x: O.x + R * Math.cos(-0.5), y: O.y + R * Math.sin(-0.5) };
+  B = { x: O.x + R * Math.cos(2.5), y: O.y + R * Math.sin(2.5) };
+  C = { x: O.x + R * Math.cos(1.2), y: O.y + R * Math.sin(1.2) };
+  draw();
+}
+
+draw();
+</script>
+
+</body>
+</html>

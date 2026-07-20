@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>相似三角形SSS - SSS Similarity</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 18px 22px;
+    width: 100%;
+    max-width: 720px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 24px; color: #ffd700; font-weight: bold; margin-bottom: 2px; }
+  .subtitle { font-size: 11px; color: #6b7180; margin-bottom: 8px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .sliders {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    margin-top: 8px;
+  }
+  
+  .slider-group {
+    background-color: #1e2130;
+    border-radius: 5px;
+    padding: 6px 12px;
+    flex: 1; min-width: 120px; max-width: 180px;
+    border-left: 3px solid #ffd700;
+  }
+  
+  .slider-group label {
+    color: #e8eaed; font-weight: bold; font-size: 11px;
+  }
+  .slider-group span {
+    color: #ffd700; font-family: 'Courier New', monospace; font-size: 14px; float: right;
+  }
+  input[type="range"] { width: 100%; margin-top: 3px; accent-color: #ffd700; cursor: pointer; height: 4px; }
+  
+  .info {
+    background-color: #1e2130;
+    border-radius: 5px;
+    padding: 6px 14px;
+    margin-top: 8px;
+    border-left: 3px solid #51cf66;
+    font-size: 13px;
+    color: #e8eaed;
+    text-align: center;
+    min-height: 20px;
+  }
+  .info span { color: #51cf66; font-weight: bold; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 10px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">📐 三边成比例 → 相似 (SSS)</div>
+  <div class="subtitle">拖动缩放比例k，大三角形三边等比例缩小得到小三角形</div>
+  
+  <canvas id="canvas" width="680" height="360"></canvas>
+  
+  <div class="sliders">
+    <div class="slider-group">
+      <label>缩放比例 k</label>
+      <span id="valK">0.50</span>
+      <input type="range" id="sliderK" min="0.1" max="0.9" step="0.01" value="0.5">
+    </div>
+    <div class="slider-group">
+      <label>边 AB</label>
+      <span id="valAB">200</span>
+      <input type="range" id="sliderAB" min="120" max="300" step="1" value="200">
+    </div>
+    <div class="slider-group">
+      <label>边 BC</label>
+      <span id="valBC">180</span>
+      <input type="range" id="sliderBC" min="100" max="280" step="1" value="180">
+    </div>
+    <div class="slider-group">
+      <label>边 AC</label>
+      <span id="valAC">160</span>
+      <input type="range" id="sliderAC" min="80" max="260" step="1" value="160">
+    </div>
+  </div>
+  
+  <div class="info" id="info">
+    三边对应成比例 = <span>0.50</span> → △XYZ ∽ △ABC ✓
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = 680, H = 360;
+
+const Ax = 480, Ay = 280;
+let k = 0.5, lenAB = 200, lenBC = 180, lenAC = 160;
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(0, 0, W, H);
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('三边对应成比例 → 两个三角形相似', 340, 18);
+  
+  // 检查三角不等式
+  const valid = (lenAB + lenBC > lenAC) && (lenAB + lenAC > lenBC) && (lenBC + lenAC > lenAB);
+  
+  if (!valid) {
+    ctx.fillStyle = '#ff6b6b';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('三边不能构成三角形！', 340, 160);
+    document.getElementById('info').innerHTML = '❌ 不满足三角不等式';
+    return;
+  }
+  
+  // 大三角形ABC：A在右上，B在左边，C用余弦定理
+  const Bx = Ax - lenAB;
+  const By = Ay;
+  
+  const cosC = (lenAC*lenAC + lenBC*lenBC - lenAB*lenAB) / (2 * lenAC * lenBC);
+  const angleC = Math.acos(Math.max(-1, Math.min(1, cosC)));
+  
+  const Cx = Ax - lenAC * Math.cos(angleC);
+  const Cy = Ay - lenAC * Math.sin(angleC);
+  
+  // 小三角形：以A为基准缩放
+  const A2x = 180;
+  const A2y = 120;
+  const B2x = A2x + (Bx - Ax) * k;
+  const B2y = A2y + (By - Ay) * k;
+  const C2x = A2x + (Cx - Ax) * k;
+  const C2y = A2y + (Cy - Ay) * k;
+  
+  // 大三角形
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(Ax, Ay);
+  ctx.lineTo(Bx, By);
+  ctx.lineTo(Cx, Cy);
+  ctx.closePath();
+  ctx.stroke();
+  
+  // 小三角形
+  ctx.fillStyle = 'rgba(0,212,255,0.1)';
+  ctx.beginPath();
+  ctx.moveTo(A2x, A2y);
+  ctx.lineTo(B2x, B2y);
+  ctx.lineTo(C2x, C2y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  
+  // 顶点标注
+  const pts = [
+    { x: Ax, y: Ay, label: 'A', color: '#ff6b6b' },
+    { x: Bx, y: By, label: 'B', color: '#c8ccd4' },
+    { x: Cx, y: Cy, label: 'C', color: '#c8ccd4' },
+    { x: A2x, y: A2y, label: 'X', color: '#00d4ff' },
+    { x: B2x, y: B2y, label: 'Y', color: '#00d4ff' },
+    { x: C2x, y: C2y, label: 'Z', color: '#00d4ff' }
+  ];
+  
+  pts.forEach(({ x, y, label, color }) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    const offX = label === 'C' ? 10 : label === 'B' ? -10 : label === 'Z' ? 12 : label === 'Y' ? -12 : 0;
+    const offY = label === 'A' || label === 'X' ? -12 : 16;
+    ctx.fillText(label, x + offX, y + offY);
+  });
+  
+  // 边长标注
+  ctx.fillStyle = '#6b7180';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('AB=' + lenAB, (Ax + Bx) / 2, Ay - 8);
+  ctx.fillText('BC=' + lenBC, (Bx + Cx) / 2 - 15, (By + Cy) / 2 + 5);
+  ctx.fillText('AC=' + lenAC, (Ax + Cx) / 2 + 20, (Ay + Cy) / 2 + 5);
+  
+  const B2C2 = Math.round(Math.hypot(C2x - B2x, C2y - B2y));
+  const A2B2 = Math.round(Math.hypot(B2x - A2x, B2y - A2y));
+  const A2C2 = Math.round(Math.hypot(C2x - A2x, C2y - A2y));
+  
+  ctx.fillText('XY=' + A2B2, (A2x + B2x) / 2, A2y - 8);
+  ctx.fillText('YZ=' + B2C2, (B2x + C2x) / 2 - 15, (B2y + C2y) / 2 + 5);
+  ctx.fillText('XZ=' + A2C2, (A2x + C2x) / 2 + 20, (A2y + C2y) / 2 + 5);
+  
+  // 验证比例
+  const r1 = (A2B2 / lenAB).toFixed(2);
+  const r2 = (B2C2 / lenBC).toFixed(2);
+  const r3 = (A2C2 / lenAC).toFixed(2);
+  
+  document.getElementById('info').innerHTML = 
+    `XY/AB = <span>${r1}</span>，YZ/BC = <span>${r2}</span>，XZ/AC = <span>${r3}</span> → 三边成比例 → 相似 ✓`;
+}
+
+function update() {
+  k = parseFloat(document.getElementById('sliderK').value);
+  lenAB = parseInt(document.getElementById('sliderAB').value);
+  lenBC = parseInt(document.getElementById('sliderBC').value);
+  lenAC = parseInt(document.getElementById('sliderAC').value);
+  
+  document.getElementById('valK').textContent = k.toFixed(2);
+  document.getElementById('valAB').textContent = lenAB;
+  document.getElementById('valBC').textContent = lenBC;
+  document.getElementById('valAC').textContent = lenAC;
+  
+  draw();
+}
+
+document.getElementById('sliderK').addEventListener('input', update);
+document.getElementById('sliderAB').addEventListener('input', update);
+document.getElementById('sliderBC').addEventListener('input', update);
+document.getElementById('sliderAC').addEventListener('input', update);
+
+draw();
+</script>
+
+</body>
+</html>

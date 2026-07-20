@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黎曼和：分点与矩形标注</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #1a1a2e;
+            color: #eee;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        h1 {
+            color: #e0e0ff;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #aaa;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+        canvas {
+            border: 1px solid #444;
+            border-radius: 12px;
+            background: #0d1117;
+            display: block;
+        }
+        .info {
+            margin-top: 12px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .stat {
+            background: #16213e;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        button {
+            padding: 8px 18px;
+            font-size: 15px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 4px;
+            transition: all 0.2s;
+        }
+        .btn-play {
+            background: #4caf50;
+            color: white;
+        }
+        .btn-play:hover {
+            background: #388e3c;
+        }
+        .btn-reset {
+            background: #555;
+            color: #ccc;
+        }
+        .btn-reset:hover {
+            background: #666;
+        }
+        .btn-rect {
+            background: #2196F3;
+            color: white;
+        }
+        .btn-rect:hover {
+            background: #1565C0;
+        }
+        label {
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        input[type="range"] {
+            vertical-align: middle;
+        }
+        .formula-box {
+            background: #1e2a3a;
+            border-radius: 12px;
+            padding: 16px 22px;
+            margin-top: 15px;
+            max-width: 650px;
+            line-height: 2;
+            font-size: 15px;
+        }
+        .formula-box .katex {
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <h1>黎曼和：分割与矩形</h1>
+    <p class="subtitle" id="subtitle"></p>
+    <canvas id="canvas" width="700" height="420"></canvas>
+    <div class="info">
+        <div class="stat" id="statN"></div>
+        <div class="stat" id="statDx"></div>
+        <div class="stat" id="statSum"></div>
+        <div class="stat" id="statExact"></div>
+    </div>
+    <div>
+        <button class="btn-play" id="btnPlay" onclick="togglePlay()">▶ 逐步填充</button>
+        <button class="btn-reset" onclick="resetAnim()">↺ 重置</button>
+        <button class="btn-rect" onclick="moreRects()">+ 更多矩形</button>
+        <button class="btn-rect" onclick="fewerRects()">− 更少矩形</button>
+        <label>
+            n = <input type="range" id="rectSlider" min="1" max="20" value="4" oninput="onSliderChange(this.value)">
+        </label>
+    </div>
+    <div class="formula-box" id="formulaBox"></div>
+
+    <script>
+        function renderKaTeX(elementId, formula) {
+            katex.render(formula, document.getElementById(elementId), { throwOnError: false });
+        }
+
+        function setSubtitle() {
+            renderKaTeX('subtitle', 'f(x) = x^2,\\quad 区间\\,[0, 2],\\quad 等分成\\,n\\,份');
+        }
+
+        function updateStats(n, dx, riemann, exact) {
+            renderKaTeX('statN', 'n = ' + n);
+            renderKaTeX('statDx', '\\Delta x = \\frac{2}{' + n + '} = ' + dx.toFixed(3));
+            renderKaTeX('statSum', '\\text{黎曼和} = ' + riemann.toFixed(3));
+            renderKaTeX('statExact', '\\int_0^2 x^2 dx = \\frac{8}{3} \\approx ' + exact.toFixed(3));
+        }
+
+        function updateFormulaBox(n, dx, riemann, exact) {
+            let terms = [];
+            const maxShow = Math.min(n, 6);
+            for (let i = 0; i < maxShow; i++) {
+                const xi = i * dx;
+                const fxi = xi * xi;
+                terms.push('f(x_' + i + ')\\Delta x');
+            }
+            const tail = n > 6 ? ' + \\cdots + f(x_{' + (n-1) + '})\\Delta x' : '';
+            const sumFormula = '\\sum_{i=0}^{' + (n-1) + '} f(x_i)\\Delta x = ' + terms.join(' + ') + tail;
+
+            const formula =
+                '\\text{区间 } [0,2] \\text{ 等分成 } n=' + n + ' \\text{ 份，每份宽 } \\Delta x = \\frac{2}{n} = ' + dx.toFixed(3) + '\\\\[4pt]' +
+                'x_i = i \\cdot \\Delta x = ' + dx.toFixed(3) + 'i \\qquad (i = 0, 1, 2, \\ldots, ' + (n-1) + ')\\\\[4pt]' +
+                sumFormula + '\\\\[4pt]' +
+                '= ' + riemann.toFixed(3) + ' \\qquad \\text{精确值 } \\int_0^2 x^2 dx = \\frac{8}{3} \\approx ' + exact.toFixed(3);
+
+            renderKaTeX('formulaBox', formula);
+        }
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+
+        const xMin = -0.4;
+        const xMax = 2.3;
+        const yMin = -0.3;
+        const yMax = 4.3;
+
+        const margin = { left: 65, right: 40, top: 35, bottom: 60 };
+        const plotW = W - margin.left - margin.right;
+        const plotH = H - margin.top - margin.bottom;
+
+        function toX(mx) { return margin.left + ((mx - xMin) / (xMax - xMin)) * plotW; }
+        function toY(my) { return H - margin.bottom - ((my - yMin) / (yMax - yMin)) * plotH; }
+        function f(x) { return x * x; }
+        function exactIntegral() { return 8 / 3; }
+
+        let numRects = 4;
+        let filledRects = 0;
+        let isPlaying = false;
+        let animId = null;
+
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+
+            // ---- 网格（水平线） ----
+            ctx.strokeStyle = '#2a2a3a';
+            ctx.lineWidth = 0.5;
+            for (let y = 0; y <= 4; y++) {
+                ctx.beginPath();
+                ctx.moveTo(margin.left, toY(y));
+                ctx.lineTo(W - margin.right, toY(y));
+                ctx.stroke();
+            }
+
+            // ---- 坐标轴 ----
+            ctx.strokeStyle = '#888';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(margin.left, toY(0));
+            ctx.lineTo(W - margin.right, toY(0));
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(toX(0), margin.top);
+            ctx.lineTo(toX(0), H - margin.bottom);
+            ctx.stroke();
+
+            // 轴箭头
+            ctx.fillStyle = '#888';
+            ctx.beginPath();
+            ctx.moveTo(W - margin.right, toY(0));
+            ctx.lineTo(W - margin.right - 8, toY(0) - 4);
+            ctx.lineTo(W - margin.right - 8, toY(0) + 4);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(toX(0), margin.top);
+            ctx.lineTo(toX(0) - 4, margin.top + 8);
+            ctx.lineTo(toX(0) + 4, margin.top + 8);
+            ctx.fill();
+
+            // 轴标签
+            ctx.fillStyle = '#ccc';
+            ctx.font = '13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('x', W - margin.right + 15, toY(0) + 5);
+            ctx.fillText('y', toX(0), margin.top - 12);
+
+            // y 轴刻度
+            ctx.fillStyle = '#999';
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'right';
+            for (let y = 1; y <= 4; y++) {
+                ctx.fillText(y.toString(), toX(0) - 8, toY(y) + 4);
+            }
+
+            // ---- 区间端点 a=0, b=2（x 轴下方） ----
+            const axisY = toY(0);
+            const aX = toX(0);
+            const bX = toX(2);
+
+            // 端点细竖线
+            ctx.strokeStyle = '#ffaa00';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(aX, axisY);
+            ctx.lineTo(aX, toY(f(0)));
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(bX, axisY);
+            ctx.lineTo(bX, toY(f(2)));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // ---- 矩形与分点 ----
+            const dx = 2 / numRects;
+            let riemannSum = 0;
+
+            // 标注行 Y 坐标
+            const row1Y = axisY + 18; // 分点 x_i 标注行
+            const row2Y = axisY + 35; // a=0, b=2 标注行
+
+            for (let i = 0; i < numRects; i++) {
+                const xi = i * dx;
+                const xNext = (i + 1) * dx;
+                const fxi = f(xi);
+                const pxLeft = toX(xi);
+                const pxRight = toX(xNext);
+                const py0 = toY(0);
+                const pyFx = toY(fxi);
+
+                riemannSum += fxi * dx;
+
+                if (i < filledRects) {
+                    ctx.fillStyle = 'rgba(255, 80, 80, 0.5)';
+                    ctx.fillRect(pxLeft, Math.min(py0, pyFx), pxRight - pxLeft, Math.abs(py0 - pyFx));
+                    ctx.strokeStyle = '#ff6666';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(pxLeft, Math.min(py0, pyFx), pxRight - pxLeft, Math.abs(py0 - pyFx));
+                } else {
+                    ctx.strokeStyle = 'rgba(150,150,150,0.3)';
+                    ctx.lineWidth = 0.8;
+                    ctx.setLineDash([3, 3]);
+                    ctx.strokeRect(pxLeft, Math.min(py0, pyFx), pxRight - pxLeft, Math.abs(py0 - pyFx));
+                    ctx.setLineDash([]);
+                }
+
+                // 分点 x_i 标注
+                ctx.fillStyle = '#88ccff';
+                ctx.font = 'italic 11px sans-serif';
+                ctx.textAlign = 'center';
+                const labelX = toX(xi);
+
+                // 所有分点都标在 row1Y，包括 x_0
+                // x_0 = 0 会和下面的 a=0 在同一列但不同行，不重叠
+                // x_n = 2 只标在最后一个矩形右边界
+                if (i === 0) {
+                    // x_0 单独处理：标在 row1Y，a=0 标在 row2Y
+                    ctx.fillText('x\u2080=0', labelX, row1Y);
+                } else {
+                    ctx.fillText('x' + sub(i), labelX, row1Y);
+                }
+
+                // 最后一个矩形的右边界 = x_n = 2
+                if (i === numRects - 1) {
+                    const xN = toX(2);
+                    // 如果和 b=2 在同一列，错开行
+                    ctx.fillText('x' + sub(numRects) + '=2', xN, row1Y);
+                }
+            }
+
+            // a=0 和 b=2 标在 row2Y
+            ctx.fillStyle = '#ffaa00';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('a=0', aX, row2Y);
+            ctx.fillText('b=2', bX, row2Y);
+
+            // ---- 函数曲线 ----
+            ctx.strokeStyle = '#88aaff';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            let started = false;
+            for (let px = margin.left; px <= toX(xMax); px++) {
+                const mx = xMin + ((px - margin.left) / plotW) * (xMax - xMin);
+                if (mx < 0) continue;
+                const py = toY(f(mx));
+                if (!started) { ctx.moveTo(toX(Math.max(0, mx)), py); started = true; }
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // 函数标签
+            ctx.fillStyle = '#88aaff';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('f(x) = x\u00B2', toX(1.6), toY(f(1.6)) - 12);
+
+            // ---- 更新 ----
+            const exact = exactIntegral();
+            updateStats(numRects, dx, riemannSum, exact);
+            updateFormulaBox(numRects, dx, riemannSum, exact);
+        }
+
+        // 下标转换：0→₀, 1→₁, ...
+        function sub(n) {
+            const subs = '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089';
+            return String(n).split('').map(c => subs[parseInt(c)]).join('');
+        }
+
+        function animate() {
+            if (!isPlaying) return;
+            if (filledRects < numRects) {
+                filledRects++;
+                draw();
+                animId = setTimeout(() => animate(), 500);
+            } else {
+                isPlaying = false;
+                document.getElementById('btnPlay').textContent = '▶ 逐步填充';
+            }
+        }
+
+        function togglePlay() {
+            if (filledRects >= numRects) { filledRects = 0; draw(); }
+            isPlaying = !isPlaying;
+            document.getElementById('btnPlay').textContent = isPlaying ? '⏸ 暂停' : '▶ 逐步填充';
+            if (isPlaying) animate(); else if (animId) clearTimeout(animId);
+        }
+
+        function resetAnim() {
+            isPlaying = false;
+            if (animId) clearTimeout(animId);
+            filledRects = 0;
+            document.getElementById('btnPlay').textContent = '▶ 逐步填充';
+            draw();
+        }
+
+        function moreRects() {
+            isPlaying = false; if (animId) clearTimeout(animId);
+            numRects = Math.min(20, numRects + 1); filledRects = 0;
+            document.getElementById('btnPlay').textContent = '▶ 逐步填充';
+            document.getElementById('rectSlider').value = numRects;
+            draw();
+        }
+
+        function fewerRects() {
+            isPlaying = false; if (animId) clearTimeout(animId);
+            numRects = Math.max(1, numRects - 1); filledRects = 0;
+            document.getElementById('btnPlay').textContent = '▶ 逐步填充';
+            document.getElementById('rectSlider').value = numRects;
+            draw();
+        }
+
+        function onSliderChange(val) {
+            isPlaying = false; if (animId) clearTimeout(animId);
+            numRects = parseInt(val); filledRects = 0;
+            document.getElementById('btnPlay').textContent = '▶ 逐步填充';
+            draw();
+        }
+
+        setSubtitle();
+        draw();
+    </script>
+</body>
+</html>

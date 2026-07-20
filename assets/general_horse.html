@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>将军饮马 - Shortest Path</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background-color: #1c1f2b; 
+    color: #c8ccd4;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .game {
+    background-color: #1a1d28;
+    border-radius: 16px;
+    padding: 25px 30px;
+    width: 100%;
+    max-width: 750px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  
+  .title { font-size: 28px; color: #ffd700; font-weight: bold; margin-bottom: 5px; }
+  .subtitle { font-size: 13px; color: #6b7180; margin-bottom: 12px; }
+  
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: #1e2130;
+  }
+  
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+  }
+  
+  button {
+    background-color: #2a2e3d; color: #c8ccd4;
+    border: 1px solid #4a4e5d; padding: 10px 20px; border-radius: 8px;
+    cursor: pointer; font-size: 14px; transition: all 0.3s; font-family: inherit;
+  }
+  button:hover { background-color: #3a3e4d; }
+  button.primary {
+    background-color: #ffd700; color: #1c1f2b; border: none; font-weight: bold; font-size: 16px;
+  }
+  button.primary:hover { background-color: #ffed4a; }
+  
+  .info-text {
+    font-size: 16px; margin-top: 12px; min-height: 24px; font-weight: bold;
+  }
+  .info-text.step1 { color: #ff922b; }
+  .info-text.step2 { color: #00d4ff; }
+  .info-text.done { color: #51cf66; }
+
+  @media (max-width: 600px) { 
+    .game { padding: 15px; } 
+    canvas { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="title">🐴 将军饮马</div>
+  <div class="subtitle">将军从A出发，到河边饮马，再去B点。走哪条路最短？</div>
+  
+  <canvas id="canvas" width="700" height="420"></canvas>
+  
+  <div class="controls">
+    <button class="primary" onclick="startAnim()">▶ 播放动画</button>
+    <button onclick="resetAll()">🔄 重置</button>
+    <button onclick="showReflection()">🔍 显示对称点</button>
+  </div>
+  
+  <div class="info-text" id="infoText">点击播放：将军要找最短路线</div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+const W = 700, H = 420;
+const margin = { top: 30, right: 40, bottom: 40, left: 50 };
+
+const X_MIN = -2, X_MAX = 10, Y_MIN = -2, Y_MAX = 6;
+const plotW = W - margin.left - margin.right;
+const plotH = H - margin.top - margin.bottom;
+
+function toX(x) { return margin.left + (x - X_MIN) / (X_MAX - X_MIN) * plotW; }
+function toY(y) { return margin.top + (Y_MAX - y) / (Y_MAX - Y_MIN) * plotH; }
+
+const A = { x: 1, y: 4 };
+const B = { x: 6, y: 2 };
+const RIVER_Y = 0;
+const A_mirror = { x: A.x, y: -A.y };
+const P_opt = { 
+  x: A.x + (B.x - A.x) * A.y / (A.y + B.y),
+  y: 0 
+};
+
+let animPhase = 'idle';
+let animProgress = 0;
+let showReflect = false;
+let animId = null;
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1e2130';
+  ctx.fillRect(margin.left, margin.top, plotW, plotH);
+  
+  // 网格
+  ctx.strokeStyle = '#2a2e3d';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x <= 9; x++) {
+    ctx.beginPath(); ctx.moveTo(toX(x), margin.top); ctx.lineTo(toX(x), margin.top + plotH); ctx.stroke();
+  }
+  for (let y = -1; y <= 5; y++) {
+    if (y === 0) continue;
+    ctx.beginPath(); ctx.moveTo(margin.left, toY(y)); ctx.lineTo(margin.left + plotW, toY(y)); ctx.stroke();
+  }
+  
+  // 坐标轴
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(margin.left, toY(0)); ctx.lineTo(margin.left + plotW, toY(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toX(0), margin.top); ctx.lineTo(toX(0), margin.top + plotH); ctx.stroke();
+  
+  // 河
+  ctx.fillStyle = 'rgba(0,180,255,0.12)';
+  ctx.fillRect(margin.left, toY(RIVER_Y) - 8, plotW, 16);
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('河 流', margin.left + plotW - 10, toY(RIVER_Y) - 12);
+  
+  // 对称点 A'
+  if (showReflect || animPhase === 'reflect') {
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(toX(A.x), toY(A.y));
+    ctx.lineTo(toX(A_mirror.x), toY(A_mirror.y));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    
+    drawPoint(A_mirror.x, A_mirror.y, "A'", '#ff922b', 7);
+  }
+  
+  // A'B 连线
+  if (animPhase === 'reflect' || animPhase === 'path' || animPhase === 'done') {
+    ctx.strokeStyle = 'rgba(255,146,43,0.5)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(toX(A_mirror.x), toY(A_mirror.y));
+    ctx.lineTo(toX(B.x), toY(B.y));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  
+  // 最优饮水点 P
+  if (animPhase === 'reflect' || animPhase === 'path' || animPhase === 'done') {
+    drawPoint(P_opt.x, P_opt.y, 'P', '#51cf66', 6);
+  }
+  
+  // 最短路径 A-P-B
+  if (animPhase === 'path' || animPhase === 'done') {
+    const t = animPhase === 'path' ? animProgress : 1;
+    
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(toX(A.x), toY(A.y));
+    const px1 = A.x + (P_opt.x - A.x) * Math.min(t * 2, 1);
+    const py1 = A.y + (P_opt.y - A.y) * Math.min(t * 2, 1);
+    ctx.lineTo(toX(px1), toY(py1));
+    ctx.stroke();
+    
+    if (t > 0.5) {
+      const t2 = (t - 0.5) * 2;
+      ctx.beginPath();
+      ctx.moveTo(toX(P_opt.x), toY(P_opt.y));
+      const px2 = P_opt.x + (B.x - P_opt.x) * t2;
+      const py2 = P_opt.y + (B.y - P_opt.y) * t2;
+      ctx.lineTo(toX(px2), toY(py2));
+      ctx.stroke();
+    }
+    
+    let wx, wy;
+    if (t <= 0.5) {
+      wx = px1; wy = py1;
+    } else {
+      wx = P_opt.x + (B.x - P_opt.x) * ((t - 0.5) * 2);
+      wy = P_opt.y + (B.y - P_opt.y) * ((t - 0.5) * 2);
+    }
+    drawHorse(wx, wy);
+  }
+  
+  drawPoint(A.x, A.y, 'A', '#ff6b6b', 8);
+  drawPoint(B.x, B.y, 'B', '#ff6b6b', 8);
+  
+  if (animPhase === 'idle') {
+    drawHorse(A.x, A.y);
+  }
+  
+  ctx.fillStyle = '#e8eaed';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  if (animPhase === 'idle') {
+    ctx.fillText('将军要从A到河边再到B，哪条路最短？', W/2, margin.top + 10);
+  } else if (animPhase === 'reflect') {
+    ctx.fillText("把A关于河对称得到A'，连接A'B与河交于P", W/2, margin.top + 10);
+  } else if (animPhase === 'path') {
+    ctx.fillText('A→P→B 就是最短路径！', W/2, margin.top + 10);
+  } else if (animPhase === 'done') {
+    ctx.fillText('✅ 将军饮马：A→P→B 最短！因为 AP+PB = A\'P+PB = A\'B', W/2, margin.top + 10);
+  }
+}
+
+function drawPoint(x, y, label, color, r) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(toX(x), toY(y), r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = color;
+  ctx.font = 'bold 16px serif';
+  ctx.textAlign = 'center';
+  const offsetY = y > 0 ? -16 : 22;
+  ctx.fillText(label, toX(x), toY(y) + offsetY);
+}
+
+function drawHorse(x, y) {
+  const px = toX(x), py = toY(y);
+  ctx.font = '32px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🐴', px, py + 4);
+}
+
+function resetAll() {
+  if (animId) cancelAnimationFrame(animId);
+  animPhase = 'idle';
+  animProgress = 0;
+  showReflect = false;
+  document.getElementById('infoText').textContent = '点击播放：将军要找最短路线';
+  document.getElementById('infoText').className = 'info-text';
+  draw();
+}
+
+function showReflection() {
+  if (animId) cancelAnimationFrame(animId);
+  animPhase = 'reflect';
+  animProgress = 0;
+  showReflect = true;
+  document.getElementById('infoText').textContent = "A'是A关于河的对称点，连接A'B";
+  document.getElementById('infoText').className = 'info-text step1';
+  draw();
+}
+
+function startAnim() {
+  if (animId) cancelAnimationFrame(animId);
+  animPhase = 'path';
+  animProgress = 0;
+  showReflect = true;
+  
+  const startTime = performance.now();
+  const duration = 3000;
+  
+  document.getElementById('infoText').textContent = '沿着A→P→B走，这就是最短路径！';
+  document.getElementById('infoText').className = 'info-text step2';
+  
+  function step(timestamp) {
+    const elapsed = timestamp - startTime;
+    animProgress = Math.min(elapsed / duration, 1);
+    draw();
+    if (animProgress < 1) {
+      animId = requestAnimationFrame(step);
+    } else {
+      animPhase = 'done';
+      draw();
+      document.getElementById('infoText').textContent = '✅ 将军饮马：AP+PB = A\'P+PB = A\'B 最短！';
+      document.getElementById('infoText').className = 'info-text done';
+    }
+  }
+  
+  animId = requestAnimationFrame(step);
+}
+
+draw();
+</script>
+
+</body>
+</html>
